@@ -8,7 +8,6 @@
     "./web": "./src/web.ts"
   },
   "dependencies": {
-    "dotenv": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
