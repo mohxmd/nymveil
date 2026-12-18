@@ -1,18 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  createCloudflareDomainVerifier,
-  createDomainChallengeHasher,
-} from "../src/modules/domains/verification";
+import { hashDomainToken, verifyDomainToken } from "../src/modules/domains/tokens";
+import { createCloudflareDomainVerifier } from "../src/lib/dns";
 
 describe("domain verification adapters", () => {
   test("hashes and verifies challenge tokens without storing the token", async () => {
-    const hasher = createDomainChallengeHasher();
-    const hash = await hasher.hash("token-one-123456");
+    const hash = await hashDomainToken("token-one-123456");
 
     expect(hash).not.toContain("token-one-123456");
-    expect(await hasher.verify("token-one-123456", hash)).toBe(true);
-    expect(await hasher.verify("token-two-123456", hash)).toBe(false);
+    expect(await verifyDomainToken("token-one-123456", hash)).toBe(true);
+    expect(await verifyDomainToken("token-two-123456", hash)).toBe(false);
   });
 
   test("verifies a matching TXT answer", async () => {
@@ -27,8 +24,7 @@ describe("domain verification adapters", () => {
     };
 
     const verifier = createCloudflareDomainVerifier(fetcher);
-
-    await expect(verifier.verify("example.com", "token-one-123456")).resolves.toBe("verified");
+    await expect(verifier("example.com", "token-one-123456")).resolves.toBe("verified");
   });
 
   test("supports chunked TXT answers and reports missing records", async () => {
@@ -39,8 +35,8 @@ describe("domain verification adapters", () => {
 
     const verifier = createCloudflareDomainVerifier(fetcher);
 
-    await expect(verifier.verify("example.com", "token-one-123456")).resolves.toBe("verified");
-    await expect(verifier.verify("example.com", "token-two-123456")).resolves.toBe("not_found");
+    await expect(verifier("example.com", "token-one-123456")).resolves.toBe("verified");
+    await expect(verifier("example.com", "token-two-123456")).resolves.toBe("not_found");
   });
 
   test("reports resolver failures as unavailable", async () => {
@@ -48,6 +44,6 @@ describe("domain verification adapters", () => {
       throw new Error("network unavailable");
     });
 
-    await expect(verifier.verify("example.com", "token-one-123456")).resolves.toBe("unavailable");
+    await expect(verifier("example.com", "token-one-123456")).resolves.toBe("unavailable");
   });
 });

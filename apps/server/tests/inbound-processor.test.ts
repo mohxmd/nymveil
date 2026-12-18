@@ -6,7 +6,7 @@ import type {
   InboundRoutingDecision,
 } from "@nymveil/core";
 
-import { createInboundEmailProcessor } from "../src/email/processor";
+import { createInboundEmailProcessor } from "../src/inbound/processor";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
@@ -62,7 +62,7 @@ describe("inbound email processor", () => {
           received = { event, destinations };
         },
       },
-      clock: { now: () => now },
+      now: () => now,
     });
 
     await processor.process(createInboundEmail("Subject: Welcome\r\n\r\nHello from the service."));

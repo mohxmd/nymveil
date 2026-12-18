@@ -1,15 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import type {
-  DeliveryAttemptRecord,
-  DeliveryAttemptRepository,
-  DestinationRecord,
-} from "@nymveil/core";
+import type { DeliveryAttemptRecord, DestinationRecord } from "@nymveil/core";
 import type { NotificationResult } from "@nymveil/notifications";
 
 import {
+  createDeliveryKey,
   createDeliveryOrchestrator,
+  type DeliveryAttemptStore,
   type NymveilDeliveryRequest,
-} from "../src/delivery/orchestrator";
+} from "../src/inbound/delivery";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
@@ -49,10 +47,8 @@ function createContext(
   const attempts = new Map(existing.map((attempt) => [attempt.deliveryKey, attempt]));
   const sentProviders: string[] = [];
   let id = 0;
-  const repository: DeliveryAttemptRepository = {
+  const attemptStore: DeliveryAttemptStore = {
     findByDeliveryKey: async (key) => attempts.get(key) ?? null,
-    findById: async () => null,
-    listByUserId: async () => [...attempts.values()],
     create: async (attempt) => {
       attempts.set(attempt.deliveryKey, attempt);
       return attempt;
@@ -63,12 +59,12 @@ function createContext(
     },
   };
   const orchestrator = createDeliveryOrchestrator({
-    attemptRepository: repository,
-    clock: { now: () => now },
-    idGenerator: { generate: () => `attempt-${++id}` },
+    attemptStore,
+    now: () => now,
+    generateId: () => `attempt-${++id}`,
     notificationDispatcher: {
-      dispatch: async (_event, destination) => {
-        const provider = destination.provider;
+      dispatch: async (_event, dest) => {
+        const provider = dest.provider;
         sentProviders.push(provider);
         return [await send(provider)];
       },
@@ -100,7 +96,7 @@ describe("delivery orchestrator", () => {
   test("does not send again when the stable delivery key already exists", async () => {
     const existing: DeliveryAttemptRecord = {
       id: "attempt-existing",
-      deliveryKey: "message-1@example.test:destination-1",
+      deliveryKey: await createDeliveryKey("message-1@example.test", "identity-1", "destination-1"),
       userId: "user-1",
       identityId: "identity-1",
       destinationId: "destination-1",
@@ -150,10 +146,8 @@ describe("delivery orchestrator", () => {
 
   test("returns an isolated failure when attempt persistence fails", async () => {
     const sentProviders: string[] = [];
-    const repository: DeliveryAttemptRepository = {
+    const attemptStore: DeliveryAttemptStore = {
       findByDeliveryKey: async () => null,
-      findById: async () => null,
-      listByUserId: async () => [],
       create: async (attempt) => attempt,
       update: async (attempt) => {
         if (attempt.destinationId === "destination-1") {
@@ -163,13 +157,13 @@ describe("delivery orchestrator", () => {
       },
     };
     const orchestrator = createDeliveryOrchestrator({
-      attemptRepository: repository,
-      clock: { now: () => now },
-      idGenerator: { generate: () => "attempt-1" },
+      attemptStore,
+      now: () => now,
+      generateId: () => "attempt-1",
       notificationDispatcher: {
-        dispatch: async (_event, destination) => {
-          sentProviders.push(destination.provider);
-          return [{ channel: destination.provider, success: true }];
+        dispatch: async (_event, dest) => {
+          sentProviders.push(dest.provider);
+          return [{ channel: dest.provider, success: true }];
         },
       },
     });

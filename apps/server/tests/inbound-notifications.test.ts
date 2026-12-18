@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import {
   NotificationClient,
   type NotificationPayload,
@@ -6,11 +6,11 @@ import {
 } from "@nymveil/notifications";
 
 import {
-  createNymveilNotificationClient,
+  createDestinationNotificationResolver,
   createNymveilNotificationDispatcher,
   nymveilNotificationRetryPolicy,
   toNotificationPayload,
-} from "../src/delivery/notifications";
+} from "../src/inbound/notifications";
 
 const event = {
   identityAddress: "github-k7x2@example.com",
@@ -39,6 +39,12 @@ function createFakeProvider(channel: "discord" | "telegram", calls: Notification
     },
   } satisfies NotificationProvider;
 }
+
+const originalFetch = globalThis.fetch;
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+});
 
 describe("Nymveil notification dispatcher", () => {
   test("maps a delivery event and sends only to explicitly selected channels", async () => {
@@ -80,18 +86,47 @@ describe("Nymveil notification dispatcher", () => {
     ]);
   });
 
-  test("validates provider configuration before creating the client", () => {
-    expect(() =>
-      createNymveilNotificationClient({
-        telegram: { botToken: "", chatId: 123 },
-      }),
-    ).toThrow();
+  test("ignores stored provider configuration that no longer validates", async () => {
+    const resolve = createDestinationNotificationResolver({
+      get: async () => ({ webhookUrl: "https://attacker.example.test/api/webhooks/1" }),
+    });
 
-    expect(() =>
-      createNymveilNotificationClient({
-        discord: { webhookUrl: "https://discord.example.test/webhook" },
+    await expect(resolve(discordDestination)).resolves.toBeNull();
+  });
+
+  test("passes Telegram options through and always sends plain text", async () => {
+    const requests: Record<string, unknown>[] = [];
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      requests.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return Response.json({ ok: true, result: {} });
+    }) as typeof fetch;
+
+    const resolve = createDestinationNotificationResolver({
+      get: async () => ({
+        botToken: "123456:secret-token",
+        disableNotification: true,
+        messageThreadId: 7,
+        parseMode: "HTML",
       }),
-    ).not.toThrow();
+    });
+    const client = await resolve({
+      ...discordDestination,
+      id: "destination-telegram",
+      provider: "telegram",
+      targetRef: "chat-1",
+    });
+
+    await client?.send(toNotificationPayload({ ...event, subject: "<a href='x'>y</a>" }), {
+      channels: ["telegram"],
+    });
+
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({
+      chat_id: "chat-1",
+      disable_notification: true,
+      message_thread_id: 7,
+    });
+    expect(requests[0]).not.toHaveProperty("parse_mode");
   });
 
   test("creates a safe metadata-only payload", () => {

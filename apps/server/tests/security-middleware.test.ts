@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { createApp } from "../src/app";
-import type { RateLimiter } from "../src/http/rate-limit";
-import type { AuthInstance } from "../src/http/types";
+import type { AuthInstance } from "../src/lib/router";
+import type { RateLimiter } from "../src/middleware";
 
 const session = {
   session: {
@@ -45,7 +45,6 @@ describe("security middleware", () => {
       auth: createAuthMock(session),
       corsOrigin: "http://localhost:5173",
       apiRateLimiter: limiter,
-      enableAuthLogging: false,
     });
 
     const response = await app.request("/api/me", {
@@ -71,7 +70,6 @@ describe("security middleware", () => {
       auth: createAuthMock(null),
       corsOrigin: "http://localhost:5173",
       apiRateLimiter: limiter,
-      enableAuthLogging: false,
     });
 
     const response = await app.request("/api/auth/sign-in", {
@@ -80,6 +78,30 @@ describe("security middleware", () => {
 
     expect(response.status).toBe(200);
     expect(keys).toEqual(["api:ip:203.0.113.10"]);
+  });
+
+  test("resolves the session once per request across all middleware", async () => {
+    let lookups = 0;
+    const auth = {
+      api: {
+        getSession: async () => {
+          lookups += 1;
+          return session;
+        },
+      },
+      handler: async () => new Response(null),
+    } as unknown as AuthInstance;
+    const app = createApp({
+      auth,
+      corsOrigin: "http://localhost:5173",
+      apiRateLimiter: createLimiter(true).limiter,
+      deliveries: { listRecentAttempts: async () => [] },
+    });
+
+    const response = await app.request("/api/delivery-attempts");
+
+    expect(response.status).toBe(200);
+    expect(lookups).toBe(1);
   });
 
   test("fails closed when the rate limiter is unavailable", async () => {
@@ -92,7 +114,6 @@ describe("security middleware", () => {
       auth: createAuthMock(null),
       corsOrigin: "http://localhost:5173",
       apiRateLimiter: limiter,
-      enableAuthLogging: false,
     });
 
     const response = await app.request("/api/me");
@@ -100,7 +121,7 @@ describe("security middleware", () => {
     expect(response.status).toBe(503);
     expect((await response.json()) as unknown).toEqual({
       error: {
-        code: "internal_error",
+        code: "service_unavailable",
         message: "Request protection is temporarily unavailable.",
       },
     });

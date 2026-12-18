@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import type { DomainRecord, DomainUseCases } from "@nymveil/core";
+import type { DomainRecord } from "@nymveil/core";
 
 import { createApp } from "../src/app";
-import type { AuthInstance, AuthSession } from "../src/http/types";
+import type { AuthInstance, AuthSession } from "../src/lib/router";
+import type { DomainService } from "../src/modules/domains/service";
 
 const authenticatedSession: AuthSession = {
   session: {
@@ -34,23 +35,23 @@ function createAuthMock(authSession: AuthSession | null = authenticatedSession):
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
-function createDomainUseCases(
+function createMockDomainService(
   domains: DomainRecord[],
-  overrides: Partial<DomainUseCases> = {},
-): DomainUseCases {
+  overrides: Partial<DomainService> = {},
+): DomainService {
   return {
-    listDomains: async (userId) => domains.filter((domain) => domain.userId === userId),
-    createDomain: async () => {
-      throw new Error("createDomain was not configured for this test");
+    list: async (userId) => domains.filter((item) => item.userId === userId),
+    create: async () => {
+      throw new Error("create was not configured for this test");
     },
-    rotateVerificationToken: async () => {
-      throw new Error("rotateVerificationToken was not configured for this test");
+    rotateToken: async () => {
+      throw new Error("rotateToken was not configured for this test");
     },
-    verifyDomain: async () => {
-      throw new Error("verifyDomain was not configured for this test");
+    verify: async () => {
+      throw new Error("verify was not configured for this test");
     },
     ...overrides,
-  } as DomainUseCases;
+  };
 }
 
 describe("domain routes", () => {
@@ -58,8 +59,7 @@ describe("domain routes", () => {
     const app = createApp({
       auth: createAuthMock(null),
       corsOrigin: "http://localhost:5173",
-      createDomainUseCases: () => createDomainUseCases([]),
-      enableAuthLogging: false,
+      domains: createMockDomainService([]),
     });
 
     const response = await app.request("/api/domains");
@@ -93,8 +93,7 @@ describe("domain routes", () => {
     const app = createApp({
       auth: createAuthMock(),
       corsOrigin: "http://localhost:5173",
-      createDomainUseCases: () => createDomainUseCases(domains),
-      enableAuthLogging: false,
+      domains: createMockDomainService(domains),
     });
 
     const response = await app.request("/api/domains");
@@ -116,7 +115,7 @@ describe("domain routes", () => {
   });
 
   test("creates a domain and returns setup instructions without the stored hash", async () => {
-    const domain: DomainRecord = {
+    const domainRecord: DomainRecord = {
       id: "domain-3",
       userId: "user-1",
       hostname: "example.com",
@@ -130,14 +129,12 @@ describe("domain routes", () => {
     const app = createApp({
       auth: createAuthMock(),
       corsOrigin: "http://localhost:5173",
-      createDomainUseCases: () =>
-        createDomainUseCases([], {
-          createDomain: async (value) => {
-            input = value;
-            return { domain, verificationToken: "token-one-123456" };
-          },
-        }),
-      enableAuthLogging: false,
+      domains: createMockDomainService([], {
+        create: async (userId, hostname) => {
+          input = { userId, hostname };
+          return { domain: domainRecord, verificationToken: "token-one-123456" };
+        },
+      }),
     });
 
     const response = await app.request("/api/domains", {
@@ -167,7 +164,7 @@ describe("domain routes", () => {
   });
 
   test("rotates a pending domain token for the authenticated owner", async () => {
-    const domain: DomainRecord = {
+    const domainRecord: DomainRecord = {
       id: "domain-1",
       userId: "user-1",
       hostname: "example.com",
@@ -180,15 +177,13 @@ describe("domain routes", () => {
     const app = createApp({
       auth: createAuthMock(),
       corsOrigin: "http://localhost:5173",
-      createDomainUseCases: () =>
-        createDomainUseCases([], {
-          rotateVerificationToken: async (userId, domainId) => {
-            expect(userId).toBe("user-1");
-            expect(domainId).toBe("domain-1");
-            return { domain, verificationToken: "token-two-123456" };
-          },
-        }),
-      enableAuthLogging: false,
+      domains: createMockDomainService([], {
+        rotateToken: async (userId, domainId) => {
+          expect(userId).toBe("user-1");
+          expect(domainId).toBe("domain-1");
+          return { domain: domainRecord, verificationToken: "token-two-123456" };
+        },
+      }),
     });
 
     const response = await app.request("/api/domains/domain-1/verification-token", {
@@ -216,14 +211,12 @@ describe("domain routes", () => {
     const app = createApp({
       auth: createAuthMock(),
       corsOrigin: "http://localhost:5173",
-      createDomainUseCases: () =>
-        createDomainUseCases([], {
-          verifyDomain: async (userId, domainId, token) => {
-            input = { userId, domainId, token };
-            return verifiedDomain;
-          },
-        }),
-      enableAuthLogging: false,
+      domains: createMockDomainService([], {
+        verify: async (userId, domainId, token) => {
+          input = { userId, domainId, token };
+          return verifiedDomain;
+        },
+      }),
     });
 
     const response = await app.request("/api/domains/domain-1/verify", {

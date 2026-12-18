@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { IdentityDomainError, type IdentityRecord, type IdentityUseCases } from "@nymveil/core";
+import { NymveilError, type IdentityRecord } from "@nymveil/core";
 
 import { createApp } from "../src/app";
-import type { RateLimiter } from "../src/http/rate-limit";
-import type { AuthInstance, AuthSession } from "../src/http/types";
+import type { AuthInstance, AuthSession } from "../src/lib/router";
+import type { RateLimiter } from "../src/middleware";
+import type { IdentityService } from "../src/modules/identities/service";
 
 const identity: IdentityRecord = {
   id: "identity-1",
@@ -48,7 +49,7 @@ function createAuthMock(authSession: AuthSession | null = authenticatedSession):
 }
 
 function createTestApp(
-  overrides: Partial<IdentityUseCases> = {},
+  overrides: Partial<IdentityService> = {},
   authSession: AuthSession | null = authenticatedSession,
   identityCreationRateLimiter?: RateLimiter,
 ) {
@@ -59,38 +60,37 @@ function createTestApp(
     update: [] as unknown[],
     torch: [] as string[],
   };
-  const useCases = {
-    createIdentity: async (input: unknown) => {
-      calls.create.push(input);
+  const service: IdentityService = {
+    create: async (userId, input) => {
+      calls.create.push({ userId, ...input });
       return identity;
     },
-    listIdentities: async (userId: string) => {
+    list: async (userId) => {
       calls.list.push(userId);
       return [identity];
     },
-    getIdentity: async (_userId: string, identityId: string) => {
+    get: async (_userId, identityId) => {
       calls.get.push(identityId);
       return identity;
     },
-    updateIdentity: async (_userId: string, identityId: string, input: unknown) => {
+    update: async (_userId, identityId, input) => {
       calls.update.push({ identityId, input });
       return { ...identity, label: "Updated GitHub" };
     },
-    torchIdentity: async (_userId: string, identityId: string) => {
+    torch: async (_userId, identityId) => {
       calls.torch.push(identityId);
       return { ...identity, status: "torched", torchedAt: identity.updatedAt };
     },
     ...overrides,
-  } as unknown as IdentityUseCases;
+  };
 
   return {
     calls,
     app: createApp({
       auth: createAuthMock(authSession),
       corsOrigin: "http://localhost:5173",
-      createIdentityUseCases: () => useCases,
+      identities: service,
       identityCreationRateLimiter,
-      enableAuthLogging: false,
     }),
   };
 }
@@ -128,7 +128,7 @@ describe("identity routes", () => {
         userId: "user-1",
         domainId: "domain-1",
         label: "GitHub",
-        expiresAt: new Date("2026-09-01T12:00:00.000Z"),
+        expiresAt: "2026-09-01T12:00:00.000Z",
       },
     ]);
     expect((await response.json()) as unknown).toMatchObject({
@@ -136,7 +136,7 @@ describe("identity routes", () => {
     });
   });
 
-  test("limits identity creation without invoking the use-case", async () => {
+  test("limits identity creation without invoking the service", async () => {
     const limiter: RateLimiter = {
       limit: async () => ({ success: false }),
     };
@@ -152,7 +152,7 @@ describe("identity routes", () => {
     expect(calls.create).toHaveLength(0);
   });
 
-  test("lists and reads only through the authenticated use-case boundary", async () => {
+  test("lists and reads only through the authenticated boundary", async () => {
     const { app, calls } = createTestApp();
 
     const listResponse = await app.request("/api/identities");
@@ -183,18 +183,15 @@ describe("identity routes", () => {
     expect(calls.update).toEqual([
       {
         identityId: "identity-1",
-        input: { label: "GitHub account", expiresAt: undefined },
+        input: { label: "GitHub account" },
       },
     ]);
   });
 
   test("maps ownership failures to a non-disclosing not-found response", async () => {
     const { app } = createTestApp({
-      getIdentity: async () => {
-        throw new IdentityDomainError(
-          "identity_not_found",
-          "The requested identity was not found.",
-        );
+      get: async () => {
+        throw new NymveilError("not_found", "The requested identity was not found.");
       },
     });
 
@@ -204,7 +201,7 @@ describe("identity routes", () => {
     expect((await response.json()) as unknown).toEqual({
       error: {
         code: "not_found",
-        message: "The requested resource was not found.",
+        message: "The requested identity was not found.",
       },
     });
   });
@@ -217,7 +214,7 @@ describe("identity routes", () => {
       updatedAt: new Date("2026-08-30T12:00:00.000Z"),
     };
     const { app } = createTestApp({
-      getIdentity: async () => expiredIdentity,
+      get: async () => expiredIdentity,
     });
 
     const response = await app.request("/api/identities/identity-1");
@@ -233,11 +230,8 @@ describe("identity routes", () => {
 
   test("maps duplicate identity addresses to a conflict response", async () => {
     const { app } = createTestApp({
-      createIdentity: async () => {
-        throw new IdentityDomainError(
-          "identity_address_conflict",
-          "The generated identity address is already in use.",
-        );
+      create: async () => {
+        throw new NymveilError("conflict", "The identity address could not be allocated.");
       },
     });
 

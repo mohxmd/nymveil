@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import type {
-  DestinationRecord,
-  DestinationUseCases,
-  IdentityDestinationOption,
-} from "@nymveil/core";
+import type { DestinationRecord } from "@nymveil/core";
 
 import { createApp } from "../src/app";
-import type { AuthInstance, AuthSession } from "../src/http/types";
+import type { AuthInstance, AuthSession } from "../src/lib/router";
+import type {
+  DestinationService,
+  IdentityDestinationOption,
+} from "../src/modules/destinations/service";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
@@ -29,7 +29,7 @@ const session: AuthSession = {
   },
 };
 
-const destination: DestinationRecord = {
+const destinationRecord: DestinationRecord = {
   id: "destination-1",
   userId: "user-1",
   provider: "discord",
@@ -49,35 +49,34 @@ function createAuthMock(authSession: AuthSession | null = session): AuthInstance
   } as unknown as AuthInstance;
 }
 
-function createDestinationUseCases(
-  overrides: Partial<DestinationUseCases> = {},
-): DestinationUseCases {
+function createMockDestinationService(
+  overrides: Partial<DestinationService> = {},
+): DestinationService {
   return {
-    listDestinations: async () => [destination],
-    createDestination: async () => ({ ...destination, id: "destination-created" }),
-    updateDestination: async () => ({ ...destination, enabled: false }),
-    deleteDestination: async () => undefined,
-    listIdentityDestinations: async () =>
-      [{ destination, selected: true }] satisfies IdentityDestinationOption[],
-    addIdentityDestination: async () => ({
+    list: async () => [destinationRecord],
+    create: async () => ({ ...destinationRecord, id: "destination-created" }),
+    update: async () => ({ ...destinationRecord, enabled: false }),
+    delete: async () => undefined,
+    listForIdentity: async () =>
+      [{ destination: destinationRecord, selected: true }] satisfies IdentityDestinationOption[],
+    attachToIdentity: async () => ({
       identityId: "identity-1",
-      destinationId: destination.id,
+      destinationId: destinationRecord.id,
       createdAt: now,
     }),
-    removeIdentityDestination: async () => undefined,
+    detachFromIdentity: async () => undefined,
     ...overrides,
-  } as DestinationUseCases;
+  };
 }
 
 function createTestApp(
-  overrides: Partial<DestinationUseCases> = {},
+  overrides: Partial<DestinationService> = {},
   authSession: AuthSession | null = session,
 ) {
   return createApp({
     auth: createAuthMock(authSession),
     corsOrigin: "http://localhost:5173",
-    createDestinationUseCases: () => createDestinationUseCases(overrides),
-    enableAuthLogging: false,
+    destinations: createMockDestinationService(overrides),
   });
 }
 
@@ -106,13 +105,13 @@ describe("destination routes", () => {
     });
   });
 
-  test("updates destination state through the authenticated use-case boundary", async () => {
+  test("updates destination state through the authenticated boundary", async () => {
     let received: { userId: string; destinationId: string; enabled: boolean } | undefined;
     const app = createTestApp({
-      updateDestination: async (userId, destinationId, input) => {
-        const enabled = input.enabled ?? destination.enabled;
+      update: async (userId, destinationId, input) => {
+        const enabled = input.enabled ?? destinationRecord.enabled;
         received = { userId, destinationId, enabled };
-        return { ...destination, enabled };
+        return { ...destinationRecord, enabled };
       },
     });
 
@@ -136,9 +135,9 @@ describe("destination routes", () => {
   test("creates a dashboard destination without accepting provider secrets", async () => {
     let received: unknown;
     const app = createTestApp({
-      createDestination: async (_userId, input) => {
+      create: async (_userId, input) => {
         received = input;
-        return { ...destination, provider: "dashboard", targetRef: null };
+        return { ...destinationRecord, provider: "dashboard", targetRef: null };
       },
     });
 
@@ -149,16 +148,16 @@ describe("destination routes", () => {
     });
 
     expect(response.status).toBe(201);
-    expect(received).toEqual({ provider: "dashboard", label: "Dashboard", targetRef: undefined });
+    expect(received).toEqual({ provider: "dashboard", label: "Dashboard", config: {} });
     expect((await response.json()) as unknown).toMatchObject({
       destination: { provider: "dashboard", available: true },
     });
   });
 
-  test("deletes an owned destination through the authenticated use-case boundary", async () => {
+  test("deletes an owned destination through the authenticated boundary", async () => {
     let received: { userId: string; destinationId: string } | undefined;
     const app = createTestApp({
-      deleteDestination: async (userId, destinationId) => {
+      delete: async (userId, destinationId) => {
         received = { userId, destinationId };
       },
     });
@@ -176,11 +175,11 @@ describe("destination routes", () => {
     let added = false;
     let removed = false;
     const app = createTestApp({
-      addIdentityDestination: async () => {
+      attachToIdentity: async () => {
         added = true;
-        return { identityId: "identity-1", destinationId: destination.id, createdAt: now };
+        return { identityId: "identity-1", destinationId: destinationRecord.id, createdAt: now };
       },
-      removeIdentityDestination: async () => {
+      detachFromIdentity: async () => {
         removed = true;
       },
     });

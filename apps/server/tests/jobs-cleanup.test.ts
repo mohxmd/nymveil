@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createScheduledCleanupHandler } from "../src/maintenance/cleanup";
+import { createScheduledCleanupHandler } from "../src/jobs/cleanup";
 
 describe("scheduled cleanup handler", () => {
   test("runs the cleanup job", async () => {
@@ -12,7 +12,6 @@ describe("scheduled cleanup handler", () => {
           expiredIdentityCount: 1,
           deletedIdentityCount: 0,
           deletedDeliveryMetadataCount: 0,
-          expiryReminderCount: 0,
         };
       },
     });

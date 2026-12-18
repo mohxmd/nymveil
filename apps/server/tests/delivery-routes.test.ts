@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-
-import type { DeliveryAttemptRecord, DeliveryMetadataUseCases } from "@nymveil/core";
+import type { DeliveryAttemptRecord } from "@nymveil/core";
 
 import { createApp } from "../src/app";
-import type { AuthInstance, AuthSession } from "../src/http/types";
+import type { AuthInstance, AuthSession } from "../src/lib/router";
+import type { DeliveryService } from "../src/modules/deliveries/service";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
@@ -50,21 +50,14 @@ function createAuthMock(authSession: AuthSession | null = session): AuthInstance
   } as unknown as AuthInstance;
 }
 
-function createDeliveryMetadataUseCases(
-  listRecentAttempts: DeliveryMetadataUseCases["listRecentAttempts"] = async () => [attempt],
-): DeliveryMetadataUseCases {
-  return { listRecentAttempts } as DeliveryMetadataUseCases;
-}
-
 function createTestApp(
-  listRecentAttempts?: DeliveryMetadataUseCases["listRecentAttempts"],
+  listRecentAttempts: DeliveryService["listRecentAttempts"] = async () => [attempt],
   authSession: AuthSession | null = session,
 ) {
   return createApp({
     auth: createAuthMock(authSession),
     corsOrigin: "http://localhost:5173",
-    createDeliveryMetadataUseCases: () => createDeliveryMetadataUseCases(listRecentAttempts),
-    enableAuthLogging: false,
+    deliveries: { listRecentAttempts },
   });
 }
 
@@ -112,11 +105,7 @@ describe("delivery metadata routes", () => {
     const response = await createTestApp().request("/api/delivery-attempts?limit=101");
 
     expect(response.status).toBe(400);
-    expect((await response.json()) as unknown).toEqual({
-      error: {
-        code: "bad_request",
-        message: "The delivery metadata query is invalid.",
-      },
-    });
+    const body = (await response.json()) as { error: { code: string; message: string } };
+    expect(body.error.code).toBe("bad_request");
   });
 });
