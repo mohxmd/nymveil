@@ -1,37 +1,35 @@
-import { createAuthMiddleware, type BetterAuthInstance } from "evlog/better-auth";
 import { evlog } from "evlog/hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 
-import type {
-  DeliveryMetadataUseCases,
-  DomainUseCases,
-  DestinationUseCases,
-  IdentityUseCases,
-} from "@nymveil/core";
-
-import type { AuthInstance } from "./http/types";
-import { apiErrorHandler, apiNotFoundHandler } from "./http/errors";
-import { requireSession } from "./http/auth-middleware";
-import { serverFactory } from "./http/types";
-import { createIdentityRoutes } from "./modules/identities";
-import { createDomainRoutes } from "./modules/domains";
+import { apiErrorHandler, apiNotFoundHandler } from "./lib/errors";
+import { configOpenApi } from "./lib/openapi";
+import { createRouter, type AuthInstance } from "./lib/router";
+import {
+  AUTH_BASE_PATH,
+  createApiRateLimitMiddleware,
+  requireSession,
+  type RateLimiter,
+} from "./middleware";
+import { createDeliveryRoutes } from "./modules/deliveries";
+import type { DeliveryService } from "./modules/deliveries/service";
 import { createDestinationRoutes } from "./modules/destinations";
-import { createDeliveryMetadataRoutes } from "./modules/delivery-metadata";
-import { createApiRateLimitMiddleware, type RateLimiter } from "./http/rate-limit";
-import type { DestinationCredentialStore } from "./modules/destinations/ports";
+import type { DestinationService } from "./modules/destinations/service";
+import { createDomainRoutes } from "./modules/domains";
+import type { DomainService } from "./modules/domains/service";
+import { createIdentityRoutes } from "./modules/identities";
+import type { IdentityService } from "./modules/identities/service";
 
 export interface AppDependencies {
   auth: AuthInstance;
   corsOrigin: string;
   apiRateLimiter?: RateLimiter;
   identityCreationRateLimiter?: RateLimiter;
-  enableAuthLogging?: boolean;
-  createIdentityUseCases?: () => IdentityUseCases;
-  createDomainUseCases?: () => DomainUseCases;
-  createDestinationUseCases?: () => DestinationUseCases;
-  destinationCredentials?: DestinationCredentialStore;
-  createDeliveryMetadataUseCases?: () => DeliveryMetadataUseCases;
+  /** Feature modules are optional so tests can mount only what they exercise. */
+  identities?: IdentityService;
+  domains?: DomainService;
+  destinations?: DestinationService;
+  deliveries?: DeliveryService;
 }
 
 export function createApp({
@@ -39,31 +37,15 @@ export function createApp({
   corsOrigin,
   apiRateLimiter,
   identityCreationRateLimiter,
-  enableAuthLogging = true,
-  createIdentityUseCases,
-  createDomainUseCases,
-  createDestinationUseCases,
-  destinationCredentials,
-  createDeliveryMetadataUseCases,
+  identities,
+  domains,
+  destinations,
+  deliveries,
 }: AppDependencies) {
-  const app = serverFactory.createApp();
+  const app = createRouter();
 
   app.use(evlog());
-
-  if (enableAuthLogging) {
-    const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
-      exclude: ["/api/auth/**"],
-      maskEmail: true,
-    });
-
-    app.use("*", async (c, next) => {
-      await identifyUser(c.get("log"), c.req.raw.headers, c.req.path);
-      await next();
-    });
-  }
-
   app.use(
-    "/*",
     cors({
       origin: corsOrigin,
       allowMethods: ["DELETE", "GET", "PATCH", "POST", "PUT", "OPTIONS"],
@@ -71,48 +53,40 @@ export function createApp({
       credentials: true,
     }),
   );
-
-  app.use("/*", secureHeaders());
+  app.use(secureHeaders());
 
   if (apiRateLimiter) {
     app.use("/api/*", createApiRateLimitMiddleware(auth, apiRateLimiter));
   }
 
-  app.all("/api/auth/*", (c) => auth.handler(c.req.raw));
+  // Better Auth answers its own routes, so they end here and never reach the session gate below.
+  app.all(`${AUTH_BASE_PATH}/*`, (c) => auth.handler(c.req.raw));
+  app.use("/api/*", requireSession(auth));
 
-  if (createIdentityUseCases) {
+  app.get("/api/me", (c) => c.json({ user: c.var.user }));
+
+  if (identities) {
     app.route(
       "/api/identities",
-      createIdentityRoutes({ auth, createIdentityUseCases, identityCreationRateLimiter }),
+      createIdentityRoutes({ service: identities, identityCreationRateLimiter }),
     );
   }
-
-  if (createDomainUseCases) {
-    app.route("/api/domains", createDomainRoutes({ auth, createDomainUseCases }));
+  if (domains) {
+    app.route("/api/domains", createDomainRoutes(domains));
+  }
+  if (destinations) {
+    app.route("/api", createDestinationRoutes(destinations));
+  }
+  if (deliveries) {
+    app.route("/api", createDeliveryRoutes(deliveries));
   }
 
-  if (createDestinationUseCases) {
-    app.route(
-      "/api",
-      createDestinationRoutes({
-        auth,
-        createDestinationUseCases,
-        credentials: destinationCredentials,
-      }),
-    );
-  }
-
-  if (createDeliveryMetadataUseCases) {
-    app.route("/api", createDeliveryMetadataRoutes({ auth, createDeliveryMetadataUseCases }));
-  }
-
-  app.get("/api/me", requireSession(auth), (c) => {
-    return c.json({ user: c.var.user });
-  });
-
+  configOpenApi(app);
   app.get("/", (c) => c.text("OK"));
   app.notFound(apiNotFoundHandler);
   app.onError(apiErrorHandler);
 
   return app;
 }
+
+export type AppType = ReturnType<typeof createApp>;

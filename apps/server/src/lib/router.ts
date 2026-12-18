@@ -1,0 +1,33 @@
+import { OpenAPIHono } from "@hono/zod-openapi";
+import type { Auth, AuthSession, AuthUser } from "@nymveil/auth";
+import type { EvlogVariables } from "evlog/hono";
+import type { Context } from "hono";
+
+import { apiErrorResponse } from "./errors";
+
+export type AuthInstance = Auth;
+export type { AuthSession, AuthUser };
+
+export type AppEnv = EvlogVariables & {
+  Variables: {
+    /** Memoized session lookup so every middleware shares one database round trip. */
+    sessionLookup?: Promise<AuthSession | null>;
+    /** Set by `requireSession`; only read these on routes behind it. */
+    session: AuthSession;
+    user: AuthUser;
+  };
+};
+
+export type AppContext = Context<AppEnv>;
+export type AppOpenApi = OpenAPIHono<AppEnv>;
+
+export function createRouter(): AppOpenApi {
+  return new OpenAPIHono<AppEnv>({
+    defaultHook: (result, c) => {
+      if (!result.success) {
+        const issueMessage = result.error.issues[0]?.message;
+        return apiErrorResponse(c, "bad_request", 400, issueMessage || "The request is invalid.");
+      }
+    },
+  });
+}
