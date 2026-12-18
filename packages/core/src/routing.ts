@@ -1,0 +1,112 @@
+import { hasExpired, isRoutable } from "./rules";
+import type {
+  DestinationRecord,
+  DomainRecord,
+  IdentityDestinationRecord,
+  IdentityRecord,
+} from "./types";
+
+export type InboundRoutingRejectionReason =
+  | "invalid_recipient"
+  | "identity_not_found"
+  | "domain_not_found"
+  | "domain_not_usable"
+  | "identity_expired"
+  | "identity_torched"
+  | "no_destinations";
+
+export type InboundRoutingDecision =
+  | {
+      readonly accepted: false;
+      readonly reason: InboundRoutingRejectionReason;
+    }
+  | {
+      readonly accepted: true;
+      readonly identity: IdentityRecord;
+      readonly destinations: DestinationRecord[];
+    };
+
+/** Returns explicitly selected, enabled destinations owned by the identity's user in selection order. */
+export function getEligibleDestinations(
+  identity: IdentityRecord,
+  routes: readonly IdentityDestinationRecord[],
+  destinations: readonly DestinationRecord[],
+  now: Date,
+): DestinationRecord[] {
+  if (!isRoutable(identity, now)) {
+    return [];
+  }
+
+  const destinationsById = new Map(
+    destinations.map((destination) => [destination.id, destination]),
+  );
+  const selected = new Set<string>();
+  const eligible: DestinationRecord[] = [];
+
+  for (const route of routes) {
+    if (route.identityId !== identity.id || selected.has(route.destinationId)) {
+      continue;
+    }
+
+    const destination = destinationsById.get(route.destinationId);
+    if (!destination || destination.userId !== identity.userId || !destination.enabled) {
+      continue;
+    }
+
+    selected.add(destination.id);
+    eligible.push(destination);
+  }
+
+  return eligible;
+}
+
+export interface EvaluateInboundRouteInput {
+  readonly identity: IdentityRecord | null;
+  readonly domain: DomainRecord | null;
+  readonly routes: readonly IdentityDestinationRecord[];
+  readonly destinations: readonly DestinationRecord[];
+  readonly now?: Date;
+}
+
+/**
+ * Evaluates inbound routing invariants before parsing untrusted message content.
+ * Rejection reasons are strictly internal; unauthenticated senders must not observe them.
+ */
+export function decideInboundRoute({
+  identity,
+  domain,
+  routes,
+  destinations,
+  now = new Date(),
+}: EvaluateInboundRouteInput): InboundRoutingDecision {
+  if (!identity) {
+    return { accepted: false, reason: "identity_not_found" };
+  }
+
+  if (identity.status === "torched") {
+    return { accepted: false, reason: "identity_torched" };
+  }
+
+  if (identity.status === "expired" || hasExpired(identity, now)) {
+    return { accepted: false, reason: "identity_expired" };
+  }
+
+  if (!domain) {
+    return { accepted: false, reason: "domain_not_found" };
+  }
+
+  if (domain.userId !== identity.userId || domain.status !== "verified") {
+    return { accepted: false, reason: "domain_not_usable" };
+  }
+
+  const eligibleDestinations = getEligibleDestinations(identity, routes, destinations, now);
+  if (eligibleDestinations.length === 0) {
+    return { accepted: false, reason: "no_destinations" };
+  }
+
+  return {
+    accepted: true,
+    identity,
+    destinations: eligibleDestinations,
+  };
+}
