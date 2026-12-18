@@ -1,6 +1,8 @@
 import type { ForwardableEmailMessage } from "@cloudflare/workers-types";
 import type { InboundEmail, InboundEmailProcessor } from "@nymveil/core";
 
+import { readableStreamToAsyncIterable } from "../lib/streams";
+
 export type CloudflareEmailHandler = (
   message: ForwardableEmailMessage,
   env?: unknown,
@@ -53,28 +55,6 @@ function normalizeRawSize(rawSize: number): number {
   }
 
   return rawSize;
-}
-
-async function* readableStreamToAsyncIterable(
-  stream: ReadableStream<Uint8Array>,
-): AsyncIterable<Uint8Array> {
-  const reader = stream.getReader();
-
-  try {
-    while (true) {
-      const result = await reader.read();
-
-      if (result.done) {
-        return;
-      }
-
-      if (result.value.byteLength > 0) {
-        yield result.value;
-      }
-    }
-  } finally {
-    reader.releaseLock();
-  }
 }
 
 export function normalizeCloudflareEmailMessage(message: ForwardableEmailMessage): InboundEmail {
