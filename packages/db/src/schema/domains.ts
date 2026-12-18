@@ -1,13 +1,12 @@
+import { domainStatuses, type DomainStatus } from "@nymveil/core";
 import { relations } from "drizzle-orm";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-import { id, timestamps } from "./_helpers";
+import { id, inList, timestamps } from "./_helpers";
 import { user } from "./auth";
 import { identity } from "./identities";
 
-export const domainStatuses = ["pending", "verified", "revoked"] as const;
-export type DomainStatus = (typeof domainStatuses)[number];
-
+/** Custom domains verified via DNS TXT challenge; only verified domains can mint active identities. */
 export const domain = sqliteTable(
   "domain",
   {
@@ -15,16 +14,19 @@ export const domain = sqliteTable(
     userId: text()
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+
     hostname: text().notNull(),
     status: text().$type<DomainStatus>().notNull().default("pending"),
-    verificationTokenHash: text(),
+
+    verificationTokenHash: text(), // SHA-256 hash
     verifiedAt: integer({ mode: "timestamp_ms" }),
     ...timestamps(),
   },
   (table) => [
     uniqueIndex("uidx_domain_hostname").on(table.hostname),
-    index("idx_domain_user_id").on(table.userId),
+    index("idx_domain_user_id_hostname").on(table.userId, table.hostname, table.id),
     index("idx_domain_status").on(table.status),
+    check("chk_domain_status", inList(table.status, domainStatuses)),
   ],
 );
 

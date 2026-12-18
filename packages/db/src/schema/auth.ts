@@ -1,6 +1,7 @@
 import { relations, sql } from "drizzle-orm";
 import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 
+/** Better Auth managed tables (`user`, `session`, `account`, `verification`). */
 export const user = sqliteTable(
   "user",
   {
@@ -9,6 +10,7 @@ export const user = sqliteTable(
     email: text().notNull(),
     emailVerified: integer({ mode: "boolean" }).default(false).notNull(),
     image: text(),
+
     createdAt: integer({ mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),
@@ -24,19 +26,21 @@ export const session = sqliteTable(
   "session",
   {
     id: text().primaryKey(),
-    expiresAt: integer({ mode: "timestamp_ms" }).notNull(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+
     token: text().notNull(),
+    expiresAt: integer({ mode: "timestamp_ms" }).notNull(),
+    ipAddress: text(),
+    userAgent: text(),
+
     createdAt: integer({ mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),
     updatedAt: integer({ mode: "timestamp_ms" })
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
-    ipAddress: text(),
-    userAgent: text(),
-    userId: text()
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
   },
   (table) => [
     uniqueIndex("uidx_session_token").on(table.token),
@@ -48,12 +52,14 @@ export const account = sqliteTable(
   "account",
   {
     id: text().primaryKey(),
-    issuer: text().notNull(),
-    accountId: text().notNull(),
-    providerId: text().notNull(),
     userId: text()
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+
+    issuer: text().notNull(),
+    accountId: text().notNull(),
+    providerId: text().notNull(),
+
     accessToken: text(),
     refreshToken: text(),
     idToken: text(),
@@ -65,6 +71,7 @@ export const account = sqliteTable(
     }),
     scope: text(),
     password: text(),
+
     createdAt: integer({ mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),

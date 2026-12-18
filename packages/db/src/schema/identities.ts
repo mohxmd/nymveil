@@ -1,14 +1,13 @@
-import { relations } from "drizzle-orm";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { identityStatuses, type IdentityStatus } from "@nymveil/core";
+import { relations, sql } from "drizzle-orm";
+import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-import { id, timestamps } from "./_helpers";
+import { id, inList, timestamps } from "./_helpers";
 import { user } from "./auth";
 import { domain } from "./domains";
 import { identityDestination } from "./identity-destinations";
 
-export const identityStatuses = ["active", "expired", "torched"] as const;
-export type IdentityStatus = (typeof identityStatuses)[number];
-
+/** Isolated email aliases scoped to a verified domain; torched rows remain as tombstones to block address reuse. */
 export const identity = sqliteTable(
   "identity",
   {
@@ -19,9 +18,11 @@ export const identity = sqliteTable(
     domainId: text()
       .notNull()
       .references(() => domain.id, { onDelete: "restrict" }),
+
     localPart: text().notNull(),
     address: text().notNull(),
     label: text().notNull(),
+
     status: text().$type<IdentityStatus>().notNull().default("active"),
     expiresAt: integer({ mode: "timestamp_ms" }),
     torchedAt: integer({ mode: "timestamp_ms" }),
@@ -30,9 +31,14 @@ export const identity = sqliteTable(
   (table) => [
     uniqueIndex("uidx_identity_address").on(table.address),
     uniqueIndex("uidx_identity_domain_id_local_part").on(table.domainId, table.localPart),
-    index("idx_identity_user_id").on(table.userId),
+    index("idx_identity_user_id_created_at").on(table.userId, table.createdAt, table.id),
     index("idx_identity_domain_id").on(table.domainId),
     index("idx_identity_status_expires_at").on(table.status, table.expiresAt),
+    check("chk_identity_status", inList(table.status, identityStatuses)),
+    check(
+      "chk_identity_torched_at",
+      sql`${table.status} != 'torched' OR ${table.torchedAt} IS NOT NULL`,
+    ),
   ],
 );
 

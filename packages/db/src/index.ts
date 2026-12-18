@@ -1,29 +1,11 @@
-import { createClient } from "@libsql/client";
-import { env } from "@nymveil/env/server";
+import { createClient, type Config } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
 
-import { createDbFromClient } from "./client";
+import * as schema from "./schema";
 
-export function createDb() {
-  const client = createClient({
-    url: env.DATABASE_URL || "",
-    authToken: env.DATABASE_AUTH_TOKEN,
-  });
-
-  return createDbFromClient(client);
+export function createDb(config: Config) {
+  return drizzle({ client: createClient(config), schema, casing: "snake_case" });
 }
 
-export { createDbFromClient } from "./client";
-export type { Database } from "./client";
-
-export { createDomainRepository } from "./repositories/domain-repository";
-export { createDeliveryAttemptRepository } from "./repositories/delivery-attempt-repository";
-export { createDeliveryMetadataMaintenanceRepository } from "./repositories/delivery-metadata-maintenance-repository";
-export { createDestinationRepository } from "./repositories/destination-repository";
-export {
-  createDestinationConfigurationRepository,
-  type DestinationConfigurationRepository,
-  type DestinationConfigurationRecord,
-} from "./repositories/destination-configuration-repository";
-export { createIdentityRepository } from "./repositories/identity-repository";
-export { createIdentityDestinationRepository } from "./repositories/identity-destination-repository";
-export { createIdentityMaintenanceRepository } from "./repositories/identity-maintenance-repository";
+export type Database = ReturnType<typeof createDb>;
+export * from "./schema";

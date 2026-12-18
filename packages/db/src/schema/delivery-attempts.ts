@@ -1,19 +1,20 @@
-import { relations } from "drizzle-orm";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { relations, sql } from "drizzle-orm";
+import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-import type {
-  DeliveryAttemptStatus,
-  DeliveryFailureCode,
-  DestinationProvider,
+import {
+  deliveryAttemptStatuses,
+  deliveryFailureCodes,
+  type DeliveryAttemptStatus,
+  type DeliveryFailureCode,
+  type DestinationProvider,
 } from "@nymveil/core";
 
-import { id, timestamps } from "./_helpers";
+import { id, inList, timestamps } from "./_helpers";
 import { destination } from "./destinations";
 import { identity } from "./identities";
 import { user } from "./auth";
 
-export const deliveryAttemptStatuses = ["pending", "succeeded", "failed"] as const;
-
+/** Idempotent delivery audit log per inbound event and destination; never stores email bodies or raw responses. */
 export const deliveryAttempt = sqliteTable(
   "delivery_attempt",
   {
@@ -28,11 +29,13 @@ export const deliveryAttempt = sqliteTable(
     destinationId: text()
       .notNull()
       .references(() => destination.id, { onDelete: "cascade" }),
+
     provider: text().$type<DestinationProvider>().notNull(),
     status: text().$type<DeliveryAttemptStatus>().notNull().default("pending"),
     attemptedAt: integer({ mode: "timestamp_ms" }).notNull(),
     completedAt: integer({ mode: "timestamp_ms" }),
     errorCode: text().$type<DeliveryFailureCode>(),
+
     ...timestamps(),
   },
   (table) => [
@@ -40,7 +43,12 @@ export const deliveryAttempt = sqliteTable(
     index("idx_delivery_attempt_user_id_created_at").on(table.userId, table.createdAt),
     index("idx_delivery_attempt_identity_id").on(table.identityId),
     index("idx_delivery_attempt_destination_id").on(table.destinationId),
-    index("idx_delivery_attempt_status").on(table.status),
+    index("idx_delivery_attempt_status_completed_at").on(table.status, table.completedAt, table.id),
+    check("chk_delivery_attempt_status", inList(table.status, deliveryAttemptStatuses)),
+    check(
+      "chk_delivery_attempt_error_code",
+      sql`${table.errorCode} IS NULL OR ${inList(table.errorCode, deliveryFailureCodes)}`,
+    ),
   ],
 );
 

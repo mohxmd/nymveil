@@ -13,7 +13,9 @@ export const destinationConfiguration = sqliteTable("destination_configuration",
   destinationId: text()
     .primaryKey()
     .references(() => destination.id, { onDelete: "cascade" }),
+
   ciphertext: text().notNull(),
   nonce: text().notNull(),
+
   ...timestamps(),
 });
