@@ -1,93 +1,254 @@
-import type { DestinationProvider, DestinationUseCases } from "@nymveil/core";
+import {
+  isRoutable,
+  normalizeDestinationTargetRef,
+  normalizeLabel,
+  normalizeRequiredId,
+  NymveilError,
+  type DestinationRecord,
+  type IdentityDestinationRecord,
+  type IdentityRecord,
+} from "@nymveil/core";
+import { destination, identity, identityDestination, type Database } from "@nymveil/db";
+import { and, asc, eq } from "drizzle-orm";
 
-import type { DestinationModel } from "./model";
-import { DestinationConfigurationError } from "../../delivery/errors";
-import type { DestinationCredentialStore } from "./ports";
+import {
+  destinationConfigurationUnavailable,
+  type DestinationCredentialStore,
+} from "./credentials";
+import type { CreateDestinationBodyInput, UpdateDestinationBodyInput } from "./model";
 
-export interface DestinationServiceDependencies {
-  createDestinationUseCases: () => DestinationUseCases;
+export interface DestinationServiceOptions {
   credentials?: DestinationCredentialStore;
+  now?: () => Date;
 }
 
-export function createDestinationService({
-  createDestinationUseCases,
-  credentials,
-}: DestinationServiceDependencies) {
+export interface IdentityDestinationOption {
+  destination: DestinationRecord;
+  selected: boolean;
+}
+
+const destinationNotFound = () =>
+  new NymveilError("not_found", "The requested destination was not found.");
+
+export function createDestinationService(db: Database, options: DestinationServiceOptions = {}) {
+  const now = options.now ?? (() => new Date());
+
+  async function getOwnedDestination(
+    userId: string,
+    destinationId: string,
+  ): Promise<DestinationRecord> {
+    const [row] = await db
+      .select()
+      .from(destination)
+      .where(
+        and(
+          eq(destination.id, normalizeRequiredId(destinationId, "destinationId")),
+          eq(destination.userId, normalizeRequiredId(userId, "userId")),
+        ),
+      )
+      .limit(1);
+
+    if (!row) throw destinationNotFound();
+    return row;
+  }
+
+  async function getOwnedIdentity(userId: string, identityId: string): Promise<IdentityRecord> {
+    const [row] = await db
+      .select()
+      .from(identity)
+      .where(
+        and(
+          eq(identity.id, normalizeRequiredId(identityId, "identityId")),
+          eq(identity.userId, normalizeRequiredId(userId, "userId")),
+        ),
+      )
+      .limit(1);
+
+    if (!row) {
+      throw new NymveilError("not_found", "The requested identity was not found.");
+    }
+    return row;
+  }
+
+  async function getActiveIdentity(userId: string, identityId: string): Promise<IdentityRecord> {
+    const record = await getOwnedIdentity(userId, identityId);
+
+    if (!isRoutable(record, now())) {
+      throw new NymveilError(
+        "invalid_state",
+        "Only an active identity can change its destinations.",
+      );
+    }
+
+    return record;
+  }
+
   return {
-    async createDestination(userId: string, input: DestinationModel["createBody"]) {
+    list(userId: string): Promise<DestinationRecord[]> {
+      const ownerId = normalizeRequiredId(userId, "userId");
+      return db
+        .select()
+        .from(destination)
+        .where(eq(destination.userId, ownerId))
+        .orderBy(asc(destination.createdAt), asc(destination.id));
+    },
+
+    async create(userId: string, input: CreateDestinationBodyInput): Promise<DestinationRecord> {
+      const ownerId = normalizeRequiredId(userId, "userId");
+
+      const { credentials } = options;
       if (input.provider !== "dashboard" && !credentials) {
-        throw new DestinationConfigurationError();
+        throw destinationConfigurationUnavailable();
       }
 
-      const destination = await createDestinationUseCases().createDestination(userId, {
-        provider: input.provider,
-        label: input.label,
-        targetRef: input.targetRef,
-      });
+      const current = now();
+      const [created] = await db
+        .insert(destination)
+        .values({
+          id: crypto.randomUUID(),
+          userId: ownerId,
+          provider: input.provider,
+          label: normalizeLabel(input.label),
+          targetRef: normalizeDestinationTargetRef(input.provider, input.targetRef),
+          enabled: true,
+          createdAt: current,
+          updatedAt: current,
+        })
+        .returning();
 
+      if (!created) {
+        throw new Error("The destination was not created.");
+      }
+
+      if (input.provider === "dashboard" || !credentials) {
+        return created;
+      }
+
+      // Compensate instead of leaving a destination row without its encrypted credentials.
       try {
-        if (credentials) {
-          await credentials.save(destination.id, input.config);
-        }
+        await credentials.save(created.id, input.config);
       } catch (error) {
-        await createDestinationUseCases().deleteDestination(userId, destination.id);
+        await db
+          .delete(destination)
+          .where(and(eq(destination.id, created.id), eq(destination.userId, ownerId)));
         throw error;
       }
 
-      return destination;
+      return created;
     },
 
-    listDestinations(userId: string) {
-      return createDestinationUseCases().listDestinations(userId);
-    },
-
-    updateDestination(
+    async update(
       userId: string,
       destinationId: string,
-      input: DestinationModel["updateBody"],
-    ) {
-      return createDestinationUseCases().updateDestination(userId, destinationId, input);
+      input: UpdateDestinationBodyInput,
+    ): Promise<DestinationRecord> {
+      const record = await getOwnedDestination(userId, destinationId);
+
+      const [updated] = await db
+        .update(destination)
+        .set({
+          ...(input.enabled === undefined ? {} : { enabled: input.enabled }),
+          ...(input.label === undefined ? {} : { label: normalizeLabel(input.label) }),
+          ...(input.targetRef === undefined
+            ? {}
+            : { targetRef: normalizeDestinationTargetRef(record.provider, input.targetRef) }),
+          updatedAt: now(),
+        })
+        .where(and(eq(destination.id, record.id), eq(destination.userId, record.userId)))
+        .returning();
+
+      if (!updated) throw destinationNotFound();
+      return updated;
     },
 
-    async deleteDestination(userId: string, destinationId: string) {
-      await createDestinationUseCases().deleteDestination(userId, destinationId);
-      await credentials?.delete(destinationId);
+    async delete(userId: string, destinationId: string): Promise<void> {
+      const record = await getOwnedDestination(userId, destinationId);
+
+      await db
+        .delete(destination)
+        .where(and(eq(destination.id, record.id), eq(destination.userId, record.userId)));
+      // Explicit even though the FK cascades: never rely on PRAGMA foreign_keys to purge secrets.
+      await options.credentials?.delete(record.id);
     },
 
-    listIdentityDestinations(userId: string, identityId: string) {
-      return createDestinationUseCases().listIdentityDestinations(userId, identityId);
+    async listForIdentity(
+      userId: string,
+      identityId: string,
+    ): Promise<IdentityDestinationOption[]> {
+      const ownerId = normalizeRequiredId(userId, "userId");
+      const targetIdentity = await getOwnedIdentity(ownerId, identityId);
+
+      const [destinations, routes] = await Promise.all([
+        db
+          .select()
+          .from(destination)
+          .where(eq(destination.userId, ownerId))
+          .orderBy(asc(destination.createdAt), asc(destination.id)),
+        db
+          .select()
+          .from(identityDestination)
+          .where(eq(identityDestination.identityId, targetIdentity.id))
+          .orderBy(asc(identityDestination.createdAt), asc(identityDestination.destinationId)),
+      ]);
+
+      const selectedIds = new Set(routes.map((route) => route.destinationId));
+      return destinations.map((item) => ({
+        destination: item,
+        selected: selectedIds.has(item.id),
+      }));
     },
 
-    addIdentityDestination(userId: string, identityId: string, destinationId: string) {
-      return createDestinationUseCases().addIdentityDestination(userId, identityId, destinationId);
+    async attachToIdentity(
+      userId: string,
+      identityId: string,
+      destinationId: string,
+    ): Promise<IdentityDestinationRecord> {
+      const ownerId = normalizeRequiredId(userId, "userId");
+      const targetIdentity = await getActiveIdentity(ownerId, identityId);
+      const targetDestination = await getOwnedDestination(ownerId, destinationId);
+
+      const link = { identityId: targetIdentity.id, destinationId: targetDestination.id };
+
+      // Idempotent: attaching an already attached destination is a no-op.
+      await db
+        .insert(identityDestination)
+        .values({ ...link, createdAt: now() })
+        .onConflictDoNothing();
+
+      const [route] = await db
+        .select()
+        .from(identityDestination)
+        .where(
+          and(
+            eq(identityDestination.identityId, link.identityId),
+            eq(identityDestination.destinationId, link.destinationId),
+          ),
+        )
+        .limit(1);
+
+      if (!route) throw destinationNotFound();
+      return route;
     },
 
-    removeIdentityDestination(userId: string, identityId: string, destinationId: string) {
-      return createDestinationUseCases().removeIdentityDestination(
-        userId,
-        identityId,
-        destinationId,
-      );
+    async detachFromIdentity(
+      userId: string,
+      identityId: string,
+      destinationId: string,
+    ): Promise<void> {
+      const ownerId = normalizeRequiredId(userId, "userId");
+      const targetIdentity = await getActiveIdentity(ownerId, identityId);
+      const targetDestination = await getOwnedDestination(ownerId, destinationId);
+
+      await db
+        .delete(identityDestination)
+        .where(
+          and(
+            eq(identityDestination.identityId, targetIdentity.id),
+            eq(identityDestination.destinationId, targetDestination.id),
+          ),
+        );
     },
   };
 }
 
 export type DestinationService = ReturnType<typeof createDestinationService>;
-
-export function serializeDestination(destination: {
-  id: string;
-  provider: DestinationProvider;
-  label: string;
-  enabled: boolean;
-  targetRef: string | null;
-}) {
-  return {
-    id: destination.id,
-    provider: destination.provider,
-    label: destination.label,
-    enabled: destination.enabled,
-    // A missing target reference means the provider is not connected. The
-    // reference itself is intentionally never returned to the client.
-    available: destination.provider === "dashboard" || destination.targetRef !== null,
-  };
-}

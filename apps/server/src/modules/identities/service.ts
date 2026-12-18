@@ -1,61 +1,198 @@
-import type { IdentityRecord, IdentityUseCases } from "@nymveil/core";
+import {
+  generateLocalPart,
+  hasExpired,
+  MAX_ADDRESS_ALLOCATION_ATTEMPTS,
+  normalizeAddress,
+  normalizeExpiration,
+  normalizeLabel,
+  normalizeRequiredId,
+  NymveilError,
+  type IdentityRecord,
+} from "@nymveil/core";
+import { domain, identity, type Database } from "@nymveil/db";
+import { and, desc, eq, lte } from "drizzle-orm";
 
-import type { IdentityModel } from "./model";
+import type { CreateIdentityBodyInput, UpdateIdentityBodyInput } from "./model";
 
-export interface IdentityServiceDependencies {
-  createIdentityUseCases: () => IdentityUseCases;
+export interface IdentityServiceOptions {
+  now?: () => Date;
+  generateId?: () => string;
+  generateLocalPart?: () => string;
 }
 
-function toDate(value: string | null | undefined): Date | null | undefined {
+/** `undefined` means "unchanged" and `null` means "clear", so both pass through untouched. */
+function parseOptionalDate(value: string | null | undefined): Date | null | undefined {
   return value === undefined || value === null ? value : new Date(value);
 }
 
-export function createIdentityService({ createIdentityUseCases }: IdentityServiceDependencies) {
+const identityNotFound = () =>
+  new NymveilError("not_found", "The requested identity was not found.");
+
+export function createIdentityService(db: Database, options: IdentityServiceOptions = {}) {
+  const now = options.now ?? (() => new Date());
+  const generateId = options.generateId ?? (() => crypto.randomUUID());
+  const nextLocalPart = options.generateLocalPart ?? (() => generateLocalPart());
+
+  async function getOwnedIdentity(userId: string, identityId: string): Promise<IdentityRecord> {
+    const [row] = await db
+      .select()
+      .from(identity)
+      .where(
+        and(
+          eq(identity.id, normalizeRequiredId(identityId, "identityId")),
+          eq(identity.userId, normalizeRequiredId(userId, "userId")),
+        ),
+      )
+      .limit(1);
+
+    if (!row) throw identityNotFound();
+    return row;
+  }
+
+  // Reads flip overdue identities to "expired" so callers never wait for the scheduled job.
+  async function materializeExpiration(record: IdentityRecord): Promise<IdentityRecord> {
+    const current = now();
+    if (record.status !== "active" || !hasExpired(record, current)) {
+      return record;
+    }
+
+    const [updated] = await db
+      .update(identity)
+      .set({ status: "expired", updatedAt: current })
+      .where(
+        and(
+          eq(identity.id, record.id),
+          eq(identity.userId, record.userId),
+          eq(identity.status, "active"),
+        ),
+      )
+      .returning();
+
+    return updated ?? record;
+  }
+
+  async function updateOwned(
+    record: IdentityRecord,
+    values: Partial<typeof identity.$inferInsert>,
+  ): Promise<IdentityRecord> {
+    const [updated] = await db
+      .update(identity)
+      .set(values)
+      .where(and(eq(identity.id, record.id), eq(identity.userId, record.userId)))
+      .returning();
+
+    if (!updated) throw identityNotFound();
+    return updated;
+  }
+
   return {
-    createIdentity(userId: string, input: IdentityModel["createBody"]) {
-      return createIdentityUseCases().createIdentity({
-        userId,
-        domainId: input.domainId,
-        label: input.label,
-        expiresAt: toDate(input.expiresAt),
+    async create(userId: string, input: CreateIdentityBodyInput): Promise<IdentityRecord> {
+      const ownerId = normalizeRequiredId(userId, "userId");
+      const domainId = normalizeRequiredId(input.domainId, "domainId");
+      const label = normalizeLabel(input.label);
+      const current = now();
+      const expiresAt = normalizeExpiration(parseOptionalDate(input.expiresAt), current);
+
+      const [parentDomain] = await db.select().from(domain).where(eq(domain.id, domainId)).limit(1);
+
+      if (!parentDomain) {
+        throw new NymveilError("not_found", "The requested domain was not found.");
+      }
+      if (parentDomain.userId !== ownerId || parentDomain.status !== "verified") {
+        throw new NymveilError("invalid_input", "The requested domain cannot be used.");
+      }
+
+      // Random local parts keep addresses unguessable; retry on the rare unique-index collision.
+      for (let attempt = 0; attempt < MAX_ADDRESS_ALLOCATION_ATTEMPTS; attempt += 1) {
+        const address = normalizeAddress(`${nextLocalPart()}@${parentDomain.hostname}`);
+        const localPart = address.slice(0, address.lastIndexOf("@"));
+
+        const [created] = await db
+          .insert(identity)
+          .values({
+            id: generateId(),
+            userId: ownerId,
+            domainId,
+            localPart,
+            address,
+            label,
+            status: "active",
+            expiresAt,
+            torchedAt: null,
+            createdAt: current,
+            updatedAt: current,
+          })
+          .onConflictDoNothing()
+          .returning();
+
+        if (created) return created;
+      }
+
+      throw new NymveilError("conflict", "The identity address could not be allocated.");
+    },
+
+    async list(userId: string): Promise<IdentityRecord[]> {
+      const ownerId = normalizeRequiredId(userId, "userId");
+      const current = now();
+
+      // One set-based update instead of a write per overdue row.
+      await db
+        .update(identity)
+        .set({ status: "expired", updatedAt: current })
+        .where(
+          and(
+            eq(identity.userId, ownerId),
+            eq(identity.status, "active"),
+            lte(identity.expiresAt, current),
+          ),
+        );
+
+      return db
+        .select()
+        .from(identity)
+        .where(eq(identity.userId, ownerId))
+        .orderBy(desc(identity.createdAt), desc(identity.id));
+    },
+
+    async get(userId: string, identityId: string): Promise<IdentityRecord> {
+      return materializeExpiration(await getOwnedIdentity(userId, identityId));
+    },
+
+    async update(
+      userId: string,
+      identityId: string,
+      input: UpdateIdentityBodyInput,
+    ): Promise<IdentityRecord> {
+      const record = await materializeExpiration(await getOwnedIdentity(userId, identityId));
+
+      if (record.status !== "active") {
+        throw new NymveilError("invalid_state", "Only an active identity can be updated.");
+      }
+      if (input.label === undefined && input.expiresAt === undefined) {
+        throw new NymveilError("invalid_input", "At least one identity field is required.");
+      }
+
+      const current = now();
+      return updateOwned(record, {
+        ...(input.label !== undefined && { label: normalizeLabel(input.label) }),
+        ...(input.expiresAt !== undefined && {
+          expiresAt: normalizeExpiration(parseOptionalDate(input.expiresAt), current),
+        }),
+        updatedAt: current,
       });
     },
 
-    listIdentities(userId: string) {
-      return createIdentityUseCases().listIdentities(userId);
-    },
+    async torch(userId: string, identityId: string): Promise<IdentityRecord> {
+      const record = await getOwnedIdentity(userId, identityId);
 
-    getIdentity(userId: string, identityId: string) {
-      return createIdentityUseCases().getIdentity(userId, identityId);
-    },
+      if (record.status === "torched") {
+        throw new NymveilError("invalid_state", "A torched identity cannot be changed.");
+      }
 
-    updateIdentity(userId: string, identityId: string, input: IdentityModel["updateBody"]) {
-      return createIdentityUseCases().updateIdentity(userId, identityId, {
-        label: input.label,
-        expiresAt: toDate(input.expiresAt),
-      });
-    },
-
-    torchIdentity(userId: string, identityId: string) {
-      return createIdentityUseCases().torchIdentity(userId, identityId);
+      const current = now();
+      return updateOwned(record, { status: "torched", torchedAt: current, updatedAt: current });
     },
   };
 }
 
 export type IdentityService = ReturnType<typeof createIdentityService>;
-
-export function serializeIdentity(identity: IdentityRecord) {
-  return {
-    id: identity.id,
-    userId: identity.userId,
-    domainId: identity.domainId,
-    localPart: identity.localPart,
-    address: identity.address,
-    label: identity.label,
-    status: identity.status,
-    expiresAt: identity.expiresAt?.toISOString() ?? null,
-    torchedAt: identity.torchedAt?.toISOString() ?? null,
-    createdAt: identity.createdAt.toISOString(),
-    updatedAt: identity.updatedAt.toISOString(),
-  };
-}
