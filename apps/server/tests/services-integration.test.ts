@@ -3,11 +3,11 @@ import { createDb, deliveryAttempt, destination, identity, user } from "@nymveil
 
 import { createInboundRouter } from "../src/inbound/processor";
 import { runExpirationCleanup } from "../src/jobs/cleanup";
-import { createDeliveryService } from "../src/modules/deliveries/service";
-import { createDestinationCredentialStore } from "../src/modules/destinations/credentials";
-import { createDestinationService } from "../src/modules/destinations/service";
-import { createDomainService } from "../src/modules/domains/service";
-import { createIdentityService } from "../src/modules/identities/service";
+import { createDeliveryService } from "../src/modules/delivery/service";
+import { createDestinationCredentialStore } from "../src/modules/destination/credentials";
+import { createDestinationService } from "../src/modules/destination/service";
+import { createDomainService } from "../src/modules/domain/service";
+import { createIdentityService } from "../src/modules/identity/service";
 
 const migrations = [
   "0000_identity_model.sql",

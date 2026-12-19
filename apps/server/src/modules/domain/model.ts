@@ -1,0 +1,70 @@
+import { z } from "@hono/zod-openapi";
+import { domainStatuses, type DomainRecord } from "@nymveil/core";
+
+import { verificationRecordName } from "../../lib/dns";
+
+const timestamp = z.iso.datetime({ offset: true });
+
+const domain = z
+  .object({
+    id: z.string(),
+    userId: z.string(),
+    hostname: z.string(),
+    status: z.enum(domainStatuses),
+    verifiedAt: timestamp.nullable(),
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  })
+  .openapi("Domain");
+
+const verificationRecord = z
+  .object({
+    type: z.literal("TXT"),
+    name: z.string(),
+    value: z.string(),
+  })
+  .openapi("DomainVerificationRecord");
+
+export const DomainModel = {
+  idParam: z.object({
+    domainId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(128)
+      .openapi({ param: { name: "domainId", in: "path" } }),
+  }),
+  createBody: z.object({
+    hostname: z.string().trim().min(1).max(253),
+  }),
+  verifyBody: z.object({
+    verificationToken: z.string().trim().min(16).max(512),
+  }),
+  domainResponse: z.object({ domain }),
+  domainListResponse: z.object({ domains: z.array(domain) }),
+  provisioningResponse: z.object({ domain, verification: verificationRecord }),
+} as const;
+
+export type DomainModel = {
+  [K in keyof typeof DomainModel]: z.infer<(typeof DomainModel)[K]>;
+};
+
+export function serializeDomain(record: DomainRecord) {
+  return {
+    id: record.id,
+    userId: record.userId,
+    hostname: record.hostname,
+    status: record.status,
+    verifiedAt: record.verifiedAt?.toISOString() ?? null,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+export function serializeVerificationRecord(hostname: string, token: string) {
+  return {
+    type: "TXT" as const,
+    name: verificationRecordName(hostname),
+    value: token,
+  };
+}

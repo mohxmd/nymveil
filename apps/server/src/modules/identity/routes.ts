@@ -1,14 +1,9 @@
 import { createRoute } from "@hono/zod-openapi";
 
 import { errorResponses } from "../../lib/errors";
+import { jsonBody, jsonContent } from "../../lib/openapi";
 import { createUserRateLimitMiddleware, type RateLimiter } from "../../middleware";
-import {
-  CreateIdentityBody,
-  IdentityIdParams,
-  IdentityListResponseSchema,
-  IdentityResponseSchema,
-  UpdateIdentityBody,
-} from "./model";
+import { IdentityModel } from "./model";
 
 export function createIdentityRoute(identityCreationRateLimiter?: RateLimiter) {
   const middleware = identityCreationRateLimiter
@@ -22,13 +17,10 @@ export function createIdentityRoute(identityCreationRateLimiter?: RateLimiter) {
     summary: "Create a new email identity",
     middleware,
     request: {
-      body: { content: { "application/json": { schema: CreateIdentityBody } }, required: true },
+      body: jsonBody(IdentityModel.createBody),
     },
     responses: {
-      201: {
-        description: "Created identity",
-        content: { "application/json": { schema: IdentityResponseSchema } },
-      },
+      201: jsonContent(IdentityModel.identityResponse, "Created identity"),
       ...errorResponses(400, 401, 404, 409, 429),
     },
   });
@@ -40,10 +32,7 @@ export const listIdentitiesRoute = createRoute({
   tags: ["Identities"],
   summary: "List user identities",
   responses: {
-    200: {
-      description: "Owned email identities",
-      content: { "application/json": { schema: IdentityListResponseSchema } },
-    },
+    200: jsonContent(IdentityModel.identityListResponse, "Owned email identities"),
     ...errorResponses(401),
   },
 });
@@ -53,12 +42,9 @@ export const getIdentityRoute = createRoute({
   path: "/{id}",
   tags: ["Identities"],
   summary: "Get an identity by ID",
-  request: { params: IdentityIdParams },
+  request: { params: IdentityModel.idParam },
   responses: {
-    200: {
-      description: "Identity details",
-      content: { "application/json": { schema: IdentityResponseSchema } },
-    },
+    200: jsonContent(IdentityModel.identityResponse, "Identity details"),
     ...errorResponses(400, 401, 404),
   },
 });
@@ -69,14 +55,11 @@ export const updateIdentityRoute = createRoute({
   tags: ["Identities"],
   summary: "Update identity label or expiration",
   request: {
-    params: IdentityIdParams,
-    body: { content: { "application/json": { schema: UpdateIdentityBody } }, required: true },
+    params: IdentityModel.idParam,
+    body: jsonBody(IdentityModel.updateBody),
   },
   responses: {
-    200: {
-      description: "Updated identity",
-      content: { "application/json": { schema: IdentityResponseSchema } },
-    },
+    200: jsonContent(IdentityModel.identityResponse, "Updated identity"),
     ...errorResponses(400, 401, 404, 409),
   },
 });
@@ -86,12 +69,9 @@ export const torchIdentityRoute = createRoute({
   path: "/{id}/torch",
   tags: ["Identities"],
   summary: "Permanently torch an identity",
-  request: { params: IdentityIdParams },
+  request: { params: IdentityModel.idParam },
   responses: {
-    200: {
-      description: "Torched identity",
-      content: { "application/json": { schema: IdentityResponseSchema } },
-    },
+    200: jsonContent(IdentityModel.identityResponse, "Torched identity"),
     ...errorResponses(400, 401, 404, 409),
   },
 });

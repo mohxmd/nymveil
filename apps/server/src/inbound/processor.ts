@@ -2,8 +2,6 @@ import {
   decideInboundRoute,
   normalizeAddress,
   type DestinationRecord,
-  type InboundEmail,
-  type InboundEmailProcessor,
   type InboundRoutingDecision,
 } from "@nymveil/core";
 import { destination, domain, identity, identityDestination, type Database } from "@nymveil/db";
@@ -11,6 +9,7 @@ import { eq } from "drizzle-orm";
 
 import type { NymveilDeliveryRequest } from "./delivery";
 import { InboundEmailParseError, parseInboundEmail, type EmailParsingLimits } from "./parser";
+import type { InboundEmail, InboundEmailProcessor } from "./types";
 
 export interface InboundRoutingPort {
   route(input: { recipient: string }): Promise<InboundRoutingDecision>;

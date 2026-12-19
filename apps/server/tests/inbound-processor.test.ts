@@ -1,12 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import type {
-  DestinationRecord,
-  IdentityRecord,
-  InboundEmail,
-  InboundRoutingDecision,
-} from "@nymveil/core";
+import type { DestinationRecord, IdentityRecord, InboundRoutingDecision } from "@nymveil/core";
 
 import { createInboundEmailProcessor } from "../src/inbound/processor";
+import type { InboundEmail } from "../src/inbound/types";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 

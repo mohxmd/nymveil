@@ -14,11 +14,11 @@ import {
   createNymveilNotificationDispatcher,
 } from "./inbound/notifications";
 import { createCloudflareDomainVerifier } from "./lib/dns";
-import { createDeliveryService } from "./modules/deliveries/service";
-import { createDestinationCredentialStore } from "./modules/destinations/credentials";
-import { createDestinationService } from "./modules/destinations/service";
-import { createDomainService } from "./modules/domains/service";
-import { createIdentityService } from "./modules/identities/service";
+import { createDeliveryService } from "./modules/delivery/service";
+import { createDestinationCredentialStore } from "./modules/destination/credentials";
+import { createDestinationService } from "./modules/destination/service";
+import { createDomainService } from "./modules/domain/service";
+import { createIdentityService } from "./modules/identity/service";
 
 function requireEnv(name: string, value: string | undefined): string {
   if (!value) {

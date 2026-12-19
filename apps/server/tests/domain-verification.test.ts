@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { hashDomainToken, verifyDomainToken } from "../src/modules/domains/tokens";
+import { hashDomainToken, verifyDomainToken } from "../src/modules/domain/tokens";
 import { createCloudflareDomainVerifier } from "../src/lib/dns";
 
 describe("domain verification adapters", () => {

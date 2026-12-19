@@ -6,7 +6,7 @@ import type { AuthInstance, AuthSession } from "../src/lib/router";
 import type {
   DestinationService,
   IdentityDestinationOption,
-} from "../src/modules/destinations/service";
+} from "../src/modules/destination/service";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type { InboundEmail } from "@nymveil/core";
 
 import { InboundEmailParseError, parseInboundEmail } from "../src/inbound/parser";
+import type { InboundEmail } from "../src/inbound/types";
 
 function createInboundEmail(rawMessage: string, rawSize = rawMessage.length): InboundEmail {
   return {

@@ -1,6 +1,15 @@
+import type { z } from "@hono/zod-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 
 import type { AppOpenApi } from "./router";
+
+export function jsonContent<T extends z.ZodType>(schema: T, description: string) {
+  return { description, content: { "application/json": { schema } } };
+}
+
+export function jsonBody<T extends z.ZodType>(schema: T) {
+  return { content: { "application/json": { schema } }, required: true as const };
+}
 
 export function configOpenApi(app: AppOpenApi) {
   app.doc31("/openapi.json", {

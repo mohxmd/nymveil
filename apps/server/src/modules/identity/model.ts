@@ -1,0 +1,67 @@
+import { z } from "@hono/zod-openapi";
+import { identityStatuses, MAX_LABEL_LENGTH, type IdentityRecord } from "@nymveil/core";
+
+const timestamp = z.iso.datetime({ offset: true });
+const label = z.string().trim().min(1).max(MAX_LABEL_LENGTH);
+
+const identity = z
+  .object({
+    id: z.string(),
+    userId: z.string(),
+    domainId: z.string(),
+    localPart: z.string(),
+    address: z.string(),
+    label: z.string(),
+    status: z.enum(identityStatuses),
+    expiresAt: timestamp.nullable(),
+    torchedAt: timestamp.nullable(),
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  })
+  .openapi("Identity");
+
+export const IdentityModel = {
+  idParam: z.object({
+    id: z
+      .string()
+      .trim()
+      .min(1)
+      .max(128)
+      .openapi({ param: { name: "id", in: "path" } }),
+  }),
+  createBody: z.object({
+    domainId: z.string().trim().min(1).max(128),
+    label,
+    expiresAt: timestamp.nullable().optional(),
+  }),
+  updateBody: z
+    .object({
+      label: label.optional(),
+      expiresAt: timestamp.nullable().optional(),
+    })
+    .refine((input) => input.label !== undefined || input.expiresAt !== undefined, {
+      message: "At least one identity field is required.",
+    }),
+  identityResponse: z.object({ identity }),
+  identityListResponse: z.object({ identities: z.array(identity) }),
+} as const;
+
+export type IdentityModel = {
+  [K in keyof typeof IdentityModel]: z.infer<(typeof IdentityModel)[K]>;
+};
+
+export function serializeIdentity(record: IdentityRecord) {
+  return {
+    id: record.id,
+    userId: record.userId,
+    domainId: record.domainId,
+    localPart: record.localPart,
+    address: record.address,
+    label: record.label,
+    status: record.status,
+    expiresAt: record.expiresAt?.toISOString() ?? null,
+    torchedAt: record.torchedAt?.toISOString() ?? null,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}

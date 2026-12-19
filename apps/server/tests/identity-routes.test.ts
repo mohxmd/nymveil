@@ -4,7 +4,7 @@ import { NymveilError, type IdentityRecord } from "@nymveil/core";
 import { createApp } from "../src/app";
 import type { AuthInstance, AuthSession } from "../src/lib/router";
 import type { RateLimiter } from "../src/middleware";
-import type { IdentityService } from "../src/modules/identities/service";
+import type { IdentityService } from "../src/modules/identity/service";
 
 const identity: IdentityRecord = {
   id: "identity-1",

@@ -5,7 +5,7 @@
  * ownership verification via Cloudflare DoH. All routes require an authenticated session.
  */
 import { createRouter } from "../../lib/router";
-import { serializeDomain, verificationRecord } from "./model";
+import { serializeDomain, serializeVerificationRecord } from "./model";
 import { createDomainRoute, listDomainsRoute, rotateTokenRoute, verifyDomainRoute } from "./routes";
 import type { DomainService } from "./service";
 
@@ -16,7 +16,10 @@ export function createDomainRoutes(service: DomainService) {
       return c.json(
         {
           domain: serializeDomain(result.domain),
-          verification: verificationRecord(result.domain.hostname, result.verificationToken),
+          verification: serializeVerificationRecord(
+            result.domain.hostname,
+            result.verificationToken,
+          ),
         },
         201,
       );
@@ -30,7 +33,10 @@ export function createDomainRoutes(service: DomainService) {
       return c.json(
         {
           domain: serializeDomain(result.domain),
-          verification: verificationRecord(result.domain.hostname, result.verificationToken),
+          verification: serializeVerificationRecord(
+            result.domain.hostname,
+            result.verificationToken,
+          ),
         },
         200,
       );

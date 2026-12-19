@@ -15,7 +15,7 @@ import {
   destinationConfigurationUnavailable,
   type DestinationCredentialStore,
 } from "./credentials";
-import type { CreateDestinationBodyInput, UpdateDestinationBodyInput } from "./model";
+import type { DestinationModel } from "./model";
 
 export interface DestinationServiceOptions {
   credentials?: DestinationCredentialStore;
@@ -93,7 +93,10 @@ export function createDestinationService(db: Database, options: DestinationServi
         .orderBy(asc(destination.createdAt), asc(destination.id));
     },
 
-    async create(userId: string, input: CreateDestinationBodyInput): Promise<DestinationRecord> {
+    async create(
+      userId: string,
+      input: DestinationModel["createBody"],
+    ): Promise<DestinationRecord> {
       const ownerId = normalizeRequiredId(userId, "userId");
 
       const { credentials } = options;
@@ -140,7 +143,7 @@ export function createDestinationService(db: Database, options: DestinationServi
     async update(
       userId: string,
       destinationId: string,
-      input: UpdateDestinationBodyInput,
+      input: DestinationModel["updateBody"],
     ): Promise<DestinationRecord> {
       const record = await getOwnedDestination(userId, destinationId);
 

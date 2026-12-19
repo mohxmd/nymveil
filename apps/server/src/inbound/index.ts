@@ -1,11 +1,10 @@
-import type { InboundEmailProcessor } from "@nymveil/core";
-
 import { createCloudflareEmailHandler, type CloudflareEmailHandler } from "./cloudflare-adapter";
 import {
   createInboundEmailProcessor,
   type InboundDeliveryPort,
   type InboundRoutingPort,
 } from "./processor";
+import type { InboundEmailProcessor } from "./types";
 
 export interface InboundEmailHandlerDependencies {
   readonly routing: InboundRoutingPort;

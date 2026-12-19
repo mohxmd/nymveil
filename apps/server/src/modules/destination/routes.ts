@@ -1,17 +1,8 @@
 import { createRoute } from "@hono/zod-openapi";
 
 import { errorResponses } from "../../lib/errors";
-import {
-  CreateDestinationBody,
-  DestinationListResponseSchema,
-  DestinationParams,
-  DestinationResponseSchema,
-  IdentityDestinationListResponseSchema,
-  IdentityDestinationParams,
-  IdentityRouteParams,
-  OkResponseSchema,
-  UpdateDestinationBody,
-} from "./model";
+import { jsonBody, jsonContent } from "../../lib/openapi";
+import { DestinationModel } from "./model";
 
 export const listDestinationsRoute = createRoute({
   method: "get",
@@ -19,10 +10,7 @@ export const listDestinationsRoute = createRoute({
   tags: ["Destinations"],
   summary: "List user destinations",
   responses: {
-    200: {
-      description: "Owned destinations",
-      content: { "application/json": { schema: DestinationListResponseSchema } },
-    },
+    200: jsonContent(DestinationModel.destinationListResponse, "Owned destinations"),
     ...errorResponses(401),
   },
 });
@@ -33,13 +21,10 @@ export const createDestinationRoute = createRoute({
   tags: ["Destinations"],
   summary: "Create a delivery destination",
   request: {
-    body: { content: { "application/json": { schema: CreateDestinationBody } }, required: true },
+    body: jsonBody(DestinationModel.createBody),
   },
   responses: {
-    201: {
-      description: "Created destination",
-      content: { "application/json": { schema: DestinationResponseSchema } },
-    },
+    201: jsonContent(DestinationModel.destinationResponse, "Created destination"),
     ...errorResponses(400, 401, 503),
   },
 });
@@ -50,14 +35,11 @@ export const updateDestinationRoute = createRoute({
   tags: ["Destinations"],
   summary: "Update a destination",
   request: {
-    params: DestinationParams,
-    body: { content: { "application/json": { schema: UpdateDestinationBody } }, required: true },
+    params: DestinationModel.idParam,
+    body: jsonBody(DestinationModel.updateBody),
   },
   responses: {
-    200: {
-      description: "Updated destination",
-      content: { "application/json": { schema: DestinationResponseSchema } },
-    },
+    200: jsonContent(DestinationModel.destinationResponse, "Updated destination"),
     ...errorResponses(400, 401, 404),
   },
 });
@@ -67,12 +49,9 @@ export const deleteDestinationRoute = createRoute({
   path: "/destinations/{destinationId}",
   tags: ["Destinations"],
   summary: "Delete a destination",
-  request: { params: DestinationParams },
+  request: { params: DestinationModel.idParam },
   responses: {
-    200: {
-      description: "Destination deleted",
-      content: { "application/json": { schema: OkResponseSchema } },
-    },
+    200: jsonContent(DestinationModel.okResponse, "Destination deleted"),
     ...errorResponses(400, 401, 404),
   },
 });
@@ -82,12 +61,12 @@ export const listIdentityDestinationsRoute = createRoute({
   path: "/identities/{identityId}/destinations",
   tags: ["Destinations"],
   summary: "List destinations with selection state for an identity",
-  request: { params: IdentityDestinationParams },
+  request: { params: DestinationModel.identityIdParam },
   responses: {
-    200: {
-      description: "Identity destination selections",
-      content: { "application/json": { schema: IdentityDestinationListResponseSchema } },
-    },
+    200: jsonContent(
+      DestinationModel.identityDestinationListResponse,
+      "Identity destination selections",
+    ),
     ...errorResponses(400, 401, 404),
   },
 });
@@ -97,12 +76,9 @@ export const attachDestinationRoute = createRoute({
   path: "/identities/{identityId}/destinations/{destinationId}",
   tags: ["Destinations"],
   summary: "Attach a destination to an active identity",
-  request: { params: IdentityRouteParams },
+  request: { params: DestinationModel.identityDestinationParam },
   responses: {
-    200: {
-      description: "Destination attached",
-      content: { "application/json": { schema: OkResponseSchema } },
-    },
+    200: jsonContent(DestinationModel.okResponse, "Destination attached"),
     ...errorResponses(400, 401, 404, 409),
   },
 });
@@ -112,12 +88,9 @@ export const detachDestinationRoute = createRoute({
   path: "/identities/{identityId}/destinations/{destinationId}",
   tags: ["Destinations"],
   summary: "Detach a destination from an active identity",
-  request: { params: IdentityRouteParams },
+  request: { params: DestinationModel.identityDestinationParam },
   responses: {
-    200: {
-      description: "Destination detached",
-      content: { "application/json": { schema: OkResponseSchema } },
-    },
+    200: jsonContent(DestinationModel.okResponse, "Destination detached"),
     ...errorResponses(400, 401, 404, 409),
   },
 });

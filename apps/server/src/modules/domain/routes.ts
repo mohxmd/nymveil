@@ -1,14 +1,8 @@
 import { createRoute } from "@hono/zod-openapi";
 
 import { errorResponses } from "../../lib/errors";
-import {
-  CreateDomainBody,
-  DomainListResponseSchema,
-  DomainParams,
-  DomainProvisioningResponseSchema,
-  DomainResponseSchema,
-  VerifyDomainBody,
-} from "./model";
+import { jsonBody, jsonContent } from "../../lib/openapi";
+import { DomainModel } from "./model";
 
 export const createDomainRoute = createRoute({
   method: "post",
@@ -16,13 +10,10 @@ export const createDomainRoute = createRoute({
   tags: ["Domains"],
   summary: "Register a custom domain for verification",
   request: {
-    body: { content: { "application/json": { schema: CreateDomainBody } }, required: true },
+    body: jsonBody(DomainModel.createBody),
   },
   responses: {
-    201: {
-      description: "Pending domain and DNS TXT challenge",
-      content: { "application/json": { schema: DomainProvisioningResponseSchema } },
-    },
+    201: jsonContent(DomainModel.provisioningResponse, "Pending domain and DNS TXT challenge"),
     ...errorResponses(400, 401, 409),
   },
 });
@@ -33,10 +24,7 @@ export const listDomainsRoute = createRoute({
   tags: ["Domains"],
   summary: "List user domains",
   responses: {
-    200: {
-      description: "Owned domains",
-      content: { "application/json": { schema: DomainListResponseSchema } },
-    },
+    200: jsonContent(DomainModel.domainListResponse, "Owned domains"),
     ...errorResponses(401),
   },
 });
@@ -46,12 +34,9 @@ export const rotateTokenRoute = createRoute({
   path: "/{domainId}/verification-token",
   tags: ["Domains"],
   summary: "Rotate DNS verification token",
-  request: { params: DomainParams },
+  request: { params: DomainModel.idParam },
   responses: {
-    200: {
-      description: "Updated DNS TXT challenge",
-      content: { "application/json": { schema: DomainProvisioningResponseSchema } },
-    },
+    200: jsonContent(DomainModel.provisioningResponse, "Updated DNS TXT challenge"),
     ...errorResponses(400, 401, 404, 409),
   },
 });
@@ -62,14 +47,11 @@ export const verifyDomainRoute = createRoute({
   tags: ["Domains"],
   summary: "Verify DNS TXT ownership record",
   request: {
-    params: DomainParams,
-    body: { content: { "application/json": { schema: VerifyDomainBody } }, required: true },
+    params: DomainModel.idParam,
+    body: jsonBody(DomainModel.verifyBody),
   },
   responses: {
-    200: {
-      description: "Verified domain",
-      content: { "application/json": { schema: DomainResponseSchema } },
-    },
+    200: jsonContent(DomainModel.domainResponse, "Verified domain"),
     ...errorResponses(400, 401, 404, 409, 503),
   },
 });

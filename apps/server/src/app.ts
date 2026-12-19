@@ -11,14 +11,14 @@ import {
   requireSession,
   type RateLimiter,
 } from "./middleware";
-import { createDeliveryRoutes } from "./modules/deliveries";
-import type { DeliveryService } from "./modules/deliveries/service";
-import { createDestinationRoutes } from "./modules/destinations";
-import type { DestinationService } from "./modules/destinations/service";
-import { createDomainRoutes } from "./modules/domains";
-import type { DomainService } from "./modules/domains/service";
-import { createIdentityRoutes } from "./modules/identities";
-import type { IdentityService } from "./modules/identities/service";
+import { createDeliveryRoutes } from "./modules/delivery";
+import type { DeliveryService } from "./modules/delivery/service";
+import { createDestinationRoutes } from "./modules/destination";
+import type { DestinationService } from "./modules/destination/service";
+import { createDomainRoutes } from "./modules/domain";
+import type { DomainService } from "./modules/domain/service";
+import { createIdentityRoutes } from "./modules/identity";
+import type { IdentityService } from "./modules/identity/service";
 
 export interface AppDependencies {
   auth: AuthInstance;

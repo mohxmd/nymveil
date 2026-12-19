@@ -10,7 +10,7 @@ export const MAX_DELIVERY_ATTEMPT_LIMIT = 100;
 
 const timestamp = z.iso.datetime({ offset: true });
 
-export const DeliveryAttemptSchema = z
+const deliveryAttempt = z
   .object({
     id: z.string(),
     identityId: z.string(),
@@ -23,19 +23,22 @@ export const DeliveryAttemptSchema = z
   })
   .openapi("DeliveryAttempt");
 
-export const DeliveryAttemptQuery = z.object({
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(MAX_DELIVERY_ATTEMPT_LIMIT)
-    .default(DEFAULT_DELIVERY_ATTEMPT_LIMIT)
-    .openapi({ param: { name: "limit", in: "query" } }),
-});
+export const DeliveryModel = {
+  listQuery: z.object({
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_DELIVERY_ATTEMPT_LIMIT)
+      .default(DEFAULT_DELIVERY_ATTEMPT_LIMIT)
+      .openapi({ param: { name: "limit", in: "query" } }),
+  }),
+  attemptListResponse: z.object({ attempts: z.array(deliveryAttempt) }),
+} as const;
 
-export const DeliveryAttemptListResponseSchema = z.object({
-  attempts: z.array(DeliveryAttemptSchema),
-});
+export type DeliveryModel = {
+  [K in keyof typeof DeliveryModel]: z.infer<(typeof DeliveryModel)[K]>;
+};
 
 export function serializeDeliveryAttempt(attempt: DeliveryAttemptRecord) {
   return {

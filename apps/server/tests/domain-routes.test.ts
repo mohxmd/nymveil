@@ -3,7 +3,7 @@ import type { DomainRecord } from "@nymveil/core";
 
 import { createApp } from "../src/app";
 import type { AuthInstance, AuthSession } from "../src/lib/router";
-import type { DomainService } from "../src/modules/domains/service";
+import type { DomainService } from "../src/modules/domain/service";
 
 const authenticatedSession: AuthSession = {
   session: {

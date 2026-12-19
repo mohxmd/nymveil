@@ -12,7 +12,7 @@ import {
 import { domain, identity, type Database } from "@nymveil/db";
 import { and, desc, eq, lte } from "drizzle-orm";
 
-import type { CreateIdentityBodyInput, UpdateIdentityBodyInput } from "./model";
+import type { IdentityModel } from "./model";
 
 export interface IdentityServiceOptions {
   now?: () => Date;
@@ -86,7 +86,7 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
   }
 
   return {
-    async create(userId: string, input: CreateIdentityBodyInput): Promise<IdentityRecord> {
+    async create(userId: string, input: IdentityModel["createBody"]): Promise<IdentityRecord> {
       const ownerId = normalizeRequiredId(userId, "userId");
       const domainId = normalizeRequiredId(input.domainId, "domainId");
       const label = normalizeLabel(input.label);
@@ -161,7 +161,7 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
     async update(
       userId: string,
       identityId: string,
-      input: UpdateIdentityBodyInput,
+      input: IdentityModel["updateBody"],
     ): Promise<IdentityRecord> {
       const record = await materializeExpiration(await getOwnedIdentity(userId, identityId));
 
