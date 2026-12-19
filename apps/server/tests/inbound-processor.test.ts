@@ -61,7 +61,11 @@ describe("inbound email processor", () => {
       now: () => now,
     });
 
-    await processor.process(createInboundEmail("Subject: Welcome\r\n\r\nHello from the service."));
+    const outcome = await processor.process(
+      createInboundEmail("Subject: Welcome\r\n\r\nHello from the service."),
+    );
+
+    expect(outcome).toEqual({ status: "delivered", destinationCount: 1 });
 
     expect(received).toEqual({
       event: {
@@ -98,8 +102,10 @@ describe("inbound email processor", () => {
       })(),
     } satisfies InboundEmail;
 
-    await processor.process(message);
-
+    expect(await processor.process(message)).toEqual({
+      status: "rejected",
+      reason: "identity_not_found",
+    });
     expect(consumed).toBe(false);
     expect(delivered).toBe(false);
   });
@@ -115,7 +121,7 @@ describe("inbound email processor", () => {
       },
     });
 
-    await processor.process({
+    const outcome = await processor.process({
       ...createInboundEmail("Subject: ignored\r\n\r\nignored"),
       raw: {
         [Symbol.asyncIterator]() {
@@ -128,6 +134,7 @@ describe("inbound email processor", () => {
       },
     });
 
+    expect(outcome).toEqual({ status: "unparseable", code: "malformed_message" });
     expect(delivered).toBe(false);
   });
 });

@@ -90,7 +90,7 @@ export function createInboundEmailProcessor({
 
       // Discard unknown, expired, or torched recipients before consuming the raw stream.
       if (!decision.accepted) {
-        return;
+        return { status: "rejected", reason: decision.reason };
       }
 
       let parsed;
@@ -98,7 +98,7 @@ export function createInboundEmailProcessor({
         parsed = await parseInboundEmail(message, parsingLimits);
       } catch (error) {
         if (error instanceof InboundEmailParseError) {
-          return;
+          return { status: "unparseable", code: error.code };
         }
         throw error;
       }
@@ -115,6 +115,8 @@ export function createInboundEmailProcessor({
         },
         decision.destinations,
       );
+
+      return { status: "delivered", destinationCount: decision.destinations.length };
     },
   };
 }

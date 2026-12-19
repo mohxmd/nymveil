@@ -1,4 +1,5 @@
 import type { ForwardableEmailMessage } from "@cloudflare/workers-types";
+import { createLogger } from "evlog";
 
 import { readableStreamToAsyncIterable } from "#lib/streams";
 
@@ -76,6 +77,16 @@ export function createCloudflareEmailHandler(
   processor: InboundEmailProcessor,
 ): CloudflareEmailHandler {
   return async (message: ForwardableEmailMessage): Promise<void> => {
-    await processor.process(normalizeCloudflareEmailMessage(message));
+    // Email runs outside the Hono request logger. Only the outcome is logged, never
+    // addresses or content.
+    const log = createLogger({ handler: "email" });
+    try {
+      log.set({ email: await processor.process(normalizeCloudflareEmailMessage(message)) });
+    } catch (error) {
+      log.error(error instanceof Error ? error : String(error));
+      throw error;
+    } finally {
+      log.emit();
+    }
   };
 }

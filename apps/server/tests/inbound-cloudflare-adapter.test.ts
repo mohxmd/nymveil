@@ -43,6 +43,7 @@ describe("Cloudflare email adapter", () => {
         for await (const chunk of message.raw) {
           rawText += new TextDecoder().decode(chunk);
         }
+        return { status: "delivered", destinationCount: 1 };
       },
     });
 
@@ -66,7 +67,7 @@ describe("Cloudflare email adapter", () => {
   });
 
   test("rejects an empty recipient before processing", async () => {
-    const process = async () => undefined;
+    const process = async () => ({ status: "delivered", destinationCount: 1 }) as const;
     const handler = createCloudflareEmailHandler({ process });
 
     await expect(handler(createEmailMessage({ to: "  " }))).rejects.toEqual(

@@ -1,6 +1,15 @@
+import type { DestinationCredentialStore } from "#modules/destination/credentials";
+import type { Database } from "@nymveil/db";
+
 import { createCloudflareEmailHandler, type CloudflareEmailHandler } from "./cloudflare-adapter";
+import { createDeliveryAttemptStore, createDeliveryOrchestrator } from "./delivery";
+import {
+  createDestinationNotificationResolver,
+  createNymveilNotificationDispatcher,
+} from "./notifications";
 import {
   createInboundEmailProcessor,
+  createInboundRouter,
   type InboundDeliveryPort,
   type InboundRoutingPort,
 } from "./processor";
@@ -18,4 +27,19 @@ export function createInboundEmailHandler({
   const processor: InboundEmailProcessor = createInboundEmailProcessor({ routing, delivery });
 
   return createCloudflareEmailHandler(processor);
+}
+
+export function createWorkerEmailHandler(
+  db: Database,
+  destinationCredentials: DestinationCredentialStore,
+): CloudflareEmailHandler {
+  return createInboundEmailHandler({
+    routing: createInboundRouter(db),
+    delivery: createDeliveryOrchestrator({
+      attemptStore: createDeliveryAttemptStore(db),
+      notificationDispatcher: createNymveilNotificationDispatcher(
+        createDestinationNotificationResolver(destinationCredentials),
+      ),
+    }),
+  });
 }
