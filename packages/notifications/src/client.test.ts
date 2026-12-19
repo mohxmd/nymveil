@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { NotificationClient } from "../src/client";
-import { NoNotificationChannelsError, NotificationConfigurationError } from "../src/errors";
-import type { NotificationChannel } from "../src/types";
+import { NotificationClient } from "./client";
+import { NoNotificationChannelsError, NotificationConfigurationError } from "./errors";
+import type { NotificationChannel } from "./types";
 
 describe("NotificationClient", () => {
   test("requires explicit default channels", async () => {

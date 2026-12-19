@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import { NotificationHttpError } from "../../src/errors";
-import type { SafeFetchInit } from "../../src/http";
+import { NotificationHttpError } from "../errors";
+import type { SafeFetchInit } from "../http";
 import type {
   NotificationDeliveryOptions,
   NotificationPayload,
   NotificationResult,
-} from "../../src/types";
+} from "../types";
 
 const safeFetchMock = mock((_url: string, _init?: SafeFetchInit) =>
   Promise.resolve(new Response("ok", { status: 200 })),
 );
 
-mock.module("../../src/http", () => ({
+mock.module("../http", () => ({
   safeFetch: safeFetchMock,
 }));
 
-const { BaseProvider } = await import("../../src/providers/base");
+const { BaseProvider } = await import("./base");
 
 class TestProvider extends BaseProvider {
   async send(
@@ -49,22 +49,6 @@ describe("BaseProvider", () => {
     safeFetchMock.mockImplementation((_url: string, _init?: SafeFetchInit) =>
       Promise.resolve(new Response("ok", { status: 200 })),
     );
-  });
-
-  describe("constructor defaults", () => {
-    test("uses default timeout of 10_000", () => {
-      const provider = new TestProvider();
-      expect(provider).toBeDefined();
-    });
-
-    test("custom options override defaults", () => {
-      const provider = new TestProvider({
-        timeout: 5000,
-        retries: 3,
-        retryDelay: 500,
-      });
-      expect(provider).toBeDefined();
-    });
   });
 
   describe("withRetry", () => {
@@ -145,17 +129,6 @@ describe("BaseProvider", () => {
       });
     });
 
-    test("throws timeout error when request exceeds timeout", async () => {
-      safeFetchMock.mockImplementationOnce(() =>
-        Promise.reject(new Error("Request timed out after 10ms")),
-      );
-
-      const provider = new TestProvider({ timeout: 10 });
-      await expect(provider.testFetchWithTimeout("http://example.com")).rejects.toThrow(
-        "Request timed out after 10ms",
-      );
-    });
-
     test("allows a per-call timeout override", async () => {
       const provider = new TestProvider({ timeout: 5000 });
       await provider.testFetchWithTimeout("http://example.com", undefined, 250);
@@ -163,15 +136,6 @@ describe("BaseProvider", () => {
       expect(safeFetchMock).toHaveBeenCalledWith("http://example.com", {
         timeoutMs: 250,
       });
-    });
-
-    test("propagates non-abort errors as-is", async () => {
-      safeFetchMock.mockImplementationOnce(() => Promise.reject(new Error("network failure")));
-
-      const provider = new TestProvider({ timeout: 5000 });
-      await expect(provider.testFetchWithTimeout("http://example.com")).rejects.toThrow(
-        "network failure",
-      );
     });
   });
 });

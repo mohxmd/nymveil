@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from "bun:test";
 
-import { EmailProvider } from "../../src/providers/email";
-import type { EmailPayload } from "../../src/types";
+import type { EmailPayload } from "../types";
+import { EmailProvider } from "./email";
 
 describe("EmailProvider", () => {
   test("builds plain text and hides internal metadata from recipients", async () => {

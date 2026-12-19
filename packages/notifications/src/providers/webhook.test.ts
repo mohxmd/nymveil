@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import type { SafeFetchInit } from "../../src/http";
+import type { SafeFetchInit } from "../http";
 
 const safeFetchMock = mock((_url: string, _init?: SafeFetchInit) =>
   Promise.resolve(new Response(null, { status: 204 })),
@@ -8,12 +8,12 @@ const safeFetchMock = mock((_url: string, _init?: SafeFetchInit) =>
 
 class MockUrlValidationError extends Error {}
 
-mock.module("../../src/http", () => ({
+mock.module("../http", () => ({
   safeFetch: safeFetchMock,
   UrlValidationError: MockUrlValidationError,
 }));
 
-const { WebhookProvider } = await import("../../src/providers/webhook");
+const { WebhookProvider } = await import("./webhook");
 
 describe("WebhookProvider", () => {
   afterEach(() => {

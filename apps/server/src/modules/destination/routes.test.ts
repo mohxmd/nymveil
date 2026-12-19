@@ -1,32 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { createApp } from "#app";
-import type { AuthInstance, AuthSession } from "#lib/router";
-import type { DestinationService, IdentityDestinationOption } from "#modules/destination/service";
+import type { AuthSession } from "#lib/router";
+import { createTestApp, testSession } from "#tests/_helpers";
 import type { DestinationRecord } from "@nymveil/core";
 
-import { stubServices } from "./stub-services";
+import type { DestinationService, IdentityDestinationOption } from "./service";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
-
-const session: AuthSession = {
-  session: {
-    id: "session-1",
-    userId: "user-1",
-    expiresAt: new Date("2026-09-01T12:00:00.000Z"),
-    createdAt: now,
-    updatedAt: now,
-    token: "session-token",
-  },
-  user: {
-    id: "user-1",
-    name: "Test User",
-    email: "test@example.com",
-    emailVerified: true,
-    createdAt: now,
-    updatedAt: now,
-  },
-};
 
 const destinationRecord: DestinationRecord = {
   id: "destination-1",
@@ -38,15 +18,6 @@ const destinationRecord: DestinationRecord = {
   createdAt: now,
   updatedAt: now,
 };
-
-function createAuthMock(authSession: AuthSession | null = session): AuthInstance {
-  return {
-    api: {
-      getSession: async () => authSession,
-    },
-    handler: async () => new Response(JSON.stringify({ status: "ok" })),
-  } as unknown as AuthInstance;
-}
 
 function createMockDestinationService(
   overrides: Partial<DestinationService> = {},
@@ -68,27 +39,25 @@ function createMockDestinationService(
   };
 }
 
-function createTestApp(
+function createDestinationApp(
   overrides: Partial<DestinationService> = {},
-  authSession: AuthSession | null = session,
+  session: AuthSession | null = testSession,
 ) {
-  return createApp({
-    ...stubServices,
-    auth: createAuthMock(authSession),
-    corsOrigin: "http://localhost:5173",
+  return createTestApp({
+    session,
     destinations: createMockDestinationService(overrides),
   });
 }
 
 describe("destination routes", () => {
   test("rejects unauthenticated requests", async () => {
-    const response = await createTestApp({}, null).request("/api/destinations");
+    const response = await createDestinationApp({}, null).request("/api/destinations");
 
     expect(response.status).toBe(401);
   });
 
   test("returns safe destination metadata without target references", async () => {
-    const app = createTestApp();
+    const app = createDestinationApp();
     const response = await app.request("/api/destinations");
 
     expect(response.status).toBe(200);
@@ -107,7 +76,7 @@ describe("destination routes", () => {
 
   test("updates destination state through the authenticated boundary", async () => {
     let received: { userId: string; destinationId: string; enabled: boolean } | undefined;
-    const app = createTestApp({
+    const app = createDestinationApp({
       update: async (userId, destinationId, input) => {
         const enabled = input.enabled ?? destinationRecord.enabled;
         received = { userId, destinationId, enabled };
@@ -134,7 +103,7 @@ describe("destination routes", () => {
 
   test("creates a dashboard destination without accepting provider secrets", async () => {
     let received: unknown;
-    const app = createTestApp({
+    const app = createDestinationApp({
       create: async (_userId, input) => {
         received = input;
         return { ...destinationRecord, provider: "dashboard", targetRef: null };
@@ -156,7 +125,7 @@ describe("destination routes", () => {
 
   test("deletes an owned destination through the authenticated boundary", async () => {
     let received: { userId: string; destinationId: string } | undefined;
-    const app = createTestApp({
+    const app = createDestinationApp({
       delete: async (userId, destinationId) => {
         received = { userId, destinationId };
       },
@@ -174,7 +143,7 @@ describe("destination routes", () => {
   test("supports identity route selection changes", async () => {
     let added = false;
     let removed = false;
-    const app = createTestApp({
+    const app = createDestinationApp({
       attachToIdentity: async () => {
         added = true;
         return { identityId: "identity-1", destinationId: destinationRecord.id, createdAt: now };

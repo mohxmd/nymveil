@@ -7,15 +7,8 @@ import { createDestinationCredentialStore } from "#modules/destination/credentia
 import { createDestinationService } from "#modules/destination/service";
 import { createDomainService } from "#modules/domain/service";
 import { createIdentityService } from "#modules/identity/service";
-import { createDb, deliveryAttempt, destination, identity, user } from "@nymveil/db";
-
-const migrations = [
-  "0000_identity_model.sql",
-  "0001_cloudy_molecule_man.sql",
-  "0002_orange_deathbird.sql",
-  "0003_dear_plazm.sql",
-  "0004_nice_cloak.sql",
-] as const;
+import { deliveryAttempt, destination, identity, user } from "@nymveil/db";
+import { createTestDb } from "@nymveil/db/testing";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
@@ -26,16 +19,8 @@ function encryptionKey(): string {
   return btoa(binary);
 }
 
-async function createTestDb() {
-  const db = createDb({ url: "file::memory:" });
-  for (const file of migrations) {
-    const sql = await Bun.file(
-      new URL(`../../../packages/db/src/migrations/${file}`, import.meta.url),
-    ).text();
-    for (const statement of sql.split("--> statement-breakpoint")) {
-      if (statement.trim()) await db.$client.execute(statement);
-    }
-  }
+async function createSeededDb() {
+  const db = await createTestDb();
 
   await db.insert(user).values({ id: "user-1", name: "Owner", email: "owner@example.com" });
   return db;
@@ -43,7 +28,7 @@ async function createTestDb() {
 
 describe("server services integration", () => {
   test("verifies domains, creates identities, attaches destinations, and routes inbound mail", async () => {
-    const db = await createTestDb();
+    const db = await createSeededDb();
     let current = now;
     const credentials = createDestinationCredentialStore(db, encryptionKey());
     const domains = createDomainService(db, {

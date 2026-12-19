@@ -1,13 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
+import type { DeliveryAttemptRecord, DestinationRecord } from "@nymveil/core";
+import type { NotificationResult } from "@nymveil/notifications";
+
 import {
   createDeliveryKey,
   createDeliveryOrchestrator,
   type DeliveryAttemptStore,
   type NymveilDeliveryRequest,
-} from "#inbound/delivery";
-import type { DeliveryAttemptRecord, DestinationRecord } from "@nymveil/core";
-import type { NotificationResult } from "@nymveil/notifications";
+} from "./delivery";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 

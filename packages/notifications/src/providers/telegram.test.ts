@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import type { SafeFetchInit } from "../../src/http";
+import type { SafeFetchInit } from "../http";
 
 const safeFetchMock = mock((_url: string, _init?: SafeFetchInit) =>
   Promise.resolve(
@@ -11,11 +11,11 @@ const safeFetchMock = mock((_url: string, _init?: SafeFetchInit) =>
   ),
 );
 
-mock.module("../../src/http", () => ({
+mock.module("../http", () => ({
   safeFetch: safeFetchMock,
 }));
 
-const { buildTelegramText, TelegramProvider } = await import("../../src/providers/telegram");
+const { buildTelegramText, TelegramProvider } = await import("./telegram");
 
 describe("buildTelegramText", () => {
   test("combines the notification and excludes internal metadata", () => {

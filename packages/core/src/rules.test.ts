@@ -11,7 +11,7 @@ import {
   normalizeLabel,
   normalizeLocalPart,
   normalizeVerificationToken,
-} from "../src";
+} from "./index";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 

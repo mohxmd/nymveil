@@ -11,7 +11,7 @@
     "check": "varlock run -- svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "varlock run -- svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "dev:bare": "varlock run -- vp dev",
-    "test": "bun test tests"
+    "test": "bun test ./tests"
   },
   "dependencies": {
     "@tanstack/svelte-form": "^1.33.2",

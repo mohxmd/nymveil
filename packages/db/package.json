@@ -10,11 +10,14 @@
     },
     "./schema/*": {
       "default": "./src/schema/*.ts"
+    },
+    "./testing": {
+      "default": "./src/testing.ts"
     }
   },
   "scripts": {
     "check-types": "tsc --noEmit",
-    "test": "bun test tests/*.test.ts",
+    "test": "bun test ./src",
     "db:local": "turso dev --db-file local.db",
     "db:push": "varlock run -- drizzle-kit push",
     "db:generate": "varlock run -- drizzle-kit generate",

@@ -1,32 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { createApp } from "#app";
 import type { AuthInstance } from "#lib/router";
 import type { RateLimiter } from "#middleware";
-
-import { stubServices } from "./stub-services";
-
-const session = {
-  session: {
-    id: "session-1",
-    userId: "user-1",
-    expiresAt: new Date("2026-09-01T12:00:00.000Z"),
-  },
-  user: {
-    id: "user-1",
-    name: "Test User",
-    email: "test@example.com",
-  },
-};
-
-function createAuthMock(sessionValue: typeof session | null): AuthInstance {
-  return {
-    api: {
-      getSession: async () => sessionValue,
-    },
-    handler: async () => new Response(JSON.stringify({ status: "ok" })),
-  } as unknown as AuthInstance;
-}
+import { createTestApp, testSession } from "#tests/_helpers";
 
 function createLimiter(success: boolean) {
   const keys: string[] = [];
@@ -43,10 +19,7 @@ function createLimiter(success: boolean) {
 describe("security middleware", () => {
   test("rejects over-limit API requests with retry metadata", async () => {
     const { keys, limiter } = createLimiter(false);
-    const app = createApp({
-      ...stubServices,
-      auth: createAuthMock(session),
-      corsOrigin: "http://localhost:5173",
+    const app = createTestApp({
       apiRateLimiter: limiter,
     });
 
@@ -69,10 +42,8 @@ describe("security middleware", () => {
 
   test("uses the client address for unauthenticated auth requests", async () => {
     const { keys, limiter } = createLimiter(true);
-    const app = createApp({
-      ...stubServices,
-      auth: createAuthMock(null),
-      corsOrigin: "http://localhost:5173",
+    const app = createTestApp({
+      session: null,
       apiRateLimiter: limiter,
     });
 
@@ -86,10 +57,8 @@ describe("security middleware", () => {
 
   test("limits credential endpoints per client address", async () => {
     const { keys, limiter } = createLimiter(false);
-    const app = createApp({
-      ...stubServices,
-      auth: createAuthMock(null),
-      corsOrigin: "http://localhost:5173",
+    const app = createTestApp({
+      session: null,
       authRateLimiter: limiter,
     });
 
@@ -104,10 +73,8 @@ describe("security middleware", () => {
 
   test("leaves other auth requests to the general limit", async () => {
     const { keys, limiter } = createLimiter(false);
-    const app = createApp({
-      ...stubServices,
-      auth: createAuthMock(null),
-      corsOrigin: "http://localhost:5173",
+    const app = createTestApp({
+      session: null,
       authRateLimiter: limiter,
     });
 
@@ -125,15 +92,13 @@ describe("security middleware", () => {
       api: {
         getSession: async () => {
           lookups += 1;
-          return session;
+          return testSession;
         },
       },
       handler: async () => new Response(null),
     } as unknown as AuthInstance;
-    const app = createApp({
-      ...stubServices,
+    const app = createTestApp({
       auth,
-      corsOrigin: "http://localhost:5173",
       apiRateLimiter: createLimiter(true).limiter,
       deliveries: { listRecentAttempts: async () => [] },
     });
@@ -150,10 +115,8 @@ describe("security middleware", () => {
         throw new Error("binding unavailable");
       },
     };
-    const app = createApp({
-      ...stubServices,
-      auth: createAuthMock(null),
-      corsOrigin: "http://localhost:5173",
+    const app = createTestApp({
+      session: null,
       apiRateLimiter: limiter,
     });
 

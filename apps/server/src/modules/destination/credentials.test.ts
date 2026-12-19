@@ -1,16 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import { createDestinationCredentialStore } from "#modules/destination/credentials";
 import { NymveilError } from "@nymveil/core";
-import { createDb, destination, destinationConfiguration, user } from "@nymveil/db";
+import { destination, destinationConfiguration, user } from "@nymveil/db";
+import { createTestDb } from "@nymveil/db/testing";
 
-const migrations = [
-  "0000_identity_model.sql",
-  "0001_cloudy_molecule_man.sql",
-  "0002_orange_deathbird.sql",
-  "0003_dear_plazm.sql",
-  "0004_nice_cloak.sql",
-] as const;
+import { createDestinationCredentialStore } from "./credentials";
 
 function key(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -19,16 +13,8 @@ function key(): string {
   return btoa(binary);
 }
 
-async function createTestDb() {
-  const db = createDb({ url: "file::memory:" });
-  for (const file of migrations) {
-    const sql = await Bun.file(
-      new URL(`../../../packages/db/src/migrations/${file}`, import.meta.url),
-    ).text();
-    for (const statement of sql.split("--> statement-breakpoint")) {
-      if (statement.trim()) await db.$client.execute(statement);
-    }
-  }
+async function createSeededDb() {
+  const db = await createTestDb();
 
   await db.insert(user).values({ id: "user-1", name: "Test", email: "test@example.com" });
   await db.insert(destination).values({
@@ -43,7 +29,7 @@ async function createTestDb() {
 
 describe("destination credential store", () => {
   test("encrypts credentials at rest and decrypts them on read", async () => {
-    const db = await createTestDb();
+    const db = await createSeededDb();
     const store = createDestinationCredentialStore(db, key());
     const configuration = { botToken: "secret-token", protectContent: true };
 
@@ -56,7 +42,7 @@ describe("destination credential store", () => {
   });
 
   test("rejects invalid encryption keys without exposing configuration details", async () => {
-    const db = await createTestDb();
+    const db = await createSeededDb();
     const store = createDestinationCredentialStore(db, "invalid-key");
 
     await expect(

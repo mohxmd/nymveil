@@ -1,39 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import { createApp } from "#app";
-import type { AuthInstance, AuthSession } from "#lib/router";
-import type { DomainService } from "#modules/domain/service";
+import { createTestApp } from "#tests/_helpers";
 import type { DomainRecord } from "@nymveil/core";
 
-import { stubServices } from "./stub-services";
-
-const authenticatedSession: AuthSession = {
-  session: {
-    id: "session-1",
-    userId: "user-1",
-    expiresAt: new Date("2026-09-01T12:00:00.000Z"),
-    createdAt: new Date("2026-08-30T12:00:00.000Z"),
-    updatedAt: new Date("2026-08-30T12:00:00.000Z"),
-    token: "session-token",
-  },
-  user: {
-    id: "user-1",
-    name: "Test User",
-    email: "test@example.com",
-    emailVerified: true,
-    createdAt: new Date("2026-08-30T12:00:00.000Z"),
-    updatedAt: new Date("2026-08-30T12:00:00.000Z"),
-  },
-};
-
-function createAuthMock(authSession: AuthSession | null = authenticatedSession): AuthInstance {
-  return {
-    api: {
-      getSession: async () => authSession,
-    },
-    handler: async () => new Response(JSON.stringify({ status: "ok" })),
-  } as unknown as AuthInstance;
-}
+import type { DomainService } from "./service";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
@@ -58,10 +28,8 @@ function createMockDomainService(
 
 describe("domain routes", () => {
   test("rejects unauthenticated requests", async () => {
-    const app = createApp({
-      ...stubServices,
-      auth: createAuthMock(null),
-      corsOrigin: "http://localhost:5173",
+    const app = createTestApp({
+      session: null,
       domains: createMockDomainService([]),
     });
 
@@ -93,10 +61,7 @@ describe("domain routes", () => {
         updatedAt: now,
       },
     ];
-    const app = createApp({
-      ...stubServices,
-      auth: createAuthMock(),
-      corsOrigin: "http://localhost:5173",
+    const app = createTestApp({
       domains: createMockDomainService(domains),
     });
 
@@ -130,10 +95,7 @@ describe("domain routes", () => {
       updatedAt: now,
     };
     let input: unknown;
-    const app = createApp({
-      ...stubServices,
-      auth: createAuthMock(),
-      corsOrigin: "http://localhost:5173",
+    const app = createTestApp({
       domains: createMockDomainService([], {
         create: async (userId, hostname) => {
           input = { userId, hostname };
@@ -179,10 +141,7 @@ describe("domain routes", () => {
       createdAt: now,
       updatedAt: now,
     };
-    const app = createApp({
-      ...stubServices,
-      auth: createAuthMock(),
-      corsOrigin: "http://localhost:5173",
+    const app = createTestApp({
       domains: createMockDomainService([], {
         rotateToken: async (userId, domainId) => {
           expect(userId).toBe("user-1");
@@ -214,10 +173,7 @@ describe("domain routes", () => {
       updatedAt: now,
     };
     let input: { userId: string; domainId: string; token: string } | undefined;
-    const app = createApp({
-      ...stubServices,
-      auth: createAuthMock(),
-      corsOrigin: "http://localhost:5173",
+    const app = createTestApp({
       domains: createMockDomainService([], {
         verify: async (userId, domainId, token) => {
           input = { userId, domainId, token };

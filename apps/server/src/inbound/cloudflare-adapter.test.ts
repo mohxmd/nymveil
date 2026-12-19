@@ -6,7 +6,7 @@ import {
   CloudflareEmailAdapterError,
   createCloudflareEmailHandler,
   normalizeCloudflareEmailMessage,
-} from "#inbound/cloudflare-adapter";
+} from "./cloudflare-adapter";
 
 function createEmailMessage(
   overrides: Partial<

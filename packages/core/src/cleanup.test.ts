@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { defaultCleanupPolicy, resolveCleanupPolicy } from "../src";
+import { defaultCleanupPolicy, resolveCleanupPolicy } from "./index";
 
 describe("resolveCleanupPolicy", () => {
   test("returns default retention and batch limits", () => {

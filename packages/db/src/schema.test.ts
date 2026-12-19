@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 
-import { createDb } from "../src";
 import {
   deliveryAttempt,
   destination,
@@ -9,27 +8,11 @@ import {
   identity,
   identityDestination,
   user,
-} from "../src/schema";
+} from "./schema";
+import { createTestDb } from "./testing";
 
-const migrations = [
-  "0000_identity_model.sql",
-  "0001_cloudy_molecule_man.sql",
-  "0002_orange_deathbird.sql",
-  "0003_dear_plazm.sql",
-  "0004_nice_cloak.sql",
-] as const;
-
-async function createTestDb() {
-  const db = createDb({ url: "file::memory:" });
-
-  for (const file of migrations) {
-    const sql = await Bun.file(new URL(`../src/migrations/${file}`, import.meta.url)).text();
-    for (const statement of sql.split("--> statement-breakpoint")) {
-      if (statement.trim()) {
-        await db.$client.execute(statement);
-      }
-    }
-  }
+async function createSeededDb() {
+  const db = await createTestDb();
 
   await db.insert(user).values({ id: "user-1", name: "Test", email: "test@example.com" });
   await db.insert(domain).values({
@@ -44,7 +27,7 @@ async function createTestDb() {
 
 describe("database schema and migrations", () => {
   test("enforces unique domain hostnames and identity addresses", async () => {
-    const db = await createTestDb();
+    const db = await createSeededDb();
 
     await expect(
       db
@@ -80,7 +63,7 @@ describe("database schema and migrations", () => {
   });
 
   test("enforces SQLite CHECK constraints on lifecycle and delivery statuses", async () => {
-    const db = await createTestDb();
+    const db = await createSeededDb();
 
     await expect(
       db
@@ -115,7 +98,7 @@ describe("database schema and migrations", () => {
   });
 
   test("enforces unique delivery keys and cascades destination configuration deletes", async () => {
-    const db = await createTestDb();
+    const db = await createSeededDb();
     const now = new Date("2026-08-30T12:00:00.000Z");
 
     await db.insert(identity).values({

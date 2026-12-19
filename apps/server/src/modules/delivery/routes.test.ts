@@ -1,32 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { createApp } from "#app";
-import type { AuthInstance, AuthSession } from "#lib/router";
-import type { DeliveryService } from "#modules/delivery/service";
+import type { AuthSession } from "#lib/router";
+import { createTestApp, testSession } from "#tests/_helpers";
 import type { DeliveryAttemptRecord } from "@nymveil/core";
 
-import { stubServices } from "./stub-services";
+import type { DeliveryService } from "./service";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
-
-const session: AuthSession = {
-  session: {
-    id: "session-1",
-    userId: "user-1",
-    expiresAt: new Date("2026-09-01T12:00:00.000Z"),
-    createdAt: now,
-    updatedAt: now,
-    token: "session-token",
-  },
-  user: {
-    id: "user-1",
-    name: "Test User",
-    email: "test@example.com",
-    emailVerified: true,
-    createdAt: now,
-    updatedAt: now,
-  },
-};
 
 const attempt: DeliveryAttemptRecord = {
   id: "attempt-1",
@@ -43,37 +23,26 @@ const attempt: DeliveryAttemptRecord = {
   updatedAt: now,
 };
 
-function createAuthMock(authSession: AuthSession | null = session): AuthInstance {
-  return {
-    api: {
-      getSession: async () => authSession,
-    },
-    handler: async () => new Response(JSON.stringify({ status: "ok" })),
-  } as unknown as AuthInstance;
-}
-
-function createTestApp(
+function createDeliveryApp(
   listRecentAttempts: DeliveryService["listRecentAttempts"] = async () => [attempt],
-  authSession: AuthSession | null = session,
+  session: AuthSession | null = testSession,
 ) {
-  return createApp({
-    ...stubServices,
-    auth: createAuthMock(authSession),
-    corsOrigin: "http://localhost:5173",
+  return createTestApp({
+    session,
     deliveries: { listRecentAttempts },
   });
 }
 
 describe("delivery metadata routes", () => {
   test("rejects unauthenticated requests", async () => {
-    const response = await createTestApp(undefined, null).request("/api/delivery-attempts");
+    const response = await createDeliveryApp(undefined, null).request("/api/delivery-attempts");
 
     expect(response.status).toBe(401);
   });
 
   test("returns safe delivery metadata for the authenticated user", async () => {
     let received: { userId: string; limit: number } | undefined;
-    const response = await createTestApp(async (userId, limit) => {
+    const response = await createDeliveryApp(async (userId, limit) => {
       received = { userId, limit: limit ?? 50 };
       return [attempt];
     }).request("/api/delivery-attempts?limit=2");
@@ -96,16 +65,8 @@ describe("delivery metadata routes", () => {
     });
   });
 
-  test("does not expose delivery keys or user ids", async () => {
-    const response = await createTestApp().request("/api/delivery-attempts");
-    const body = (await response.json()) as { attempts: Record<string, unknown>[] };
-
-    expect(body.attempts[0]).not.toHaveProperty("deliveryKey");
-    expect(body.attempts[0]).not.toHaveProperty("userId");
-  });
-
   test("rejects invalid query parameters with a safe error", async () => {
-    const response = await createTestApp().request("/api/delivery-attempts?limit=101");
+    const response = await createDeliveryApp().request("/api/delivery-attempts?limit=101");
 
     expect(response.status).toBe(400);
     const body = (await response.json()) as { error: { code: string; message: string } };

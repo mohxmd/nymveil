@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { InboundEmailParseError, parseInboundEmail } from "#inbound/parser";
-import type { InboundEmail } from "#inbound/types";
+import { InboundEmailParseError, parseInboundEmail } from "./parser";
+import type { InboundEmail } from "./types";
 
 function createInboundEmail(rawMessage: string, rawSize = rawMessage.length): InboundEmail {
   return {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { buildSlackBlocks } from "../../src/providers/slack";
+import { buildSlackBlocks } from "./slack";
 
 describe("buildSlackBlocks", () => {
   test("splits metadata into Slack-safe sections and hides internal fields", () => {
