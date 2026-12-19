@@ -10,8 +10,8 @@ import {
 } from "@nymveil/core";
 
 import { id, inList, timestamps } from "./_helpers";
-import { destination } from "./destinations";
-import { identity } from "./identities";
+import { destination } from "./destination";
+import { identity } from "./identity";
 import { user } from "./auth";
 
 /** Idempotent delivery audit log per inbound event and destination; never stores email bodies or raw responses. */

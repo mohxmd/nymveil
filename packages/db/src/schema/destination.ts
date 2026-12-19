@@ -4,7 +4,7 @@ import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-cor
 
 import { id, timestamps } from "./_helpers";
 import { user } from "./auth";
-import { identityDestination } from "./identity-destinations";
+import { identityDestination } from "./identity-destination";
 
 /** User-owned delivery targets. `targetRef` stores non-secret IDs only; credentials live in `destination_configuration`. */
 export const destination = sqliteTable(

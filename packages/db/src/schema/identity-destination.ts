@@ -1,8 +1,8 @@
 import { relations, sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-import { destination } from "./destinations";
-import { identity } from "./identities";
+import { destination } from "./destination";
+import { identity } from "./identity";
 
 /** Explicit routing links between an identity and its enabled delivery destinations. */
 export const identityDestination = sqliteTable(

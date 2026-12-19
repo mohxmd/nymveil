@@ -1,7 +1,7 @@
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 import { timestamps } from "./_helpers";
-import { destination } from "./destinations";
+import { destination } from "./destination";
 
 /**
  * Encrypted provider configuration for a destination.

@@ -4,7 +4,7 @@ import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-o
 
 import { id, inList, timestamps } from "./_helpers";
 import { user } from "./auth";
-import { identity } from "./identities";
+import { identity } from "./identity";
 
 /** Custom domains verified via DNS TXT challenge; only verified domains can mint active identities. */
 export const domain = sqliteTable(

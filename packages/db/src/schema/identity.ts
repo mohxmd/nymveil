@@ -4,8 +4,8 @@ import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-o
 
 import { id, inList, timestamps } from "./_helpers";
 import { user } from "./auth";
-import { domain } from "./domains";
-import { identityDestination } from "./identity-destinations";
+import { domain } from "./domain";
+import { identityDestination } from "./identity-destination";
 
 /** Isolated email aliases scoped to a verified domain; torched rows remain as tombstones to block address reuse. */
 export const identity = sqliteTable(
