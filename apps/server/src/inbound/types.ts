@@ -1,5 +1,6 @@
 import type { InboundRoutingRejectionReason } from "@nymveil/core";
 
+import type { DeliveryOverallStatus } from "./delivery";
 import type { InboundEmailParseErrorCode } from "./parser";
 
 export interface InboundEmail {
@@ -34,7 +35,11 @@ export interface ParsedInboundEmail {
 export type InboundEmailOutcome =
   | { readonly status: "rejected"; readonly reason: InboundRoutingRejectionReason }
   | { readonly status: "unparseable"; readonly code: InboundEmailParseErrorCode }
-  | { readonly status: "delivered"; readonly destinationCount: number };
+  | {
+      readonly status: "accepted";
+      readonly delivery: DeliveryOverallStatus;
+      readonly destinationCount: number;
+    };
 
 export interface InboundEmailProcessor {
   process(message: InboundEmail): Promise<InboundEmailOutcome>;

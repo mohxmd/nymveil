@@ -4,17 +4,12 @@ import { createLogger } from "evlog";
 import { resolveCleanupPolicy, type CleanupPolicy, type CleanupRunResult } from "@nymveil/core";
 import { deliveryAttempt, identity, type Database } from "@nymveil/db";
 
-export interface ScheduledCleanupJob {
-  run(): Promise<CleanupRunResult>;
-}
-
-export function createScheduledCleanupHandler(job: ScheduledCleanupJob) {
-  // The controller is unused: every run is idempotent and batch-limited.
-  return async (_controller: ScheduledController): Promise<void> => {
+export function createScheduledCleanupHandler(db: Database) {
+  return async (): Promise<void> => {
     // Cron runs outside the Hono request logger.
     const log = createLogger({ job: "expiration-cleanup" });
     try {
-      log.set({ cleanup: await job.run() });
+      log.set({ cleanup: await runExpirationCleanup(db) });
     } catch (error) {
       log.error(error instanceof Error ? error : String(error));
       throw error;

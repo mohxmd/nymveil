@@ -11,7 +11,7 @@ import {
   type NotificationResult,
 } from "@nymveil/notifications";
 
-export const nymveilNotificationRetryPolicy = {
+const nymveilNotificationRetryPolicy = {
   defaultRetries: 2,
   defaultRetryDelay: 250,
   defaultTimeout: 5_000,
@@ -37,7 +37,7 @@ export type NymveilNotificationClientResolver = (
 ) => Promise<Pick<NotificationClient, "send"> | null>;
 
 /** Provider configs must already be validated (see `provider-config.ts`). */
-export function createNymveilNotificationClient(
+function createNymveilNotificationClient(
   providers: Pick<NotificationClientConfig, "discord" | "telegram">,
 ): NotificationClient {
   return new NotificationClient({ ...nymveilNotificationRetryPolicy, ...providers });

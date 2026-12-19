@@ -29,7 +29,7 @@ export interface DeliveryOutcome {
   attempt: DeliveryAttemptRecord | null;
 }
 
-export interface DeliveryOrchestrationResult {
+interface DeliveryOrchestrationResult {
   status: DeliveryOverallStatus;
   outcomes: DeliveryOutcome[];
 }

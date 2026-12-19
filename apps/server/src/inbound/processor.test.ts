@@ -57,6 +57,7 @@ describe("inbound email processor", () => {
       delivery: {
         deliver: async (event, destinations) => {
           received = { event, destinations };
+          return { status: "succeeded" };
         },
       },
       now: () => now,
@@ -66,7 +67,7 @@ describe("inbound email processor", () => {
       createInboundEmail("Subject: Welcome\r\n\r\nHello from the service."),
     );
 
-    expect(outcome).toEqual({ status: "delivered", destinationCount: 1 });
+    expect(outcome).toEqual({ status: "accepted", delivery: "succeeded", destinationCount: 1 });
 
     expect(received).toEqual({
       event: {
@@ -92,6 +93,7 @@ describe("inbound email processor", () => {
       delivery: {
         deliver: async () => {
           delivered = true;
+          return { status: "succeeded" };
         },
       },
     });
@@ -118,6 +120,7 @@ describe("inbound email processor", () => {
       delivery: {
         deliver: async () => {
           delivered = true;
+          return { status: "succeeded" };
         },
       },
     });

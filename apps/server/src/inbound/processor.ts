@@ -8,7 +8,7 @@ import {
 } from "@nymveil/core";
 import { destination, domain, identity, identityDestination, type Database } from "@nymveil/db";
 
-import type { NymveilDeliveryRequest } from "./delivery";
+import type { DeliveryOverallStatus, NymveilDeliveryRequest } from "./delivery";
 import { InboundEmailParseError, parseInboundEmail, type EmailParsingLimits } from "./parser";
 import type { InboundEmail, InboundEmailProcessor } from "./types";
 
@@ -20,7 +20,7 @@ export interface InboundDeliveryPort {
   deliver(
     event: NymveilDeliveryRequest,
     destinations: readonly DestinationRecord[],
-  ): Promise<unknown>;
+  ): Promise<{ status: DeliveryOverallStatus }>;
 }
 
 export interface InboundEmailProcessorDependencies {
@@ -103,7 +103,7 @@ export function createInboundEmailProcessor({
         throw error;
       }
 
-      await delivery.deliver(
+      const result = await delivery.deliver(
         {
           eventId: eventId(message, parsed.messageId),
           identityId: decision.identity.id,
@@ -116,7 +116,11 @@ export function createInboundEmailProcessor({
         decision.destinations,
       );
 
-      return { status: "delivered", destinationCount: decision.destinations.length };
+      return {
+        status: "accepted",
+        delivery: result.status,
+        destinationCount: decision.destinations.length,
+      };
     },
   };
 }

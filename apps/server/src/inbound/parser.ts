@@ -6,7 +6,7 @@ import { htmlToText, normalizeText, textToSafeHtml } from "#lib/text";
 
 import type { InboundEmail, InboundEmailAttachment, ParsedInboundEmail } from "./types";
 
-export const defaultEmailParsingLimits = {
+const defaultEmailParsingLimits = {
   maxMessageSize: 10 * 1024 * 1024,
   maxAttachmentSize: 5 * 1024 * 1024,
   maxHeadersSize: 256 * 1024,

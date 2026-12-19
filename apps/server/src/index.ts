@@ -6,7 +6,7 @@ import { createDb } from "@nymveil/db";
 
 import { createApp } from "./app";
 import { createWorkerEmailHandler } from "./inbound";
-import { createScheduledCleanupHandler, runExpirationCleanup } from "./jobs/cleanup";
+import { createScheduledCleanupHandler } from "./jobs/cleanup";
 import { createCloudflareDomainVerifier } from "./lib/dns";
 import { createDeliveryService } from "./modules/delivery/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
@@ -41,7 +41,7 @@ const app = createApp({
 });
 
 const email = createWorkerEmailHandler(db, destinationCredentials);
-const scheduled = createScheduledCleanupHandler({ run: () => runExpirationCleanup(db) });
+const scheduled = createScheduledCleanupHandler(db);
 
 export default {
   fetch: app.fetch,
