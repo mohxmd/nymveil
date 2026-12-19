@@ -1,17 +1,17 @@
 # @nymveil/core
 
-The framework-independent domain layer for Nymveil.
-
-This package owns product rules and use cases. It must not depend on Hono, Cloudflare, Drizzle, Turso, Discord, Telegram, SvelteKit, or any other infrastructure provider.
-
-The package is implemented incrementally from the product contract and security baseline.
+Framework-independent domain rules for Nymveil: record types and statuses,
+input normalization, identity lifecycle checks, inbound routing decisions, and
+the cleanup policy.
 
 ## Dependency boundary
 
-The core accepts persistence, time, and randomness through small ports. Adapters in
-other packages provide those implementations. This package must remain independent
-from Hono, Cloudflare, Drizzle, Turso, Discord, Telegram, SvelteKit, and framework
-runtime APIs.
+Core has no runtime dependencies and must stay that way. Do not import Hono,
+Cloudflare, Drizzle, Turso, provider SDKs, or SvelteKit here. Database access,
+HTTP, and transport-specific types (such as the inbound email shapes in
+`apps/server/src/inbound/types.ts`) live in the packages that own them.
+
+Time is passed in as `now` so rules stay deterministic in tests.
 
 ## Identity lifecycle
 

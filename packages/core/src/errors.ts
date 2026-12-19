@@ -21,7 +21,3 @@ export class NymveilError extends Error {
     this.name = "NymveilError";
   }
 }
-
-export function isNymveilError(error: unknown, code?: NymveilErrorCode): error is NymveilError {
-  return error instanceof NymveilError && (code === undefined || error.code === code);
-}

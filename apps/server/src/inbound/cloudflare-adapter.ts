@@ -1,7 +1,7 @@
 import type { ForwardableEmailMessage } from "@cloudflare/workers-types";
-import type { InboundEmail, InboundEmailProcessor } from "@nymveil/core";
 
 import { readableStreamToAsyncIterable } from "../lib/streams";
+import type { InboundEmail, InboundEmailProcessor } from "./types";
 
 export type CloudflareEmailHandler = (
   message: ForwardableEmailMessage,
