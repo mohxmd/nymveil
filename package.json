@@ -7,14 +7,14 @@
       "packages/*"
     ],
     "catalog": {
-      "dotenv": "^17.4.2",
       "zod": "^4.4.3",
       "typescript": "^6.0.3",
       "@types/node": "^26.2.0",
       "@cloudflare/workers-types": "^5.20260728.1",
       "libsql": "0.5.29",
       "better-auth": "1.7.1",
-      "evlog": "^2.27.1"
+      "evlog": "^2.27.1",
+      "varlock": "^1.26.0"
     }
   },
   "type": "module",
@@ -37,17 +37,13 @@
     "deploy": "vp run --filter @nymveil/infra deploy",
     "destroy": "vp run --filter @nymveil/infra destroy"
   },
-  "dependencies": {
-    "@nymveil/env": "workspace:*",
-    "dotenv": "catalog:",
-    "zod": "catalog:"
-  },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
     "@nymveil/config": "workspace:*",
     "@types/node": "catalog:",
     "rolldown": "1.2.0",
     "typescript": "catalog:",
+    "varlock": "catalog:",
     "vite-plus": "0.2.6"
   },
   "overrides": {

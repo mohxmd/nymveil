@@ -18,9 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # SvelteKit needs a public URL while generating static environment types.
-      # Production deployment values are injected by Alchemy.
-      PUBLIC_SERVER_URL: http://localhost:3000
+      # Secrets are optional in the test environment.
+      APP_ENV: test
 
     steps:
       - name: Check out repository
@@ -33,6 +32,11 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Validate env schemas
+        run: |
+          bun x varlock load --path apps/web/
+          bun x varlock load --path apps/server/
 
       - name: Check formatting
         run: bun x vp fmt --check

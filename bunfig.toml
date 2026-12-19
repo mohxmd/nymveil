@@ -1,0 +1,2 @@
+# varlock loads .env files; Bun must not load them as well.
+env = false

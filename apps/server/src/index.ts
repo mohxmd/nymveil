@@ -1,7 +1,7 @@
 import type { ExportedHandler } from "@cloudflare/workers-types";
 import { createAuth } from "@nymveil/auth";
 import { createDb } from "@nymveil/db";
-import { env } from "@nymveil/env/server";
+import { env } from "cloudflare:workers";
 import { initLogger } from "evlog";
 
 import { createApp } from "./app";

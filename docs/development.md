@@ -18,27 +18,38 @@ From the repository root:
 
 ```bash
 bun install
-cp apps/server/.env.example apps/server/.env
-cp apps/web/.env.example apps/web/.env
 ```
 
-Edit `apps/server/.env` and replace the development authentication secret with
-a private random value. Local development uses:
+### Environment variables
+
+Environment variables are managed with [varlock](https://varlock.dev). Each app
+declares its variables, types, defaults, and sensitivity in a committed
+`.env.schema`:
+
+| Schema                       | Purpose                                                   |
+| ---------------------------- | --------------------------------------------------------- |
+| `.env.schema`                | Shared `APP_ENV` flag (auto-detected; override to change) |
+| `apps/server/.env.schema`    | Server Worker values, uploaded by Alchemy                 |
+| `apps/web/.env.schema`       | Public dashboard values, inlined at build time            |
+| `packages/infra/.env.schema` | Alchemy/Cloudflare credentials; imports the server schema |
+
+Non-secret local defaults (local database URL, CORS origin, server URL) are
+already in the schemas. Only secrets need setting. Create the gitignored
+`apps/server/.env.local` and let varlock prompt for each value and store it
+encrypted on your machine:
 
 ```dotenv
-DATABASE_URL=http://127.0.0.1:8080
-DATABASE_AUTH_TOKEN=
-BETTER_AUTH_URL=http://localhost:3000
-CORS_ORIGIN=http://localhost:5173
+BETTER_AUTH_SECRET=varlock(prompt)
+DESTINATION_ENCRYPTION_KEY=varlock(prompt)
 ```
 
-`apps/web/.env` should contain:
+Then run `bun x varlock load --path apps/server/` to enter the values and
+validate the config. Sensitive values are masked in the output; use
+`bun x varlock reveal <NAME>` to view one. Generation commands for each secret
+are in the comments of `apps/server/.env.schema`.
 
-```dotenv
-PUBLIC_SERVER_URL=http://localhost:3000
-```
-
-Never commit either `.env` file. The example files contain placeholders only.
+Never commit `.env` or `.env.local` files. Never put real values in a
+`.env.schema`.
 
 ## Local database
 

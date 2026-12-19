@@ -29,16 +29,25 @@ production gate, smoke tests, and rollback procedure.
 
 ## Environment configuration
 
-Create `apps/server/.env` locally for Alchemy to load. The infrastructure file
-reads these values and marks sensitive values as redacted deployment inputs:
+Values are declared and validated by [varlock](https://varlock.dev).
+`packages/infra/alchemy.run.ts` loads `packages/infra/.env.schema`, which
+imports `apps/server/.env.schema`, and fails before deploying if anything is
+missing or malformed. Alchemy then uploads sensitive values as redacted Worker
+secrets. Set production values in gitignored `.env.local` /
+`.env.production.local` files (or a varlock secrets plugin), and deploy with
+`APP_ENV=production bun run deploy` so that production-only requirements apply:
 
 | Variable                     | Required             | Description                                   |
 | ---------------------------- | -------------------- | --------------------------------------------- |
 | `DATABASE_URL`               | Yes                  | Turso/libSQL database URL                     |
-| `DATABASE_AUTH_TOKEN`        | Yes for remote Turso | Database authentication token                 |
+| `DATABASE_AUTH_TOKEN`        | Yes outside dev/test | Database authentication token                 |
 | `BETTER_AUTH_SECRET`         | Yes                  | Private Better Auth signing/encryption secret |
 | `CORS_ORIGIN`                | Yes                  | One exact HTTPS dashboard origin              |
 | `DESTINATION_ENCRYPTION_KEY` | Yes                  | Base64-encoded 32-byte AES-GCM key            |
+
+Alchemy reads Cloudflare credentials from `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` (declared in `packages/infra/.env.schema`), or from an
+`alchemy login` profile.
 
 `BETTER_AUTH_URL` is derived from the deployed API Worker URL. The web site's
 `PUBLIC_SERVER_URL` is derived from that same Worker output during the Alchemy
@@ -174,7 +183,7 @@ After deployment:
 
 | Symptom                                       | Checks                                                                                                                 |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| SvelteKit says `PUBLIC_SERVER_URL` is missing | Set it in `apps/web/.env` for local work; Alchemy injects it during deployment.                                        |
+| SvelteKit says `PUBLIC_SERVER_URL` is missing | The default is in `apps/web/.env.schema`; run web scripts through `bun run` so `varlock run` loads it.                 |
 | Database connection fails                     | Check `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, and whether the Turso dev server is running locally.                      |
 | Authentication does not persist               | Check `CORS_ORIGIN`, the dashboard origin, HTTPS in production, and browser cookie policy.                             |
 | API returns `503` about request protection    | Verify both Alchemy rate-limit bindings were provisioned.                                                              |

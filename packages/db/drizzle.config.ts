@@ -1,9 +1,6 @@
-import dotenv from "dotenv";
 import { defineConfig } from "drizzle-kit";
 
-dotenv.config({
-  path: "../../apps/server/.env",
-});
+// Values come from `varlock run` in the db:* scripts.
 
 export default defineConfig({
   schema: "./src/schema",

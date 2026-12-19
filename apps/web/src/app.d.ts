@@ -1,4 +1,3 @@
-import "../../../packages/env/env.d.ts";
 import type { RequestLogger } from "evlog";
 import type { AuthUser } from "$lib/server/auth/session";
 // See https://svelte.dev/docs/kit/types#app.d.ts
@@ -13,7 +12,7 @@ declare global {
     // interface PageData {}
     // interface PageState {}
     interface Platform {
-      env: Env;
+      env: { ASSETS: Fetcher; PUBLIC_SERVER_URL: string };
       ctx: ExecutionContext;
       caches: CacheStorage;
       cf: IncomingRequestCfProperties;

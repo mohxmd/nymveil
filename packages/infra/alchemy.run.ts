@@ -1,12 +1,14 @@
+// Must stay the first import: Alchemy reads Config values from process.env.
+import "varlock/auto-load";
+
 import * as Alchemy from "alchemy";
 import * as Cloudflare from "alchemy/Cloudflare";
-import { config } from "dotenv";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 
-config({ path: "./.env" });
-config({ path: "../../apps/web/.env" });
-config({ path: "../../apps/server/.env" });
+// Child processes (the web build) would otherwise reuse this resolved env and
+// ignore the deployed PUBLIC_SERVER_URL that Alchemy passes them.
+delete process.env.__VARLOCK_ENV;
 
 export const server = Cloudflare.Worker("server", {
   main: "../../apps/server/src/index.ts",
