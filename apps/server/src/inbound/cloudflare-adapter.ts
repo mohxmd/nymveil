@@ -5,11 +5,7 @@ import { readableStreamToAsyncIterable } from "#lib/streams";
 
 import type { InboundEmail, InboundEmailProcessor } from "./types";
 
-export type CloudflareEmailHandler = (
-  message: ForwardableEmailMessage,
-  env?: unknown,
-  ctx?: unknown,
-) => void | Promise<void>;
+export type CloudflareEmailHandler = (message: ForwardableEmailMessage) => Promise<void>;
 
 export type CloudflareEmailAdapterErrorCode = "invalid_recipient" | "invalid_raw_size";
 
@@ -76,7 +72,7 @@ export function normalizeCloudflareEmailMessage(message: ForwardableEmailMessage
 export function createCloudflareEmailHandler(
   processor: InboundEmailProcessor,
 ): CloudflareEmailHandler {
-  return async (message: ForwardableEmailMessage): Promise<void> => {
+  return async (message) => {
     // Email runs outside the Hono request logger. Only the outcome is logged, never
     // addresses or content.
     const log = createLogger({ handler: "email" });

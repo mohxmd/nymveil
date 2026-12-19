@@ -7,33 +7,13 @@ import {
   createDestinationNotificationResolver,
   createNymveilNotificationDispatcher,
 } from "./notifications";
-import {
-  createInboundEmailProcessor,
-  createInboundRouter,
-  type InboundDeliveryPort,
-  type InboundRoutingPort,
-} from "./processor";
-import type { InboundEmailProcessor } from "./types";
-
-export interface InboundEmailHandlerDependencies {
-  readonly routing: InboundRoutingPort;
-  readonly delivery: InboundDeliveryPort;
-}
-
-export function createInboundEmailHandler({
-  routing,
-  delivery,
-}: InboundEmailHandlerDependencies): CloudflareEmailHandler {
-  const processor: InboundEmailProcessor = createInboundEmailProcessor({ routing, delivery });
-
-  return createCloudflareEmailHandler(processor);
-}
+import { createInboundEmailProcessor, createInboundRouter } from "./processor";
 
 export function createWorkerEmailHandler(
   db: Database,
   destinationCredentials: DestinationCredentialStore,
 ): CloudflareEmailHandler {
-  return createInboundEmailHandler({
+  const processor = createInboundEmailProcessor({
     routing: createInboundRouter(db),
     delivery: createDeliveryOrchestrator({
       attemptStore: createDeliveryAttemptStore(db),
@@ -42,4 +22,6 @@ export function createWorkerEmailHandler(
       ),
     }),
   });
+
+  return createCloudflareEmailHandler(processor);
 }
