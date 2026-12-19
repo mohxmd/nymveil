@@ -1,8 +1,8 @@
 import { identifyUser } from "evlog/better-auth";
 import { createMiddleware } from "hono/factory";
 
-import { ApiError } from "../lib/errors";
-import type { AppContext, AppEnv, AuthInstance, AuthSession } from "../lib/router";
+import { ApiError } from "#lib/errors";
+import type { AppContext, AppEnv, AuthInstance, AuthSession } from "#lib/router";
 
 export const AUTH_BASE_PATH = "/api/auth";
 

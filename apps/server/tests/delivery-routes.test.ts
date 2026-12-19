@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import type { DeliveryAttemptRecord } from "@nymveil/core";
 
-import { createApp } from "../src/app";
-import type { AuthInstance, AuthSession } from "../src/lib/router";
-import type { DeliveryService } from "../src/modules/delivery/service";
+import { createApp } from "#app";
+import type { AuthInstance, AuthSession } from "#lib/router";
+import type { DeliveryService } from "#modules/delivery/service";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 

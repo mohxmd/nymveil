@@ -9,7 +9,7 @@ import { domain, type Database } from "@nymveil/db";
 import { and, asc, eq } from "drizzle-orm";
 
 import { generateDomainToken, hashDomainToken, verifyDomainToken } from "./tokens";
-import type { DomainVerifier } from "../../lib/dns";
+import type { DomainVerifier } from "#lib/dns";
 
 export interface DomainServiceOptions {
   verifier: DomainVerifier;

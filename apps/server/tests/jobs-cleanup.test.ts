@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createScheduledCleanupHandler } from "../src/jobs/cleanup";
+import { createScheduledCleanupHandler } from "#jobs/cleanup";
 
 describe("scheduled cleanup handler", () => {
   test("runs the cleanup job", async () => {

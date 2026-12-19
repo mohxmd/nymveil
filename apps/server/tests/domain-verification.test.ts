@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { hashDomainToken, verifyDomainToken } from "../src/modules/domain/tokens";
-import { createCloudflareDomainVerifier } from "../src/lib/dns";
+import { hashDomainToken, verifyDomainToken } from "#modules/domain/tokens";
+import { createCloudflareDomainVerifier } from "#lib/dns";
 
 describe("domain verification adapters", () => {
   test("hashes and verifies challenge tokens without storing the token", async () => {

@@ -4,7 +4,7 @@
  * Manages user delivery targets (Dashboard, Discord, Telegram) with encrypted secrets,
  * plus per-identity routing attachments. All routes require an authenticated session.
  */
-import { createRouter } from "../../lib/router";
+import { createRouter } from "#lib/router";
 import { serializeDestination } from "./model";
 import {
   attachDestinationRoute,

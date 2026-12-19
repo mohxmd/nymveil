@@ -1,7 +1,7 @@
 import { createRoute } from "@hono/zod-openapi";
 
-import { errorResponses } from "../../lib/errors";
-import { jsonBody, jsonContent } from "../../lib/openapi";
+import { errorResponses } from "#lib/errors";
+import { jsonBody, jsonContent } from "#lib/openapi";
 import { DestinationModel } from "./model";
 
 export const listDestinationsRoute = createRoute({

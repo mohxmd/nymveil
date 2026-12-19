@@ -5,8 +5,8 @@
  * listing/reading with lazy expiration, label/expiry updates, and permanent torching.
  * All routes require an authenticated session.
  */
-import { createRouter } from "../../lib/router";
-import type { RateLimiter } from "../../middleware";
+import { createRouter } from "#lib/router";
+import type { RateLimiter } from "#middleware";
 import { serializeIdentity } from "./model";
 import {
   createIdentityRoute,

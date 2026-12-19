@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import type { DomainRecord } from "@nymveil/core";
 
-import { createApp } from "../src/app";
-import type { AuthInstance, AuthSession } from "../src/lib/router";
-import type { DomainService } from "../src/modules/domain/service";
+import { createApp } from "#app";
+import type { AuthInstance, AuthSession } from "#lib/router";
+import type { DomainService } from "#modules/domain/service";
 
 const authenticatedSession: AuthSession = {
   session: {

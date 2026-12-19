@@ -4,7 +4,7 @@ import {
   randomBytes,
   sha256,
   timingSafeEqual,
-} from "../../lib/crypto";
+} from "#lib/crypto";
 
 /**
  * DNS ownership challenge tokens. The plaintext is shown to the owner once;

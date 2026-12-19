@@ -2,7 +2,7 @@ import { NymveilError } from "@nymveil/core";
 import { destinationConfiguration, type Database } from "@nymveil/db";
 import { eq } from "drizzle-orm";
 
-import { decodeBase64, encodeBase64, importAesGcmKey, open, seal } from "../../lib/crypto";
+import { decodeBase64, encodeBase64, importAesGcmKey, open, seal } from "#lib/crypto";
 
 /** One deliberately vague error for every key, cipher, and parse failure, so nothing leaks. */
 export function destinationConfigurationUnavailable(): NymveilError {

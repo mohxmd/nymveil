@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { createDb, deliveryAttempt, destination, identity, user } from "@nymveil/db";
 
-import { createInboundRouter } from "../src/inbound/processor";
-import { runExpirationCleanup } from "../src/jobs/cleanup";
-import { createDeliveryService } from "../src/modules/delivery/service";
-import { createDestinationCredentialStore } from "../src/modules/destination/credentials";
-import { createDestinationService } from "../src/modules/destination/service";
-import { createDomainService } from "../src/modules/domain/service";
-import { createIdentityService } from "../src/modules/identity/service";
+import { createInboundRouter } from "#inbound/processor";
+import { runExpirationCleanup } from "#jobs/cleanup";
+import { createDeliveryService } from "#modules/delivery/service";
+import { createDestinationCredentialStore } from "#modules/destination/credentials";
+import { createDestinationService } from "#modules/destination/service";
+import { createDomainService } from "#modules/domain/service";
+import { createIdentityService } from "#modules/identity/service";
 
 const migrations = [
   "0000_identity_model.sql",

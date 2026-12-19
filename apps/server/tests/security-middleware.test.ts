@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { createApp } from "../src/app";
-import type { AuthInstance } from "../src/lib/router";
-import type { RateLimiter } from "../src/middleware";
+import { createApp } from "#app";
+import type { AuthInstance } from "#lib/router";
+import type { RateLimiter } from "#middleware";
 
 const session = {
   session: {

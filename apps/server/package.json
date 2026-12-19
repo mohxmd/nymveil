@@ -2,6 +2,11 @@
   "name": "server",
   "type": "module",
   "main": "src/index.ts",
+  "imports": {
+    "#middleware": "./src/middleware/index.ts",
+    "#inbound": "./src/inbound/index.ts",
+    "#*": "./src/*.ts"
+  },
   "scripts": {
     "build": "tsdown --config-loader native",
     "check-types": "tsc --noEmit",

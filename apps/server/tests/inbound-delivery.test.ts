@@ -7,7 +7,7 @@ import {
   createDeliveryOrchestrator,
   type DeliveryAttemptStore,
   type NymveilDeliveryRequest,
-} from "../src/inbound/delivery";
+} from "#inbound/delivery";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 

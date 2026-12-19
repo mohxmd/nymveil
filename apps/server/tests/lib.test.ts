@@ -8,14 +8,14 @@ import {
   randomBytes,
   seal,
   timingSafeEqual,
-} from "../src/lib/crypto";
+} from "#lib/crypto";
 import {
   asyncIterableToReadableStream,
   limitBytes,
   readableStreamToAsyncIterable,
   StreamLimitError,
-} from "../src/lib/streams";
-import { htmlToText, normalizeText, textToSafeHtml } from "../src/lib/text";
+} from "#lib/streams";
+import { htmlToText, normalizeText, textToSafeHtml } from "#lib/text";
 
 async function* chunks(...sizes: number[]): AsyncIterable<Uint8Array> {
   for (const size of sizes) yield new Uint8Array(size);

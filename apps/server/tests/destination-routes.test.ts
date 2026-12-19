@@ -1,12 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import type { DestinationRecord } from "@nymveil/core";
 
-import { createApp } from "../src/app";
-import type { AuthInstance, AuthSession } from "../src/lib/router";
-import type {
-  DestinationService,
-  IdentityDestinationOption,
-} from "../src/modules/destination/service";
+import { createApp } from "#app";
+import type { AuthInstance, AuthSession } from "#lib/router";
+import type { DestinationService, IdentityDestinationOption } from "#modules/destination/service";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 

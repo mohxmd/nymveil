@@ -6,11 +6,11 @@ import {
   type NotificationResult,
 } from "@nymveil/notifications";
 
-import type { DestinationCredentialStore } from "../modules/destination/credentials";
+import type { DestinationCredentialStore } from "#modules/destination/credentials";
 import {
   discordDestinationConfiguration,
   telegramDestinationConfiguration,
-} from "../modules/destination/provider-config";
+} from "#modules/destination/provider-config";
 
 export const nymveilNotificationRetryPolicy = {
   defaultRetries: 2,

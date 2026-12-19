@@ -1,8 +1,8 @@
 import PostalMime from "postal-mime";
 import type { Address, Attachment, Email, Mailbox, PostalMimeOptions } from "postal-mime";
 
-import { asyncIterableToReadableStream, limitBytes, StreamLimitError } from "../lib/streams";
-import { htmlToText, normalizeText, textToSafeHtml } from "../lib/text";
+import { asyncIterableToReadableStream, limitBytes, StreamLimitError } from "#lib/streams";
+import { htmlToText, normalizeText, textToSafeHtml } from "#lib/text";
 import type { InboundEmail, InboundEmailAttachment, ParsedInboundEmail } from "./types";
 
 export const defaultEmailParsingLimits = {

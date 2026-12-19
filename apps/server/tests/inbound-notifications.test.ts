@@ -10,7 +10,7 @@ import {
   createNymveilNotificationDispatcher,
   nymveilNotificationRetryPolicy,
   toNotificationPayload,
-} from "../src/inbound/notifications";
+} from "#inbound/notifications";
 
 const event = {
   identityAddress: "github-k7x2@example.com",

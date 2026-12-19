@@ -1,7 +1,7 @@
 import { z } from "@hono/zod-openapi";
 import { domainStatuses, type DomainRecord } from "@nymveil/core";
 
-import { verificationRecordName } from "../../lib/dns";
+import { verificationRecordName } from "#lib/dns";
 
 const timestamp = z.iso.datetime({ offset: true });
 
