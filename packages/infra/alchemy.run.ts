@@ -66,6 +66,9 @@ export default Alchemy.Stack(
       },
       env: {
         PUBLIC_SERVER_URL: serverWorker.url.as<string>(),
+        // Service binding for the /api proxy: requests stay inside Cloudflare,
+        // so the API still sees the caller's cf-connecting-ip.
+        SERVER: serverWorker,
       },
       dev: {
         command: "bun run dev:bare",

@@ -17,12 +17,19 @@ const proxy: RequestHandler = async (event) => {
   const headers = new Headers(event.request.headers);
   headers.delete("host");
 
-  const response = await event.fetch(createApiUrl(event), {
+  const url = createApiUrl(event);
+  const init: RequestInit = {
     method: event.request.method,
     headers,
     body: ["GET", "HEAD"].includes(event.request.method) ? undefined : event.request.body,
     redirect: "manual",
-  });
+  };
+
+  // Deployed: the service binding keeps the request inside Cloudflare, so the API
+  // sees the caller's cf-connecting-ip instead of this Worker's. `vite dev` has no
+  // bindings and goes over the network.
+  const server = event.platform?.env.SERVER;
+  const response = server ? await server.fetch(url, init) : await event.fetch(url, init);
 
   return new Response(response.body, {
     status: response.status,

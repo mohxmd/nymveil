@@ -54,6 +54,11 @@ Alchemy reads Cloudflare credentials from `CLOUDFLARE_API_TOKEN` and
 build, so it should not be replaced with a secret or hard-coded production URL
 in the repository.
 
+The dashboard reaches the API through its `/api` proxy. Deployed, the proxy
+calls the API Worker over the `SERVER` service binding, so the API sees each
+visitor's `cf-connecting-ip` and rate-limits per client. Without the binding,
+every signed-out visitor would share the web Worker's address and one limit.
+
 The API and identity-creation rate-limit bindings are provisioned by Alchemy in
 the same deploy as the Worker, so they are not configured as environment
 strings. If a limiter call fails at runtime, the API fails closed with `503`.

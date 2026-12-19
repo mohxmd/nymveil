@@ -12,7 +12,7 @@ declare global {
     // interface PageData {}
     // interface PageState {}
     interface Platform {
-      env: { ASSETS: Fetcher; PUBLIC_SERVER_URL: string };
+      env: { ASSETS: Fetcher; PUBLIC_SERVER_URL: string; SERVER?: Fetcher };
       ctx: ExecutionContext;
       caches: CacheStorage;
       cf: IncomingRequestCfProperties;
