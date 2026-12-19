@@ -29,7 +29,7 @@ const destinationCredentials = createDestinationCredentialStore(db, env.DESTINAT
 const app = createApp({
   auth,
   corsOrigin: env.CORS_ORIGIN,
-  
+
   apiRateLimiter: env.API_RATE_LIMITER,
   authRateLimiter: env.AUTH_RATE_LIMITER,
   identityCreationRateLimiter: env.IDENTITY_CREATION_RATE_LIMITER,
@@ -47,4 +47,4 @@ export default {
   fetch: app.fetch,
   scheduled,
   email,
-}
+};
