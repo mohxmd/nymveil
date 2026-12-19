@@ -74,7 +74,7 @@ export function createApp({
     .route("/api", createDeliveryRoutes(deliveries));
 
   configOpenApi(app);
-  
+
   app.get("/", (c) => c.text("OK"));
   app.notFound(apiNotFoundHandler);
   app.onError(apiErrorHandler);

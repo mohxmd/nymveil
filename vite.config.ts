@@ -23,6 +23,7 @@ export default defineConfig({
   },
   fmt: {
     ignorePatterns: [
+      ".agents/**",
       "node_modules/**",
       "**/node_modules/**",
       "apps/web/.svelte-kit/**",
