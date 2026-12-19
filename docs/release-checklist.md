@@ -45,7 +45,7 @@ Before deployment, prepare these values in protected deployment configuration:
 - Exact HTTPS `CORS_ORIGIN` for the deployed dashboard.
 - Base64-encoded 32-byte `DESTINATION_ENCRYPTION_KEY`.
 
-Confirm that the Alchemy stack provisions both rate-limit bindings and that the
+Confirm that the Alchemy stack provisions all three rate-limit bindings and that the
 Worker receives the expected variables and secrets. Never paste secret values
 into GitHub issues, pull requests, terminal transcripts, or deployment notes.
 
@@ -73,7 +73,7 @@ migration after review.
 - [ ] Deploy the reviewed commit with `bun run deploy`.
 - [ ] Confirm the API Worker URL and dashboard URL.
 - [ ] Confirm the dashboard URL is the configured `CORS_ORIGIN`.
-- [ ] Confirm both rate-limit bindings are present.
+- [ ] Confirm all three rate-limit bindings are present.
 - [ ] Enable Cloudflare Email Routing for the intended custom domain.
 - [ ] Complete Cloudflare's DNS and routing configuration.
 - [ ] Configure the Worker as the email destination according to the deployment

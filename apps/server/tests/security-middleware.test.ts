@@ -83,6 +83,41 @@ describe("security middleware", () => {
     expect(keys).toEqual(["api:ip:203.0.113.10"]);
   });
 
+  test("limits credential endpoints per client address", async () => {
+    const { keys, limiter } = createLimiter(false);
+    const app = createApp({
+      ...stubServices,
+      auth: createAuthMock(null),
+      corsOrigin: "http://localhost:5173",
+      authRateLimiter: limiter,
+    });
+
+    const response = await app.request("/api/auth/sign-in/email", {
+      method: "POST",
+      headers: { "CF-Connecting-IP": "203.0.113.10" },
+    });
+
+    expect(response.status).toBe(429);
+    expect(keys).toEqual(["auth:ip:203.0.113.10"]);
+  });
+
+  test("leaves other auth requests to the general limit", async () => {
+    const { keys, limiter } = createLimiter(false);
+    const app = createApp({
+      ...stubServices,
+      auth: createAuthMock(null),
+      corsOrigin: "http://localhost:5173",
+      authRateLimiter: limiter,
+    });
+
+    const session = await app.request("/api/auth/get-session");
+    const signOut = await app.request("/api/auth/sign-out", { method: "POST" });
+    const signInGet = await app.request("/api/auth/sign-in/email");
+
+    expect([session.status, signOut.status, signInGet.status]).toEqual([200, 200, 200]);
+    expect(keys).toEqual([]);
+  });
+
   test("resolves the session once per request across all middleware", async () => {
     let lookups = 0;
     const auth = {

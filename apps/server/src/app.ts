@@ -8,6 +8,7 @@ import { createRouter, type AuthInstance } from "./lib/router";
 import {
   AUTH_BASE_PATH,
   createApiRateLimitMiddleware,
+  createAuthRateLimitMiddleware,
   requireSession,
   type RateLimiter,
 } from "./middleware";
@@ -24,6 +25,7 @@ export interface AppDependencies {
   auth: AuthInstance;
   corsOrigin: string;
   apiRateLimiter?: RateLimiter;
+  authRateLimiter?: RateLimiter;
   identityCreationRateLimiter?: RateLimiter;
   identities: IdentityService;
   domains: DomainService;
@@ -35,6 +37,7 @@ export function createApp({
   auth,
   corsOrigin,
   apiRateLimiter,
+  authRateLimiter,
   identityCreationRateLimiter,
   identities,
   domains,
@@ -56,6 +59,9 @@ export function createApp({
 
   if (apiRateLimiter) {
     app.use("/api/*", createApiRateLimitMiddleware(auth, apiRateLimiter));
+  }
+  if (authRateLimiter) {
+    app.use(`${AUTH_BASE_PATH}/*`, createAuthRateLimitMiddleware(authRateLimiter));
   }
 
   // Must run before requireSession so public auth endpoints aren't blocked.

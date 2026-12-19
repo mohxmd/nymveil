@@ -59,9 +59,12 @@ calls the API Worker over the `SERVER` service binding, so the API sees each
 visitor's `cf-connecting-ip` and rate-limits per client. Without the binding,
 every signed-out visitor would share the web Worker's address and one limit.
 
-The API and identity-creation rate-limit bindings are provisioned by Alchemy in
-the same deploy as the Worker, so they are not configured as environment
-strings. If a limiter call fails at runtime, the API fails closed with `503`.
+The API, auth, and identity-creation rate-limit bindings are provisioned by
+Alchemy in the same deploy as the Worker, so they are not configured as
+environment strings. The auth limiter allows 10 requests a minute per IP to the
+password and email endpoints (sign-in, sign-up, password reset, verification
+email) on top of the general API limit. If a limiter call fails at runtime, the
+API fails closed with `503`.
 
 Never commit `.env` files, provider tokens, webhook URLs, database tokens, or
 authentication secrets. Rotate a credential immediately if it is exposed.
@@ -191,7 +194,7 @@ After deployment:
 | SvelteKit says `PUBLIC_SERVER_URL` is missing | The default is in `apps/web/.env.schema`; run web scripts through `bun run` so `varlock run` loads it.                 |
 | Database connection fails                     | Check `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, and whether the Turso dev server is running locally.                      |
 | Authentication does not persist               | Check `CORS_ORIGIN`, the dashboard origin, HTTPS in production, and browser cookie policy.                             |
-| API returns `503` about request protection    | Verify both Alchemy rate-limit bindings were provisioned.                                                              |
+| API returns `503` about request protection    | Verify all three Alchemy rate-limit bindings were provisioned.                                                         |
 | Migration fails                               | Run `drizzle-kit check`, inspect the applied migration history, and do not edit an already-applied migration.          |
 | Mail does not arrive                          | Verify Cloudflare Email Routing DNS, the Worker target, an exported `email` handler, and the recipient identity state. |
 | Provider delivery fails                       | Check protected credentials, destination selection, provider limits, and the safe delivery metadata/error category.    |

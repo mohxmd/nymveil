@@ -1,7 +1,8 @@
-import type { Database } from "@nymveil/db";
-import * as schema from "@nymveil/db/schema/auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+
+import type { Database } from "@nymveil/db";
+import * as schema from "@nymveil/db/schema/auth";
 
 export interface AuthConfig {
   db: Database;
@@ -24,7 +25,12 @@ export function createAuth({ db, secret, baseURL, trustedOrigins }: AuthConfig) 
     baseURL,
     trustedOrigins,
     emailAndPassword: { enabled: true },
+    // Its counters live in isolate memory, which Workers don't share. The server
+    // enforces limits with Cloudflare rate-limit bindings instead.
+    rateLimit: { enabled: false },
     advanced: {
+      // Sessions don't need the client IP; rate limiting reads cf-connecting-ip itself.
+      ipAddress: { disableIpTracking: true },
       defaultCookieAttributes: { sameSite: "lax", httpOnly: true },
     },
   });

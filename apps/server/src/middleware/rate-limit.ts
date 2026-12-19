@@ -2,11 +2,29 @@ import { createMiddleware } from "hono/factory";
 
 import { ApiError } from "#lib/errors";
 import type { AppContext, AppEnv, AuthInstance } from "#lib/router";
-import { getRequestSession, isAuthPath } from "./auth";
+import { AUTH_BASE_PATH, getRequestSession, isAuthPath } from "./auth";
 
 /** Structural subset of Cloudflare's Rate Limiting binding, so tests can supply fakes. */
 export interface RateLimiter {
   limit(input: { key: string }): Promise<{ success: boolean }>;
+}
+
+/** Better Auth endpoints that take a password or send email: targets for guessing and spam. */
+const credentialPaths = new Set(
+  [
+    "/sign-in/email",
+    "/sign-up/email",
+    "/change-password",
+    "/verify-password",
+    "/request-password-reset",
+    "/reset-password",
+    "/send-verification-email",
+  ].map((path) => `${AUTH_BASE_PATH}${path}`),
+);
+
+// Cloudflare sets cf-connecting-ip itself; unlike x-forwarded-for, clients cannot spoof it.
+function clientIp(c: AppContext): string {
+  return c.req.header("cf-connecting-ip") ?? "unknown";
 }
 
 async function enforceRateLimit(c: AppContext, limiter: RateLimiter, key: string): Promise<void> {
@@ -37,9 +55,7 @@ export function createApiRateLimitMiddleware(auth: AuthInstance, limiter: RateLi
     }
 
     const session = isAuthPath(c.req.path) ? null : await getRequestSession(c, auth);
-    // Cloudflare sets cf-connecting-ip itself; unlike x-forwarded-for, clients cannot spoof it.
-    const clientIp = c.req.header("cf-connecting-ip") ?? "unknown";
-    const key = session ? `api:user:${session.user.id}` : `api:ip:${clientIp}`;
+    const key = session ? `api:user:${session.user.id}` : `api:ip:${clientIp(c)}`;
 
     await enforceRateLimit(c, limiter, key);
     await next();
@@ -50,6 +66,16 @@ export function createApiRateLimitMiddleware(auth: AuthInstance, limiter: RateLi
 export function createUserRateLimitMiddleware(limiter: RateLimiter, scope: string) {
   return createMiddleware<AppEnv>(async (c, next) => {
     await enforceRateLimit(c, limiter, `${scope}:user:${c.var.user.id}`);
+    await next();
+  });
+}
+
+/** Stricter per-IP limit for credential endpoints, on top of the general API limit. */
+export function createAuthRateLimitMiddleware(limiter: RateLimiter) {
+  return createMiddleware<AppEnv>(async (c, next) => {
+    if (c.req.method === "POST" && credentialPaths.has(c.req.path)) {
+      await enforceRateLimit(c, limiter, `auth:ip:${clientIp(c)}`);
+    }
     await next();
   });
 }
