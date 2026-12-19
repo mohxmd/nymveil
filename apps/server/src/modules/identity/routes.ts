@@ -2,30 +2,22 @@ import { createRoute } from "@hono/zod-openapi";
 
 import { errorResponses } from "#lib/errors";
 import { jsonBody, jsonContent } from "#lib/openapi";
-import { createUserRateLimitMiddleware, type RateLimiter } from "#middleware";
 
 import { IdentityModel } from "./model";
 
-export function createIdentityRoute(identityCreationRateLimiter?: RateLimiter) {
-  const middleware = identityCreationRateLimiter
-    ? [createUserRateLimitMiddleware(identityCreationRateLimiter, "identity:create")]
-    : [];
-
-  return createRoute({
-    method: "post",
-    path: "/",
-    tags: ["Identities"],
-    summary: "Create a new email identity",
-    middleware,
-    request: {
-      body: jsonBody(IdentityModel.createBody),
-    },
-    responses: {
-      201: jsonContent(IdentityModel.identityResponse, "Created identity"),
-      ...errorResponses(400, 401, 404, 409, 429),
-    },
-  });
-}
+export const createIdentityRoute = createRoute({
+  method: "post",
+  path: "/",
+  tags: ["Identities"],
+  summary: "Create a new email identity",
+  request: {
+    body: jsonBody(IdentityModel.createBody),
+  },
+  responses: {
+    201: jsonContent(IdentityModel.identityResponse, "Created identity"),
+    ...errorResponses(400, 401, 404, 409, 429),
+  },
+});
 
 export const listIdentitiesRoute = createRoute({
   method: "get",

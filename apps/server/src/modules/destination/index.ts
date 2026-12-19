@@ -10,7 +10,7 @@ import { serializeDestination } from "./model";
 import * as routes from "./routes";
 import type { DestinationService } from "./service";
 
-export function createDestinationRoutes(service: DestinationService) {
+export function createDestinationRouter(service: DestinationService) {
   return createRouter()
     .openapi(routes.listDestinationsRoute, async (c) => {
       const items = await service.list(c.var.user.id);

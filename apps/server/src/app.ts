@@ -12,13 +12,13 @@ import {
   requireSession,
   type RateLimiter,
 } from "./middleware";
-import { createDeliveryRoutes } from "./modules/delivery";
+import { createDeliveryRouter } from "./modules/delivery";
 import type { DeliveryService } from "./modules/delivery/service";
-import { createDestinationRoutes } from "./modules/destination";
+import { createDestinationRouter } from "./modules/destination";
 import type { DestinationService } from "./modules/destination/service";
-import { createDomainRoutes } from "./modules/domain";
+import { createDomainRouter } from "./modules/domain";
 import type { DomainService } from "./modules/domain/service";
-import { createIdentityRoutes } from "./modules/identity";
+import { createIdentityRouter } from "./modules/identity";
 import type { IdentityService } from "./modules/identity/service";
 
 export interface AppDependencies {
@@ -73,11 +73,11 @@ export function createApp({
     .get("/api/me", (c) => c.json({ user: c.var.user }, 200))
     .route(
       "/api/identities",
-      createIdentityRoutes({ service: identities, identityCreationRateLimiter }),
+      createIdentityRouter({ service: identities, identityCreationRateLimiter }),
     )
-    .route("/api/domains", createDomainRoutes(domains))
-    .route("/api", createDestinationRoutes(destinations))
-    .route("/api", createDeliveryRoutes(deliveries));
+    .route("/api/domains", createDomainRouter(domains))
+    .route("/api", createDestinationRouter(destinations))
+    .route("/api", createDeliveryRouter(deliveries));
 
   configOpenApi(app);
 

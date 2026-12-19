@@ -6,23 +6,27 @@
  * All routes require an authenticated session.
  */
 import { createRouter } from "#lib/router";
-import type { RateLimiter } from "#middleware";
+import { createUserRateLimitMiddleware, type RateLimiter } from "#middleware";
 
 import { serializeIdentity } from "./model";
 import * as routes from "./routes";
 import type { IdentityService } from "./service";
 
-export interface IdentityRouteDependencies {
+export interface IdentityRouterDependencies {
   service: IdentityService;
   identityCreationRateLimiter?: RateLimiter;
 }
 
-export function createIdentityRoutes({
+export function createIdentityRouter({
   service,
   identityCreationRateLimiter,
-}: IdentityRouteDependencies) {
+}: IdentityRouterDependencies) {
+  const createRateLimit = identityCreationRateLimiter
+    ? [createUserRateLimitMiddleware(identityCreationRateLimiter, "identity:create")]
+    : [];
+
   return createRouter()
-    .openapi(routes.createIdentityRoute(identityCreationRateLimiter), async (c) => {
+    .openapi({ ...routes.createIdentityRoute, middleware: createRateLimit }, async (c) => {
       const created = await service.create(c.var.user.id, c.req.valid("json"));
       return c.json({ identity: serializeIdentity(created) }, 201);
     })

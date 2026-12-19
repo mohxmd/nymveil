@@ -10,7 +10,7 @@ import { serializeDomain, serializeVerificationRecord } from "./model";
 import * as routes from "./routes";
 import type { DomainService } from "./service";
 
-export function createDomainRoutes(service: DomainService) {
+export function createDomainRouter(service: DomainService) {
   return createRouter()
     .openapi(routes.createDomainRoute, async (c) => {
       const result = await service.create(c.var.user.id, c.req.valid("json").hostname);
