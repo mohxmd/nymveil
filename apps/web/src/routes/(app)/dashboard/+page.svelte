@@ -4,12 +4,12 @@
   import { Alert, AlertDescription, AlertTitle } from "$lib/components/ui/alert";
   import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "$lib/components/ui/card";
   import DeliveryAttemptList from "$lib/features/delivery/components/delivery-attempt-list.svelte";
-  import DomainSetup from "$lib/features/domains/components/domain-setup.svelte";
-  import type { DomainFormState } from "$lib/features/domains/types";
-  import DestinationOverview from "$lib/features/identities/components/destination-overview.svelte";
-  import CreateIdentityForm from "$lib/features/identities/components/create-identity-form.svelte";
-  import IdentityCard from "$lib/features/identities/components/identity-card.svelte";
-  import type { IdentityFormState } from "$lib/features/identities/types";
+  import DomainSetup from "$lib/features/domain/components/domain-setup.svelte";
+  import type { DomainFormState } from "$lib/features/domain/types";
+  import DestinationOverview from "$lib/features/identity/components/destination-overview.svelte";
+  import CreateIdentityForm from "$lib/features/identity/components/create-identity-form.svelte";
+  import IdentityCard from "$lib/features/identity/components/identity-card.svelte";
+  import type { IdentityFormState } from "$lib/features/identity/types";
 
   let { data, form }: PageProps = $props();
 </script>

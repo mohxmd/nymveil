@@ -14,7 +14,7 @@ export interface Identity {
   updatedAt: string;
 }
 
-export type { Domain } from "$lib/features/domains/types";
+export type { Domain } from "$lib/features/domain/types";
 
 export interface Destination {
   id: string;

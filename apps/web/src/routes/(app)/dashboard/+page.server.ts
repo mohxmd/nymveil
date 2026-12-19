@@ -13,7 +13,7 @@ import {
   identityRouteInputSchema,
   routeResponseSchema,
   updateIdentityInputSchema,
-} from "$lib/features/identities/schemas";
+} from "$lib/features/identity/schemas";
 import {
   createDomainInputSchema,
   domainIdInputSchema,
@@ -21,12 +21,12 @@ import {
   domainProvisioningResponseSchema,
   domainResponseSchema,
   verifyDomainInputSchema,
-} from "$lib/features/domains/schemas";
-import type { DomainFormAction } from "$lib/features/domains/types";
+} from "$lib/features/domain/schemas";
+import type { DomainFormAction } from "$lib/features/domain/types";
 import { deliveryAttemptListResponseSchema } from "$lib/features/delivery/schemas";
 import type { DeliveryAttempt } from "$lib/features/delivery/types";
-import { toIsoDateTime } from "$lib/features/identities/dates";
-import type { IdentityDestinationOption, IdentityFormAction } from "$lib/features/identities/types";
+import { toIsoDateTime } from "$lib/features/identity/dates";
+import type { IdentityDestinationOption, IdentityFormAction } from "$lib/features/identity/types";
 import { ApiRequestError, requestJson } from "$lib/server/api/client";
 
 const actionError = "The request could not be completed. Please try again.";

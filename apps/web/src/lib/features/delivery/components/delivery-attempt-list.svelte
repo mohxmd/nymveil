@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Badge } from "$lib/components/ui/badge";
   import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "$lib/components/ui/card";
-  import type { Destination, Identity } from "$lib/features/identities/types";
+  import type { Destination, Identity } from "$lib/features/identity/types";
   import type { DeliveryAttempt, DeliveryAttemptStatus, DeliveryFailureCode } from "../types";
 
   let {
