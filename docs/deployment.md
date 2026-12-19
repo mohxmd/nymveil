@@ -54,9 +54,9 @@ Alchemy reads Cloudflare credentials from `CLOUDFLARE_API_TOKEN` and
 build, so it should not be replaced with a secret or hard-coded production URL
 in the repository.
 
-The API and identity-creation rate-limit bindings are provisioned by Alchemy.
-They are intentionally not configured as ordinary environment strings. Missing
-production rate-limit bindings prevent the server from starting.
+The API and identity-creation rate-limit bindings are provisioned by Alchemy in
+the same deploy as the Worker, so they are not configured as environment
+strings. If a limiter call fails at runtime, the API fails closed with `503`.
 
 Never commit `.env` files, provider tokens, webhook URLs, database tokens, or
 authentication secrets. Rotate a credential immediately if it is exposed.

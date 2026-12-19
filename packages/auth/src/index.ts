@@ -25,8 +25,6 @@ export function createAuth({ db, secret, baseURL, trustedOrigins }: AuthConfig) 
     trustedOrigins,
     emailAndPassword: { enabled: true },
     advanced: {
-      // If the web app and API live on different subdomains, enable
-      // `crossSubDomainCookies` here and consider `session.cookieCache`.
       defaultCookieAttributes: { sameSite: "lax", httpOnly: true },
     },
   });

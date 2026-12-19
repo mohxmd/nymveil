@@ -7,14 +7,13 @@
     "#*": "./src/*.ts"
   },
   "exports": {
-    ".": "./src/index.ts",
     "./app": "./src/app.ts"
   },
   "scripts": {
     "build": "tsdown --config-loader native",
+    "compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "check-types": "tsc --noEmit",
-    "test": "bun test tests/*.test.ts",
-    "compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server"
+    "test": "bun test tests/*.test.ts"
   },
   "dependencies": {
     "@hono/zod-openapi": "^1.6.4",

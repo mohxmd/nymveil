@@ -20,35 +20,21 @@ import { createDestinationService } from "./modules/destination/service";
 import { createDomainService } from "./modules/domain/service";
 import { createIdentityService } from "./modules/identity/service";
 
-function requireEnv(name: string, value: string | undefined): string {
-  if (!value) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return value;
-}
-
+// Values and bindings are validated before deploy by varlock and Alchemy (packages/infra).
 initLogger({ env: { service: "nymveil-server" } });
 
-if (!env.API_RATE_LIMITER || !env.IDENTITY_CREATION_RATE_LIMITER) {
-  throw new Error("Production rate-limit bindings are required.");
-}
-
-const corsOrigin = requireEnv("CORS_ORIGIN", env.CORS_ORIGIN);
-const db = createDb({
-  url: requireEnv("DATABASE_URL", env.DATABASE_URL),
-  authToken: env.DATABASE_AUTH_TOKEN,
-});
+const db = createDb({ url: env.DATABASE_URL, authToken: env.DATABASE_AUTH_TOKEN });
 const auth = createAuth({
   db,
-  secret: requireEnv("BETTER_AUTH_SECRET", env.BETTER_AUTH_SECRET),
-  baseURL: requireEnv("BETTER_AUTH_URL", env.BETTER_AUTH_URL),
-  trustedOrigins: [corsOrigin],
+  secret: env.BETTER_AUTH_SECRET,
+  baseURL: env.BETTER_AUTH_URL,
+  trustedOrigins: [env.CORS_ORIGIN],
 });
 const destinationCredentials = createDestinationCredentialStore(db, env.DESTINATION_ENCRYPTION_KEY);
 
 const app = createApp({
   auth,
-  corsOrigin,
+  corsOrigin: env.CORS_ORIGIN,
   apiRateLimiter: env.API_RATE_LIMITER,
   identityCreationRateLimiter: env.IDENTITY_CREATION_RATE_LIMITER,
   identities: createIdentityService(db),
