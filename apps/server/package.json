@@ -4,7 +4,7 @@
   "main": "src/index.ts",
   "scripts": {
     "build": "tsdown --config-loader native",
-    "check-types": "tsc -b",
+    "check-types": "tsc --noEmit",
     "test": "bun test tests/*.test.ts",
     "compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server"
   },

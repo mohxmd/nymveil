@@ -1,13 +1,7 @@
 {
   "extends": "@nymveil/config/tsconfig.base.json",
   "compilerOptions": {
-    "composite": true,
-    "outDir": "dist",
-    "types": ["node", "bun", "@cloudflare/workers-types"],
-    "paths": {
-      "@/*": ["./src/*"]
-    },
-    "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx"
+    "noEmit": true,
+    "types": ["node", "bun", "@cloudflare/workers-types"]
   }
 }
