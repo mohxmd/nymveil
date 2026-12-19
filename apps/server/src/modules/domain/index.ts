@@ -7,12 +7,12 @@
 import { createRouter } from "#lib/router";
 
 import { serializeDomain, serializeVerificationRecord } from "./model";
-import { createDomainRoute, listDomainsRoute, rotateTokenRoute, verifyDomainRoute } from "./routes";
+import * as routes from "./routes";
 import type { DomainService } from "./service";
 
 export function createDomainRoutes(service: DomainService) {
   return createRouter()
-    .openapi(createDomainRoute, async (c) => {
+    .openapi(routes.createDomainRoute, async (c) => {
       const result = await service.create(c.var.user.id, c.req.valid("json").hostname);
       return c.json(
         {
@@ -25,11 +25,11 @@ export function createDomainRoutes(service: DomainService) {
         201,
       );
     })
-    .openapi(listDomainsRoute, async (c) => {
+    .openapi(routes.listDomainsRoute, async (c) => {
       const domains = await service.list(c.var.user.id);
       return c.json({ domains: domains.map(serializeDomain) }, 200);
     })
-    .openapi(rotateTokenRoute, async (c) => {
+    .openapi(routes.rotateTokenRoute, async (c) => {
       const result = await service.rotateToken(c.var.user.id, c.req.valid("param").domainId);
       return c.json(
         {
@@ -42,7 +42,7 @@ export function createDomainRoutes(service: DomainService) {
         200,
       );
     })
-    .openapi(verifyDomainRoute, async (c) => {
+    .openapi(routes.verifyDomainRoute, async (c) => {
       const verified = await service.verify(
         c.var.user.id,
         c.req.valid("param").domainId,

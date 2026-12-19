@@ -9,13 +9,7 @@ import { createRouter } from "#lib/router";
 import type { RateLimiter } from "#middleware";
 
 import { serializeIdentity } from "./model";
-import {
-  createIdentityRoute,
-  getIdentityRoute,
-  listIdentitiesRoute,
-  torchIdentityRoute,
-  updateIdentityRoute,
-} from "./routes";
+import * as routes from "./routes";
 import type { IdentityService } from "./service";
 
 export interface IdentityRouteDependencies {
@@ -28,19 +22,19 @@ export function createIdentityRoutes({
   identityCreationRateLimiter,
 }: IdentityRouteDependencies) {
   return createRouter()
-    .openapi(createIdentityRoute(identityCreationRateLimiter), async (c) => {
+    .openapi(routes.createIdentityRoute(identityCreationRateLimiter), async (c) => {
       const created = await service.create(c.var.user.id, c.req.valid("json"));
       return c.json({ identity: serializeIdentity(created) }, 201);
     })
-    .openapi(listIdentitiesRoute, async (c) => {
+    .openapi(routes.listIdentitiesRoute, async (c) => {
       const identities = await service.list(c.var.user.id);
       return c.json({ identities: identities.map(serializeIdentity) }, 200);
     })
-    .openapi(getIdentityRoute, async (c) => {
+    .openapi(routes.getIdentityRoute, async (c) => {
       const record = await service.get(c.var.user.id, c.req.valid("param").id);
       return c.json({ identity: serializeIdentity(record) }, 200);
     })
-    .openapi(updateIdentityRoute, async (c) => {
+    .openapi(routes.updateIdentityRoute, async (c) => {
       const updated = await service.update(
         c.var.user.id,
         c.req.valid("param").id,
@@ -48,7 +42,7 @@ export function createIdentityRoutes({
       );
       return c.json({ identity: serializeIdentity(updated) }, 200);
     })
-    .openapi(torchIdentityRoute, async (c) => {
+    .openapi(routes.torchIdentityRoute, async (c) => {
       const torched = await service.torch(c.var.user.id, c.req.valid("param").id);
       return c.json({ identity: serializeIdentity(torched) }, 200);
     });
