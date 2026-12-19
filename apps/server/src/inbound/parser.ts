@@ -1,14 +1,13 @@
 import PostalMime from "postal-mime";
-import type { Address, Attachment, Email, Mailbox, PostalMimeOptions } from "postal-mime";
+import type { Address, Email, Mailbox, PostalMimeOptions } from "postal-mime";
 
 import { asyncIterableToReadableStream, limitBytes, StreamLimitError } from "#lib/streams";
-import { htmlToText, normalizeText, textToSafeHtml } from "#lib/text";
+import { normalizeText } from "#lib/text";
 
-import type { InboundEmail, InboundEmailAttachment, ParsedInboundEmail } from "./types";
+import type { InboundEmail, ParsedInboundEmail } from "./types";
 
 const defaultEmailParsingLimits = {
   maxMessageSize: 10 * 1024 * 1024,
-  maxAttachmentSize: 5 * 1024 * 1024,
   maxHeadersSize: 256 * 1024,
   maxNestingDepth: 32,
   maxRfc822NestingDepth: 3,
@@ -18,10 +17,7 @@ export type EmailParsingLimits = {
   [Key in keyof typeof defaultEmailParsingLimits]: number;
 };
 
-export type InboundEmailParseErrorCode =
-  | "message_too_large"
-  | "attachment_too_large"
-  | "malformed_message";
+export type InboundEmailParseErrorCode = "message_too_large" | "malformed_message";
 
 export class InboundEmailParseError extends Error {
   constructor(
@@ -61,57 +57,12 @@ function isMailbox(address: Address): address is Mailbox {
   return "address" in address && typeof address.address === "string";
 }
 
-function attachmentSize(attachment: Attachment): number {
-  if (typeof attachment.content === "string") {
-    return new TextEncoder().encode(attachment.content).byteLength;
-  }
-
-  return attachment.content.byteLength;
-}
-
-function normalizeAttachment(
-  attachment: Attachment,
-  maxAttachmentSize: number,
-): InboundEmailAttachment {
-  const size = attachmentSize(attachment);
-
-  if (size > maxAttachmentSize) {
-    throw new InboundEmailParseError(
-      "attachment_too_large",
-      "An inbound email attachment exceeds the configured size limit.",
-    );
-  }
-
-  return {
-    filename: attachment.filename?.trim() || null,
-    mimeType: attachment.mimeType.toLowerCase(),
-    disposition: attachment.disposition,
-    contentId: attachment.contentId?.trim() || null,
-    size,
-  };
-}
-
-function normalizeParsedEmail(
-  message: InboundEmail,
-  email: Email,
-  maxAttachmentSize: number,
-): ParsedInboundEmail {
-  // HTML is reduced to escaped text: untrusted markup is never passed through.
-  const htmlAsText = normalizeText(htmlToText(email.html ?? ""));
-  const text = normalizeText(email.text) ?? htmlAsText;
-  const html = textToSafeHtml(htmlAsText);
-
+// Only headers are kept: notifications carry metadata, never the body.
+function normalizeParsedEmail(message: InboundEmail, email: Email): ParsedInboundEmail {
   return {
     from: mailboxAddress(email.from) ?? message.from,
-    to: message.to,
     subject: normalizeText(email.subject),
-    text,
-    html,
     messageId: normalizeText(email.messageId) ?? message.messageId,
-    date: normalizeText(email.date),
-    attachments: email.attachments.map((attachment) =>
-      normalizeAttachment(attachment, maxAttachmentSize),
-    ),
   };
 }
 
@@ -130,7 +81,6 @@ export async function parseInboundEmail(
   }
 
   const parserOptions: PostalMimeOptions = {
-    attachmentEncoding: "arraybuffer",
     maxHeadersSize: limits.maxHeadersSize,
     maxNestingDepth: limits.maxNestingDepth,
     maxRfc822NestingDepth: limits.maxRfc822NestingDepth,
@@ -142,7 +92,7 @@ export async function parseInboundEmail(
       parserOptions,
     );
 
-    return normalizeParsedEmail(message, email, limits.maxAttachmentSize);
+    return normalizeParsedEmail(message, email);
   } catch (error) {
     if (error instanceof InboundEmailParseError) {
       throw error;

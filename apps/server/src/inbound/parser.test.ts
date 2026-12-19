@@ -29,7 +29,7 @@ function createFailingRaw(): AsyncIterable<Uint8Array> {
 }
 
 describe("inbound email parser", () => {
-  test("parses and normalizes common MIME content without retaining attachment bytes", async () => {
+  test("keeps normalized sender, subject and message id and ignores the body", async () => {
     const parsed = await parseInboundEmail(
       createInboundEmail(
         [
@@ -53,15 +53,11 @@ describe("inbound email parser", () => {
       ),
     );
 
-    expect(parsed).toMatchObject({
+    expect(parsed).toEqual({
       from: "header@example.test",
-      to: "identity@example.test",
       subject: "Welcome to Nymveil",
-      text: "Hello\n\nWorld",
-      html: "Hello<br><br>World",
       messageId: "<parsed-1@example.test>",
     });
-    expect(parsed.attachments).toEqual([]);
   });
 
   test("rejects a message before consuming the raw stream when its declared size is too large", async () => {
@@ -83,15 +79,15 @@ describe("inbound email parser", () => {
     expect(consumed).toBe(false);
   });
 
-  test("handles malformed MIME safely without exposing parser content", async () => {
+  test("falls back to envelope values for malformed MIME", async () => {
     const parsed = await parseInboundEmail(
       createInboundEmail("Content-Type: multipart/mixed; boundary=missing\r\n\r\n"),
     );
 
-    expect(parsed).toMatchObject({
-      text: null,
-      html: null,
-      attachments: [],
+    expect(parsed).toEqual({
+      from: "sender@example.test",
+      subject: null,
+      messageId: "<envelope-1@example.test>",
     });
   });
 
@@ -104,30 +100,5 @@ describe("inbound email parser", () => {
     await expect(parseInboundEmail(message)).rejects.toEqual(
       new InboundEmailParseError("malformed_message", "The inbound email could not be parsed."),
     );
-  });
-
-  test("enforces the attachment size limit", async () => {
-    const message = createInboundEmail(
-      [
-        "Content-Type: multipart/mixed; boundary=boundary-2",
-        "",
-        "--boundary-2",
-        "Content-Type: text/plain",
-        "",
-        "body",
-        "--boundary-2",
-        "Content-Type: application/octet-stream",
-        "Content-Disposition: attachment; filename=payload.bin",
-        "Content-Transfer-Encoding: base64",
-        "",
-        "YWJjZA==",
-        "--boundary-2--",
-        "",
-      ].join("\r\n"),
-    );
-
-    await expect(parseInboundEmail(message, { maxAttachmentSize: 3 })).rejects.toMatchObject({
-      code: "attachment_too_large",
-    });
   });
 });

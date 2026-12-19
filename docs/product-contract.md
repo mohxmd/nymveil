@@ -106,7 +106,7 @@ For every inbound message, the server:
 1. Normalizes the recipient address.
 2. Resolves the identity without revealing another user's data.
 3. Rejects unknown, expired, and torched identities.
-4. Applies message, HTML, and attachment size limits.
+4. Applies message, header, and MIME nesting limits, and keeps only sender, subject, and message ID.
 5. Treats headers, body content, links, and attachments as untrusted input.
 6. Delivers only to eligible selected destinations.
 7. Records safe delivery metadata and redacted provider errors.

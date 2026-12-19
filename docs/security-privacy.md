@@ -37,7 +37,7 @@ The retention periods and batch size are application configuration and must be r
 
 Inbound email is untrusted input. The server must:
 
-- Apply maximum limits to the raw message, parsed text, HTML, and attachments.
+- Apply maximum limits to the raw message, headers, and MIME nesting depth.
 - Reject or safely handle malformed MIME content.
 - Avoid executing HTML, scripts, remote resources, or attachment content.
 - Sanitize or render content according to the destination provider's safe format.
@@ -93,7 +93,7 @@ The first release must include:
 - Rate limits for account-sensitive and identity-creation operations.
 - A configurable maximum number of active identities per user.
 - Input length and format limits for labels, domains, addresses, and provider configuration.
-- Message, HTML, and attachment size limits.
+- Message, header, and MIME nesting limits.
 - Provider delivery timeouts and bounded retries.
 - Webhook signature or secret-token verification where a provider supports it.
 - Origin and CORS restrictions for browser-facing APIs.

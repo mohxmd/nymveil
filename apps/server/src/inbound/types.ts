@@ -12,23 +12,10 @@ export interface InboundEmail {
   readonly rawSize: number;
 }
 
-export interface InboundEmailAttachment {
-  readonly filename: string | null;
-  readonly mimeType: string;
-  readonly disposition: "attachment" | "inline" | null;
-  readonly contentId: string | null;
-  readonly size: number;
-}
-
 export interface ParsedInboundEmail {
   readonly from: string;
-  readonly to: string;
   readonly subject: string | null;
-  readonly text: string | null;
-  readonly html: string | null;
   readonly messageId: string | null;
-  readonly date: string | null;
-  readonly attachments: readonly InboundEmailAttachment[];
 }
 
 /** What happened to a message. Safe to log: no addresses or content. */

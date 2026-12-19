@@ -52,7 +52,7 @@ Cloudflare Email Routing forwards inbound mail to a Cloudflare Worker. The Worke
 1. Normalizes the recipient address.
 2. Resolves the identity from the database.
 3. Rejects unknown, expired, or torched identities.
-4. Parses the message with strict size and attachment limits.
+4. Parses the message headers with strict size limits; the body is not kept.
 5. Delivers approved content or metadata to configured destinations.
 6. Records delivery metadata and provider results.
 7. Avoids permanently retaining full email content by default.
@@ -149,7 +149,7 @@ Delivery records contain safe operational data such as provider, status, timesta
 - Reject invalid, expired, and torched identities before processing whenever possible.
 - Do not expose whether another user's identity exists.
 - Never log message bodies, credentials, or sensitive provider configuration.
-- Apply message, HTML, and attachment size limits.
+- Apply message, header, and MIME nesting limits.
 - Treat inbound email content as untrusted input.
 - Verify webhook signatures or secret tokens.
 - Use rate limits for identity creation and sensitive actions.
