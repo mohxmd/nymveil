@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { NymveilError } from "@nymveil/core";
-import { createDb, destination, destinationConfiguration, user } from "@nymveil/db";
 
 import { createDestinationCredentialStore } from "#modules/destination/credentials";
+import { NymveilError } from "@nymveil/core";
+import { createDb, destination, destinationConfiguration, user } from "@nymveil/db";
 
 const migrations = [
   "0000_identity_model.sql",

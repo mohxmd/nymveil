@@ -1,5 +1,5 @@
-import { sequence } from "@sveltejs/kit/hooks";
 import type { Handle } from "@sveltejs/kit";
+import { sequence } from "@sveltejs/kit/hooks";
 import { createEvlogHooks } from "evlog/sveltekit";
 
 import { getCurrentUser } from "$lib/server/auth/session";

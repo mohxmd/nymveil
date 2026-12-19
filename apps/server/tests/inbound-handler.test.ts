@@ -1,8 +1,9 @@
-import type { ForwardableEmailMessage } from "@cloudflare/workers-types";
-import type { DestinationRecord, IdentityRecord, InboundRoutingDecision } from "@nymveil/core";
 import { describe, expect, test } from "bun:test";
 
+import type { ForwardableEmailMessage } from "@cloudflare/workers-types";
+
 import { createInboundEmailHandler } from "#inbound";
+import type { DestinationRecord, IdentityRecord, InboundRoutingDecision } from "@nymveil/core";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 

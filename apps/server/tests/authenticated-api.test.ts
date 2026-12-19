@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { createApp } from "#app";
 import type { AuthInstance } from "#lib/router";
+
 import { stubServices } from "./stub-services";
 
 const session = {

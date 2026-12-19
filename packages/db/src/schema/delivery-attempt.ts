@@ -10,9 +10,9 @@ import {
 } from "@nymveil/core";
 
 import { id, inList, timestamps } from "./_helpers";
+import { user } from "./auth";
 import { destination } from "./destination";
 import { identity } from "./identity";
-import { user } from "./auth";
 
 /** Idempotent delivery audit log per inbound event and destination; never stores email bodies or raw responses. */
 export const deliveryAttempt = sqliteTable(

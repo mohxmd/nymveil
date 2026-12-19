@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
+
 import { NotificationHttpError } from "../../src/errors";
 import type { SafeFetchInit } from "../../src/http";
 import type {

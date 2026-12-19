@@ -1,3 +1,5 @@
+import { and, desc, eq, lte } from "drizzle-orm";
+
 import {
   generateLocalPart,
   hasExpired,
@@ -10,7 +12,6 @@ import {
   type IdentityRecord,
 } from "@nymveil/core";
 import { domain, identity, type Database } from "@nymveil/db";
-import { and, desc, eq, lte } from "drizzle-orm";
 
 import type { IdentityModel } from "./model";
 

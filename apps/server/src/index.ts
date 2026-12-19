@@ -1,18 +1,19 @@
 import type { ExportedHandler } from "@cloudflare/workers-types";
-import { createAuth } from "@nymveil/auth";
-import { createDb } from "@nymveil/db";
 import { env } from "cloudflare:workers";
 import { initLogger } from "evlog";
+
+import { createAuth } from "@nymveil/auth";
+import { createDb } from "@nymveil/db";
 
 import { createApp } from "./app";
 import { createInboundEmailHandler } from "./inbound";
 import { createDeliveryAttemptStore, createDeliveryOrchestrator } from "./inbound/delivery";
-import { createInboundRouter } from "./inbound/processor";
-import { createScheduledCleanupHandler, runExpirationCleanup } from "./jobs/cleanup";
 import {
   createDestinationNotificationResolver,
   createNymveilNotificationDispatcher,
 } from "./inbound/notifications";
+import { createInboundRouter } from "./inbound/processor";
+import { createScheduledCleanupHandler, runExpirationCleanup } from "./jobs/cleanup";
 import { createCloudflareDomainVerifier } from "./lib/dns";
 import { createDeliveryService } from "./modules/delivery/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";

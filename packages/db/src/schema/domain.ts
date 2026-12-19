@@ -1,6 +1,7 @@
-import { domainStatuses, type DomainStatus } from "@nymveil/core";
 import { relations } from "drizzle-orm";
 import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+
+import { domainStatuses, type DomainStatus } from "@nymveil/core";
 
 import { id, inList, timestamps } from "./_helpers";
 import { user } from "./auth";

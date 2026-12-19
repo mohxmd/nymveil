@@ -1,5 +1,5 @@
-import { type SafeFetchInit, UrlValidationError } from "../http";
 import { NotificationHttpError } from "../errors";
+import { type SafeFetchInit, UrlValidationError } from "../http";
 import type {
   NotificationDeliveryOptions,
   NotificationPayload,

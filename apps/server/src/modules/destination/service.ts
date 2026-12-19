@@ -1,3 +1,5 @@
+import { and, asc, eq } from "drizzle-orm";
+
 import {
   isRoutable,
   normalizeDestinationTargetRef,
@@ -9,7 +11,6 @@ import {
   type IdentityRecord,
 } from "@nymveil/core";
 import { destination, identity, identityDestination, type Database } from "@nymveil/db";
-import { and, asc, eq } from "drizzle-orm";
 
 import {
   destinationConfigurationUnavailable,

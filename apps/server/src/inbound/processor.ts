@@ -1,3 +1,5 @@
+import { eq } from "drizzle-orm";
+
 import {
   decideInboundRoute,
   normalizeAddress,
@@ -5,7 +7,6 @@ import {
   type InboundRoutingDecision,
 } from "@nymveil/core";
 import { destination, domain, identity, identityDestination, type Database } from "@nymveil/db";
-import { eq } from "drizzle-orm";
 
 import type { NymveilDeliveryRequest } from "./delivery";
 import { InboundEmailParseError, parseInboundEmail, type EmailParsingLimits } from "./parser";

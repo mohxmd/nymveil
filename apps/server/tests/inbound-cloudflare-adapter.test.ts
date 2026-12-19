@@ -1,5 +1,6 @@
-import type { ForwardableEmailMessage } from "@cloudflare/workers-types";
 import { describe, expect, test } from "bun:test";
+
+import type { ForwardableEmailMessage } from "@cloudflare/workers-types";
 
 import {
   CloudflareEmailAdapterError,

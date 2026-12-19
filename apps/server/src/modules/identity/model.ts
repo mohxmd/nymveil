@@ -1,4 +1,5 @@
 import { z } from "@hono/zod-openapi";
+
 import { identityStatuses, MAX_LABEL_LENGTH, type IdentityRecord } from "@nymveil/core";
 
 const timestamp = z.iso.datetime({ offset: true });

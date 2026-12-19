@@ -1,6 +1,7 @@
-import type { DestinationProvider } from "@nymveil/core";
 import { relations, sql } from "drizzle-orm";
 import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+import type { DestinationProvider } from "@nymveil/core";
 
 import { id, timestamps } from "./_helpers";
 import { user } from "./auth";

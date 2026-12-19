@@ -40,6 +40,27 @@ export default defineConfig({
     singleQuote: false,
     semi: true,
     sortPackageJson: true,
+    sortImports: {
+      internalPattern: ["@nymveil/", "#", "$lib/", "$app/"],
+      groups: [
+        ["type-builtin", "value-builtin"],
+        ["type-external", "value-external"],
+        ["type-internal", "value-internal", "type-subpath", "value-subpath"],
+        [
+          "type-parent",
+          "value-parent",
+          "type-sibling",
+          "value-sibling",
+          "type-index",
+          "value-index",
+        ],
+        "style",
+        "unknown",
+      ],
+      newlinesBetween: true,
+      partitionByNewline: false,
+      sortSideEffects: false,
+    },
   },
   staged: {
     "*.{js,ts,jsx,tsx,vue,svelte,json,jsonc,css,md}": "vp check --fix",

@@ -1,3 +1,4 @@
+import { NoNotificationChannelsError, NotificationConfigurationError } from "./errors";
 import type { NotificationProvider } from "./providers/base";
 import type { DiscordProviderConfig } from "./providers/discord";
 import { DiscordProvider } from "./providers/discord";
@@ -9,7 +10,6 @@ import type { TelegramProviderConfig } from "./providers/telegram";
 import { TelegramProvider } from "./providers/telegram";
 import type { WebhookProviderConfig } from "./providers/webhook";
 import { WebhookProvider } from "./providers/webhook";
-import { NoNotificationChannelsError, NotificationConfigurationError } from "./errors";
 import type {
   NotificationChannel,
   NotificationDeliveryOptions,

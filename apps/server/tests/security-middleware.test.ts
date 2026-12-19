@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { createApp } from "#app";
 import type { AuthInstance } from "#lib/router";
 import type { RateLimiter } from "#middleware";
+
 import { stubServices } from "./stub-services";
 
 const session = {

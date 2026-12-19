@@ -1,7 +1,8 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
-import type { Auth, AuthSession, AuthUser } from "@nymveil/auth";
 import type { EvlogVariables } from "evlog/hono";
 import type { Context } from "hono";
+
+import type { Auth, AuthSession, AuthUser } from "@nymveil/auth";
 
 import { apiErrorResponse } from "./errors";
 

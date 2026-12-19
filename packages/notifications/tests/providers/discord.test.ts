@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
+
 import type { SafeFetchInit } from "../../src/http";
 
 const safeFetchMock = mock((_url: string, _init?: SafeFetchInit) =>

@@ -1,9 +1,4 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import {
-  NotificationClient,
-  type NotificationPayload,
-  type NotificationProvider,
-} from "@nymveil/notifications";
 
 import {
   createDestinationNotificationResolver,
@@ -11,6 +6,11 @@ import {
   nymveilNotificationRetryPolicy,
   toNotificationPayload,
 } from "#inbound/notifications";
+import {
+  NotificationClient,
+  type NotificationPayload,
+  type NotificationProvider,
+} from "@nymveil/notifications";
 
 const event = {
   identityAddress: "github-k7x2@example.com",

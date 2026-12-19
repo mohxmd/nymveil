@@ -1,3 +1,8 @@
+import type { DestinationCredentialStore } from "#modules/destination/credentials";
+import {
+  discordDestinationConfiguration,
+  telegramDestinationConfiguration,
+} from "#modules/destination/provider-config";
 import type { DestinationRecord } from "@nymveil/core";
 import {
   NotificationClient,
@@ -5,12 +10,6 @@ import {
   type NotificationPayload,
   type NotificationResult,
 } from "@nymveil/notifications";
-
-import type { DestinationCredentialStore } from "#modules/destination/credentials";
-import {
-  discordDestinationConfiguration,
-  telegramDestinationConfiguration,
-} from "#modules/destination/provider-config";
 
 export const nymveilNotificationRetryPolicy = {
   defaultRetries: 2,

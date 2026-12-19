@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { NymveilError, type IdentityRecord } from "@nymveil/core";
 
 import { createApp } from "#app";
 import type { AuthInstance, AuthSession } from "#lib/router";
 import type { RateLimiter } from "#middleware";
 import type { IdentityService } from "#modules/identity/service";
+import { NymveilError, type IdentityRecord } from "@nymveil/core";
+
 import { stubServices } from "./stub-services";
 
 const identity: IdentityRecord = {

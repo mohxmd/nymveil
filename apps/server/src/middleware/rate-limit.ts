@@ -2,6 +2,7 @@ import { createMiddleware } from "hono/factory";
 
 import { ApiError } from "#lib/errors";
 import type { AppContext, AppEnv, AuthInstance } from "#lib/router";
+
 import { AUTH_BASE_PATH, getRequestSession, isAuthPath } from "./auth";
 
 /** Structural subset of Cloudflare's Rate Limiting binding, so tests can supply fakes. */

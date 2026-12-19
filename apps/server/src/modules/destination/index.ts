@@ -5,6 +5,7 @@
  * plus per-identity routing attachments. All routes require an authenticated session.
  */
 import { createRouter } from "#lib/router";
+
 import { serializeDestination } from "./model";
 import {
   attachDestinationRoute,

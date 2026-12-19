@@ -1,5 +1,5 @@
-import type { RequestEvent, RequestHandler } from "@sveltejs/kit";
 import { PUBLIC_SERVER_URL } from "$env/static/public";
+import type { RequestEvent, RequestHandler } from "@sveltejs/kit";
 
 function createApiUrl(event: RequestEvent): URL {
   const path = event.params.path;

@@ -1,6 +1,7 @@
+import { desc, eq } from "drizzle-orm";
+
 import { normalizeRequiredId, NymveilError, type DeliveryAttemptRecord } from "@nymveil/core";
 import { deliveryAttempt, type Database } from "@nymveil/db";
-import { desc, eq } from "drizzle-orm";
 
 import { DEFAULT_DELIVERY_ATTEMPT_LIMIT, MAX_DELIVERY_ATTEMPT_LIMIT } from "./model";
 

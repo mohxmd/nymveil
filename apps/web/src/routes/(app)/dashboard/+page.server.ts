@@ -1,6 +1,13 @@
 import { fail, redirect } from "@sveltejs/kit";
-import type { Actions, PageServerLoad } from "./$types";
 
+import type { DeliveryAttempt } from "$lib/features/delivery/types";
+import {
+  createDomainInputSchema,
+  domainIdInputSchema,
+  verifyDomainInputSchema,
+} from "$lib/features/domain/schemas";
+import type { DomainFormAction } from "$lib/features/domain/types";
+import { toIsoDateTime } from "$lib/features/identity/dates";
 import {
   createIdentityInputSchema,
   destinationToggleInputSchema,
@@ -8,16 +15,10 @@ import {
   identityRouteInputSchema,
   updateIdentityInputSchema,
 } from "$lib/features/identity/schemas";
-import {
-  createDomainInputSchema,
-  domainIdInputSchema,
-  verifyDomainInputSchema,
-} from "$lib/features/domain/schemas";
-import type { DomainFormAction } from "$lib/features/domain/types";
-import type { DeliveryAttempt } from "$lib/features/delivery/types";
-import { toIsoDateTime } from "$lib/features/identity/dates";
 import type { IdentityDestinationOption, IdentityFormAction } from "$lib/features/identity/types";
 import { ApiRequestError, createApiClient, pathParams, unwrap } from "$lib/server/api/client";
+
+import type { Actions, PageServerLoad } from "./$types";
 
 const actionError = "The request could not be completed. Please try again.";
 const emptyIdentityDestinations: Record<string, IdentityDestinationOption[]> = {};

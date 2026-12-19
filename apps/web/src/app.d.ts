@@ -1,4 +1,5 @@
 import type { RequestLogger } from "evlog";
+
 import type { AuthUser } from "$lib/api/types";
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces

@@ -1,6 +1,5 @@
 // Must stay the first import: Alchemy reads Config values from process.env.
 import "varlock/auto-load";
-
 import * as Alchemy from "alchemy";
 import * as Cloudflare from "alchemy/Cloudflare";
 import * as Config from "effect/Config";

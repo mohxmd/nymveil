@@ -3,6 +3,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { errorResponses } from "#lib/errors";
 import { jsonBody, jsonContent } from "#lib/openapi";
 import { createUserRateLimitMiddleware, type RateLimiter } from "#middleware";
+
 import { IdentityModel } from "./model";
 
 export function createIdentityRoute(identityCreationRateLimiter?: RateLimiter) {

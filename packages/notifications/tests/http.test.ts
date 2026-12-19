@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
+
 import { safeFetch, UrlValidationError } from "../src/http";
 
 const originalFetch = globalThis.fetch;
