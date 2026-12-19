@@ -5,6 +5,7 @@ import { createApp } from "#app";
 import type { AuthInstance, AuthSession } from "#lib/router";
 import type { RateLimiter } from "#middleware";
 import type { IdentityService } from "#modules/identity/service";
+import { stubServices } from "./stub-services";
 
 const identity: IdentityRecord = {
   id: "identity-1",
@@ -87,6 +88,7 @@ function createTestApp(
   return {
     calls,
     app: createApp({
+      ...stubServices,
       auth: createAuthMock(authSession),
       corsOrigin: "http://localhost:5173",
       identities: service,

@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { createApp } from "#app";
 import type { AuthInstance } from "#lib/router";
 import type { RateLimiter } from "#middleware";
+import { stubServices } from "./stub-services";
 
 const session = {
   session: {
@@ -42,6 +43,7 @@ describe("security middleware", () => {
   test("rejects over-limit API requests with retry metadata", async () => {
     const { keys, limiter } = createLimiter(false);
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(session),
       corsOrigin: "http://localhost:5173",
       apiRateLimiter: limiter,
@@ -67,6 +69,7 @@ describe("security middleware", () => {
   test("uses the client address for unauthenticated auth requests", async () => {
     const { keys, limiter } = createLimiter(true);
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(null),
       corsOrigin: "http://localhost:5173",
       apiRateLimiter: limiter,
@@ -92,6 +95,7 @@ describe("security middleware", () => {
       handler: async () => new Response(null),
     } as unknown as AuthInstance;
     const app = createApp({
+      ...stubServices,
       auth,
       corsOrigin: "http://localhost:5173",
       apiRateLimiter: createLimiter(true).limiter,
@@ -111,6 +115,7 @@ describe("security middleware", () => {
       },
     };
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(null),
       corsOrigin: "http://localhost:5173",
       apiRateLimiter: limiter,

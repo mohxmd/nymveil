@@ -25,11 +25,10 @@ export interface AppDependencies {
   corsOrigin: string;
   apiRateLimiter?: RateLimiter;
   identityCreationRateLimiter?: RateLimiter;
-  /** Feature modules are optional so tests can mount only what they exercise. */
-  identities?: IdentityService;
-  domains?: DomainService;
-  destinations?: DestinationService;
-  deliveries?: DeliveryService;
+  identities: IdentityService;
+  domains: DomainService;
+  destinations: DestinationService;
+  deliveries: DeliveryService;
 }
 
 export function createApp({
@@ -59,34 +58,28 @@ export function createApp({
     app.use("/api/*", createApiRateLimitMiddleware(auth, apiRateLimiter));
   }
 
-  // Better Auth answers its own routes, so they end here and never reach the session gate below.
+  // Must run before requireSession so public auth endpoints aren't blocked.
   app.all(`${AUTH_BASE_PATH}/*`, (c) => auth.handler(c.req.raw));
   app.use("/api/*", requireSession(auth));
 
-  app.get("/api/me", (c) => c.json({ user: c.var.user }));
-
-  if (identities) {
-    app.route(
+  // Routes are chained so their types accumulate into AppType for the web RPC client.
+  const routes = app
+    .get("/api/me", (c) => c.json({ user: c.var.user }, 200))
+    .route(
       "/api/identities",
       createIdentityRoutes({ service: identities, identityCreationRateLimiter }),
-    );
-  }
-  if (domains) {
-    app.route("/api/domains", createDomainRoutes(domains));
-  }
-  if (destinations) {
-    app.route("/api", createDestinationRoutes(destinations));
-  }
-  if (deliveries) {
-    app.route("/api", createDeliveryRoutes(deliveries));
-  }
+    )
+    .route("/api/domains", createDomainRoutes(domains))
+    .route("/api", createDestinationRoutes(destinations))
+    .route("/api", createDeliveryRoutes(deliveries));
 
   configOpenApi(app);
+  
   app.get("/", (c) => c.text("OK"));
   app.notFound(apiNotFoundHandler);
   app.onError(apiErrorHandler);
 
-  return app;
+  return routes;
 }
 
 export type AppType = ReturnType<typeof createApp>;

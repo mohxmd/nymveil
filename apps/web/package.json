@@ -16,6 +16,7 @@
     "@tanstack/svelte-form": "^1.33.2",
     "better-auth": "catalog:",
     "evlog": "catalog:",
+    "hono": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -33,6 +34,7 @@
     "layerchart": "^2.0.0",
     "mode-watcher": "^1.1.0",
     "paneforge": "^1.0.2",
+    "server": "workspace:*",
     "shadcn-svelte": "^1.5.1",
     "svelte": "^5.56.8",
     "svelte-check": "^4.7.4",

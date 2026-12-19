@@ -1,20 +1,6 @@
-export type DomainStatus = "pending" | "verified" | "revoked";
+import type { VerificationRecord } from "$lib/api/types";
 
-export interface Domain {
-  id: string;
-  userId: string;
-  hostname: string;
-  status: DomainStatus;
-  verifiedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface VerificationRecord {
-  type: "TXT";
-  name: string;
-  value: string;
-}
+export type { Domain, DomainStatus, VerificationRecord } from "$lib/api/types";
 
 export type DomainFormAction = "create-domain" | "rotate-domain-token" | "verify-domain";
 

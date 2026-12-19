@@ -3,31 +3,21 @@ import type { Actions, PageServerLoad } from "./$types";
 
 import {
   createIdentityInputSchema,
-  destinationListResponseSchema,
-  destinationResponseSchema,
   destinationToggleInputSchema,
   identityIdInputSchema,
-  identityDestinationListResponseSchema,
-  identityListResponseSchema,
-  identityResponseSchema,
   identityRouteInputSchema,
-  routeResponseSchema,
   updateIdentityInputSchema,
 } from "$lib/features/identity/schemas";
 import {
   createDomainInputSchema,
   domainIdInputSchema,
-  domainListResponseSchema,
-  domainProvisioningResponseSchema,
-  domainResponseSchema,
   verifyDomainInputSchema,
 } from "$lib/features/domain/schemas";
 import type { DomainFormAction } from "$lib/features/domain/types";
-import { deliveryAttemptListResponseSchema } from "$lib/features/delivery/schemas";
 import type { DeliveryAttempt } from "$lib/features/delivery/types";
 import { toIsoDateTime } from "$lib/features/identity/dates";
 import type { IdentityDestinationOption, IdentityFormAction } from "$lib/features/identity/types";
-import { ApiRequestError, requestJson } from "$lib/server/api/client";
+import { ApiRequestError, createApiClient, pathParams, unwrap } from "$lib/server/api/client";
 
 const actionError = "The request could not be completed. Please try again.";
 const emptyIdentityDestinations: Record<string, IdentityDestinationOption[]> = {};
@@ -79,21 +69,21 @@ function actionFailure(
   });
 }
 
-export const load: PageServerLoad = async ({ fetch }) => {
+export const load: PageServerLoad = async (event) => {
+  const api = createApiClient(event);
+
   try {
     const [identityResponse, domainResponse, destinationResponse] = await Promise.all([
-      requestJson(fetch, "/api/identities", identityListResponseSchema),
-      requestJson(fetch, "/api/domains", domainListResponseSchema),
-      requestJson(fetch, "/api/destinations", destinationListResponseSchema),
+      unwrap(api.identities.$get()),
+      unwrap(api.domains.$get()),
+      unwrap(api.destinations.$get()),
     ]);
     let deliveryAttempts: DeliveryAttempt[] = [];
     let deliveryError: string | null = null;
 
     try {
-      const deliveryResponse = await requestJson(
-        fetch,
-        "/api/delivery-attempts?limit=50",
-        deliveryAttemptListResponseSchema,
+      const deliveryResponse = await unwrap(
+        api["delivery-attempts"].$get({ query: { limit: "50" } }),
       );
       deliveryAttempts = deliveryResponse.attempts;
     } catch (error) {
@@ -105,10 +95,10 @@ export const load: PageServerLoad = async ({ fetch }) => {
     }
     const identityDestinations = await Promise.all(
       identityResponse.identities.map(async (identity) => {
-        const response = await requestJson(
-          fetch,
-          `/api/identities/${encodeURIComponent(identity.id)}/destinations`,
-          identityDestinationListResponseSchema,
+        const response = await unwrap(
+          api.identities[":identityId"].destinations.$get({
+            param: pathParams({ identityId: identity.id }),
+          }),
         );
 
         return [identity.id, response.destinations] as const;
@@ -145,8 +135,9 @@ export const load: PageServerLoad = async ({ fetch }) => {
 };
 
 export const actions: Actions = {
-  "create-domain": async ({ request, fetch }) => {
-    const formData = await request.formData();
+  "create-domain": async (event) => {
+    const api = createApiClient(event);
+    const formData = await event.request.formData();
     const parsedInput = createDomainInputSchema.safeParse({
       hostname: readText(formData, "hostname"),
     });
@@ -159,10 +150,7 @@ export const actions: Actions = {
     }
 
     try {
-      const response = await requestJson(fetch, "/api/domains", domainProvisioningResponseSchema, {
-        method: "POST",
-        body: JSON.stringify(parsedInput.data),
-      });
+      const response = await unwrap(api.domains.$post({ json: parsedInput.data }));
 
       return {
         action: "create-domain" as const,
@@ -175,8 +163,9 @@ export const actions: Actions = {
     }
   },
 
-  "rotate-domain-token": async ({ request, fetch }) => {
-    const formData = await request.formData();
+  "rotate-domain-token": async (event) => {
+    const api = createApiClient(event);
+    const formData = await event.request.formData();
     const parsedInput = domainIdInputSchema.safeParse({
       domainId: readText(formData, "domainId"),
     });
@@ -190,11 +179,10 @@ export const actions: Actions = {
     }
 
     try {
-      const response = await requestJson(
-        fetch,
-        `/api/domains/${encodeURIComponent(parsedInput.data.domainId)}/verification-token`,
-        domainProvisioningResponseSchema,
-        { method: "POST" },
+      const response = await unwrap(
+        api.domains[":domainId"]["verification-token"].$post({
+          param: pathParams({ domainId: parsedInput.data.domainId }),
+        }),
       );
 
       return {
@@ -214,8 +202,9 @@ export const actions: Actions = {
     }
   },
 
-  "verify-domain": async ({ request, fetch }) => {
-    const formData = await request.formData();
+  "verify-domain": async (event) => {
+    const api = createApiClient(event);
+    const formData = await event.request.formData();
     const parsedInput = verifyDomainInputSchema.safeParse({
       domainId: readText(formData, "domainId"),
       verificationToken: readText(formData, "verificationToken"),
@@ -230,14 +219,11 @@ export const actions: Actions = {
     }
 
     try {
-      const response = await requestJson(
-        fetch,
-        `/api/domains/${encodeURIComponent(parsedInput.data.domainId)}/verify`,
-        domainResponseSchema,
-        {
-          method: "POST",
-          body: JSON.stringify({ verificationToken: parsedInput.data.verificationToken }),
-        },
+      const response = await unwrap(
+        api.domains[":domainId"].verify.$post({
+          param: pathParams({ domainId: parsedInput.data.domainId }),
+          json: { verificationToken: parsedInput.data.verificationToken },
+        }),
       );
 
       return { action: "verify-domain" as const, domainId: response.domain.id, success: true };
@@ -246,8 +232,9 @@ export const actions: Actions = {
     }
   },
 
-  create: async ({ request, fetch }) => {
-    const formData = await request.formData();
+  create: async (event) => {
+    const api = createApiClient(event);
+    const formData = await event.request.formData();
     const parsedInput = createIdentityInputSchema.safeParse({
       domainId: readText(formData, "domainId"),
       label: readText(formData, "label"),
@@ -262,10 +249,9 @@ export const actions: Actions = {
     }
 
     try {
-      await requestJson(fetch, "/api/identities", identityResponseSchema, {
-        method: "POST",
-        body: JSON.stringify({ ...parsedInput.data, expiresAt: expiration.value }),
-      });
+      await unwrap(
+        api.identities.$post({ json: { ...parsedInput.data, expiresAt: expiration.value } }),
+      );
 
       return { action: "create" as const, success: true };
     } catch (error) {
@@ -273,8 +259,9 @@ export const actions: Actions = {
     }
   },
 
-  update: async ({ request, fetch }) => {
-    const formData = await request.formData();
+  update: async (event) => {
+    const api = createApiClient(event);
+    const formData = await event.request.formData();
     const id = readText(formData, "id");
     const parsedInput = updateIdentityInputSchema.safeParse({
       id,
@@ -291,14 +278,11 @@ export const actions: Actions = {
     }
 
     try {
-      await requestJson(
-        fetch,
-        `/api/identities/${encodeURIComponent(parsedInput.data.id)}`,
-        identityResponseSchema,
-        {
-          method: "PATCH",
-          body: JSON.stringify({ label: parsedInput.data.label, expiresAt: expiration.value }),
-        },
+      await unwrap(
+        api.identities[":id"].$patch({
+          param: pathParams({ id: parsedInput.data.id }),
+          json: { label: parsedInput.data.label, expiresAt: expiration.value },
+        }),
       );
 
       return { action: "update" as const, identityId: id, success: true };
@@ -307,8 +291,9 @@ export const actions: Actions = {
     }
   },
 
-  "toggle-destination": async ({ request, fetch }) => {
-    const formData = await request.formData();
+  "toggle-destination": async (event) => {
+    const api = createApiClient(event);
+    const formData = await event.request.formData();
     const parsedInput = destinationToggleInputSchema.safeParse({
       id: readText(formData, "destinationId"),
       enabled: readBoolean(formData, "enabled"),
@@ -323,14 +308,11 @@ export const actions: Actions = {
     }
 
     try {
-      await requestJson(
-        fetch,
-        `/api/destinations/${encodeURIComponent(parsedInput.data.id)}`,
-        destinationResponseSchema,
-        {
-          method: "PATCH",
-          body: JSON.stringify({ enabled: parsedInput.data.enabled }),
-        },
+      await unwrap(
+        api.destinations[":destinationId"].$patch({
+          param: pathParams({ destinationId: parsedInput.data.id }),
+          json: { enabled: parsedInput.data.enabled },
+        }),
       );
 
       return {
@@ -343,8 +325,9 @@ export const actions: Actions = {
     }
   },
 
-  "toggle-route": async ({ request, fetch }) => {
-    const formData = await request.formData();
+  "toggle-route": async (event) => {
+    const api = createApiClient(event);
+    const formData = await event.request.formData();
     const parsedInput = identityRouteInputSchema.safeParse({
       identityId: readText(formData, "identityId"),
       destinationId: readText(formData, "destinationId"),
@@ -360,12 +343,14 @@ export const actions: Actions = {
       });
     }
 
-    const path = `/api/identities/${encodeURIComponent(parsedInput.data.identityId)}/destinations/${encodeURIComponent(parsedInput.data.destinationId)}`;
+    const route = api.identities[":identityId"].destinations[":destinationId"];
+    const param = pathParams({
+      identityId: parsedInput.data.identityId,
+      destinationId: parsedInput.data.destinationId,
+    });
 
     try {
-      await requestJson(fetch, path, routeResponseSchema, {
-        method: parsedInput.data.selected ? "PUT" : "DELETE",
-      });
+      await unwrap(parsedInput.data.selected ? route.$put({ param }) : route.$delete({ param }));
 
       return {
         action: "toggle-route" as const,
@@ -383,8 +368,9 @@ export const actions: Actions = {
     }
   },
 
-  torch: async ({ request, fetch }) => {
-    const formData = await request.formData();
+  torch: async (event) => {
+    const api = createApiClient(event);
+    const formData = await event.request.formData();
     const id = readText(formData, "id");
     const parsedInput = identityIdInputSchema.safeParse({ id });
 
@@ -397,13 +383,8 @@ export const actions: Actions = {
     }
 
     try {
-      await requestJson(
-        fetch,
-        `/api/identities/${encodeURIComponent(parsedInput.data.id)}/torch`,
-        identityResponseSchema,
-        {
-          method: "POST",
-        },
+      await unwrap(
+        api.identities[":id"].torch.$post({ param: pathParams({ id: parsedInput.data.id }) }),
       );
 
       return { action: "torch" as const, identityId: id, success: true };

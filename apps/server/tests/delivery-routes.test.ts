@@ -4,6 +4,7 @@ import type { DeliveryAttemptRecord } from "@nymveil/core";
 import { createApp } from "#app";
 import type { AuthInstance, AuthSession } from "#lib/router";
 import type { DeliveryService } from "#modules/delivery/service";
+import { stubServices } from "./stub-services";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
@@ -55,6 +56,7 @@ function createTestApp(
   authSession: AuthSession | null = session,
 ) {
   return createApp({
+    ...stubServices,
     auth: createAuthMock(authSession),
     corsOrigin: "http://localhost:5173",
     deliveries: { listRecentAttempts },

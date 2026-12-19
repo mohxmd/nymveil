@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   decodeBase64Url,
   encodeBase64Url,
+  encodeUtf8,
   importAesGcmKey,
   open,
   randomBytes,
@@ -83,7 +84,7 @@ describe("lib/crypto", () => {
 
   test("seal/open authenticates ciphertext and rejects tampering", async () => {
     const key = await importAesGcmKey(randomBytes(32));
-    const box = await seal(key, new TextEncoder().encode("secret"));
+    const box = await seal(key, encodeUtf8("secret"));
 
     expect(new TextDecoder().decode(await open(key, box))).toBe("secret");
 

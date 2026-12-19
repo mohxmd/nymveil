@@ -1,0 +1,24 @@
+import type { hc, InferResponseType } from "hono/client";
+import type { AppType } from "server/app";
+
+export type ApiClient = ReturnType<typeof hc<AppType>>["api"];
+
+type Body<T, Status extends 200 | 201 = 200> = InferResponseType<T, Status>;
+
+export type AuthUser = Body<ApiClient["me"]["$get"]>["user"];
+
+export type Identity = Body<ApiClient["identities"]["$get"]>["identities"][number];
+export type IdentityStatus = Identity["status"];
+
+export type Domain = Body<ApiClient["domains"]["$get"]>["domains"][number];
+export type DomainStatus = Domain["status"];
+export type VerificationRecord = Body<ApiClient["domains"]["$post"], 201>["verification"];
+
+export type Destination = Body<ApiClient["destinations"]["$get"]>["destinations"][number];
+export type IdentityDestinationOption = Body<
+  ApiClient["identities"][":identityId"]["destinations"]["$get"]
+>["destinations"][number];
+
+export type DeliveryAttempt = Body<ApiClient["delivery-attempts"]["$get"]>["attempts"][number];
+export type DeliveryAttemptStatus = DeliveryAttempt["status"];
+export type DeliveryFailureCode = NonNullable<DeliveryAttempt["errorCode"]>;

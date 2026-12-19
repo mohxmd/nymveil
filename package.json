@@ -14,7 +14,8 @@
       "libsql": "0.5.29",
       "better-auth": "1.7.1",
       "evlog": "^2.27.1",
-      "varlock": "^1.26.0"
+      "varlock": "^1.26.0",
+      "hono": "^4.13.5"
     }
   },
   "type": "module",

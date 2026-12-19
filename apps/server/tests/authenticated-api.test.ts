@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { createApp } from "#app";
 import type { AuthInstance } from "#lib/router";
+import { stubServices } from "./stub-services";
 
 const session = {
   session: {
@@ -28,6 +29,7 @@ function createAuthMock(sessionValue: typeof session | null): AuthInstance {
 describe("authenticated API foundation", () => {
   test("rejects unauthenticated requests with a consistent error body", async () => {
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(null),
       corsOrigin: "http://localhost:5173",
     });
@@ -45,6 +47,7 @@ describe("authenticated API foundation", () => {
 
   test("makes the authenticated user available to the handler", async () => {
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(session),
       corsOrigin: "http://localhost:5173",
     });
@@ -59,6 +62,7 @@ describe("authenticated API foundation", () => {
 
   test("returns a consistent not-found response", async () => {
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(null),
       corsOrigin: "http://localhost:5173",
     });
@@ -76,6 +80,7 @@ describe("authenticated API foundation", () => {
 
   test("exposes OpenAPI 3.1 schema and Scalar docs", async () => {
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(null),
       corsOrigin: "http://localhost:5173",
     });

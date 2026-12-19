@@ -1,32 +1,10 @@
-export type IdentityStatus = "active" | "expired" | "torched";
-
-export interface Identity {
-  id: string;
-  userId: string;
-  domainId: string;
-  localPart: string;
-  address: string;
-  label: string;
-  status: IdentityStatus;
-  expiresAt: string | null;
-  torchedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type { Domain } from "$lib/features/domain/types";
-
-export interface Destination {
-  id: string;
-  provider: string;
-  label: string;
-  enabled: boolean;
-  available: boolean;
-}
-
-export interface IdentityDestinationOption extends Destination {
-  selected: boolean;
-}
+export type {
+  Destination,
+  Domain,
+  Identity,
+  IdentityDestinationOption,
+  IdentityStatus,
+} from "$lib/api/types";
 
 export type IdentityFormAction =
   | "create"

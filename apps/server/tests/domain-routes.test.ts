@@ -4,6 +4,7 @@ import type { DomainRecord } from "@nymveil/core";
 import { createApp } from "#app";
 import type { AuthInstance, AuthSession } from "#lib/router";
 import type { DomainService } from "#modules/domain/service";
+import { stubServices } from "./stub-services";
 
 const authenticatedSession: AuthSession = {
   session: {
@@ -57,6 +58,7 @@ function createMockDomainService(
 describe("domain routes", () => {
   test("rejects unauthenticated requests", async () => {
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(null),
       corsOrigin: "http://localhost:5173",
       domains: createMockDomainService([]),
@@ -91,6 +93,7 @@ describe("domain routes", () => {
       },
     ];
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(),
       corsOrigin: "http://localhost:5173",
       domains: createMockDomainService(domains),
@@ -127,6 +130,7 @@ describe("domain routes", () => {
     };
     let input: unknown;
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(),
       corsOrigin: "http://localhost:5173",
       domains: createMockDomainService([], {
@@ -175,6 +179,7 @@ describe("domain routes", () => {
       updatedAt: now,
     };
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(),
       corsOrigin: "http://localhost:5173",
       domains: createMockDomainService([], {
@@ -209,6 +214,7 @@ describe("domain routes", () => {
     };
     let input: { userId: string; domainId: string; token: string } | undefined;
     const app = createApp({
+      ...stubServices,
       auth: createAuthMock(),
       corsOrigin: "http://localhost:5173",
       domains: createMockDomainService([], {

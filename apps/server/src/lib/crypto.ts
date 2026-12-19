@@ -3,7 +3,10 @@
 const BASE64_CHUNK_SIZE = 0x8000;
 const AES_GCM_NONCE_BYTES = 12;
 
-export function decodeBase64(value: string): Uint8Array {
+/** Bytes backed by a plain ArrayBuffer, which is what Web Crypto accepts as input. */
+export type Bytes = Uint8Array<ArrayBuffer>;
+
+export function decodeBase64(value: string): Bytes {
   return Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
 }
 
@@ -20,7 +23,7 @@ export function encodeBase64Url(bytes: Uint8Array): string {
   return encodeBase64(bytes).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
-export function decodeBase64Url(value: string): Uint8Array {
+export function decodeBase64Url(value: string): Bytes {
   const normalized = value.replaceAll("-", "+").replaceAll("_", "/");
   return decodeBase64(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "="));
 }
@@ -29,11 +32,16 @@ export function encodeHex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export function randomBytes(length: number): Uint8Array {
+export function encodeUtf8(value: string): Bytes {
+  // Copied because some runtime typings declare TextEncoder output as ArrayBufferLike-backed.
+  return new Uint8Array(new TextEncoder().encode(value));
+}
+
+export function randomBytes(length: number): Bytes {
   return crypto.getRandomValues(new Uint8Array(length));
 }
 
-export async function sha256(value: string): Promise<Uint8Array> {
+export async function sha256(value: string): Promise<Bytes> {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
 }
 
@@ -49,12 +57,12 @@ export function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 export interface SealedBox {
-  ciphertext: Uint8Array;
-  nonce: Uint8Array;
+  ciphertext: Bytes;
+  nonce: Bytes;
 }
 
 /** Imports a raw 256-bit AES-GCM key; throws if it is not exactly 32 bytes. */
-export function importAesGcmKey(rawKey: Uint8Array): Promise<CryptoKey> {
+export function importAesGcmKey(rawKey: Bytes): Promise<CryptoKey> {
   if (rawKey.byteLength !== 32) {
     throw new TypeError("AES-256-GCM keys must be 32 bytes.");
   }
@@ -62,14 +70,14 @@ export function importAesGcmKey(rawKey: Uint8Array): Promise<CryptoKey> {
 }
 
 /** AES-GCM with a fresh random 96-bit nonce per call; the tag authenticates the ciphertext. */
-export async function seal(key: CryptoKey, plaintext: Uint8Array): Promise<SealedBox> {
+export async function seal(key: CryptoKey, plaintext: Bytes): Promise<SealedBox> {
   const nonce = randomBytes(AES_GCM_NONCE_BYTES);
   const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, plaintext);
   return { ciphertext: new Uint8Array(ciphertext), nonce };
 }
 
 /** Rejects if the ciphertext was tampered with or the key does not match. */
-export async function open(key: CryptoKey, box: SealedBox): Promise<Uint8Array> {
+export async function open(key: CryptoKey, box: SealedBox): Promise<Bytes> {
   const plaintext = await crypto.subtle.decrypt(
     { name: "AES-GCM", iv: box.nonce },
     key,
