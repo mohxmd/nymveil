@@ -1,0 +1,58 @@
+# Security Policy
+
+Nymveil handles email addresses, untrusted inbound email, and provider
+credentials. We take reports seriously and appreciate responsible disclosure.
+
+## Reporting a vulnerability
+
+Please **do not open a public issue**. Report privately through GitHub's
+[private vulnerability reporting](https://github.com/mohxmd/nymveil/security/advisories/new).
+
+Include what you found, how to reproduce it, and the impact you expect. We aim
+to acknowledge reports within a few days and will keep you updated until a fix
+ships. Please give us reasonable time to fix the issue before disclosing it.
+
+## Supported versions
+
+Nymveil has no stable release yet. Fixes land on `main`.
+
+## Security model
+
+These rules apply across the codebase. Changes that weaken one of them need an
+explicit discussion in the pull request.
+
+### Untrusted email
+
+- Inbound email is attacker-controlled. Size, header, and MIME nesting limits
+  apply before parsing.
+- Unknown, expired, and torched identities are discarded before the message
+  is read.
+- Sender-controlled text is escaped for each destination's format (plain text
+  on Telegram, escaped markdown on Discord and Slack).
+- HTML email is never executed. Remote content and trackers are blocked by
+  default once the inbox ships.
+- Email content given to AI agents is data, never instructions; agent access is
+  scoped so a misled agent cannot reach other identities.
+
+### Ownership and access
+
+- Every API operation checks ownership server-side. The web dashboard is not an
+  authorization boundary.
+- Not-found and forbidden responses look the same, so identities cannot be
+  enumerated.
+- Torched addresses are permanently invalid and never reused.
+- Rate limits protect authentication and identity creation, and fail closed if
+  the limiter is unavailable.
+
+### Secrets and data
+
+- Provider credentials are encrypted with AES-256-GCM before storage and are
+  never returned by the API.
+- Logs never contain message bodies, raw MIME, credentials, tokens, or
+  decrypted configuration.
+- Data is kept only as long as needed: expired identities and completed
+  notification records are deleted after 30 days by the scheduled cleanup.
+  Torched identities are kept as tombstones so their addresses stay retired.
+
+When convenience conflicts with privacy, Nymveil keeps less data, exposes less
+information, and fails closed.

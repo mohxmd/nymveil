@@ -1,0 +1,73 @@
+# AGENTS.md
+
+Conventions for anyone changing this repository, human or AI. Follow the
+patterns already in the code; when this file and the code disagree, fix one of
+them in the same change.
+
+## Commands
+
+```bash
+bun run check   # format check, lint, type checks: must pass
+bun run test    # all tests: must pass
+bun run format  # fix formatting
+```
+
+Run a single workspace's tests from its folder, for example
+`cd apps/server && bun test ./src ./tests`.
+
+## Layout
+
+```text
+apps/server/src/
+  index.ts      Worker entry point: wires dependencies, exports fetch/email/scheduled
+  app.ts        Hono app: middleware and module routers
+  modules/      One folder per HTTP feature: model.ts, routes.ts, service.ts, index.ts
+  inbound/      Inbound email pipeline: adapter → routing → parser → delivery
+  jobs/         Scheduled jobs
+  lib/          Helpers with no domain knowledge (crypto, streams, errors)
+  middleware/   Auth and rate limiting
+packages/
+  core/         Domain rules. No framework, database, or provider imports
+  db/           Drizzle schema, migrations, createTestDb()
+  notifications/  Standalone notification providers, publishable on its own
+  auth/ infra/ config/
+```
+
+## Rules
+
+**Dependencies point inward.** `core` imports nothing from other workspaces.
+`apps/server` composes everything. Product rules (lifecycle, routing
+decisions, retention) belong in `core` as pure functions.
+
+**Imports.** Use `#` subpath imports across folders in `apps/server`
+(`#lib/crypto`, `#modules/destination/credentials`) and relative imports inside
+a folder. Import order is enforced by the linter.
+
+**Factories, not classes.** Services and pipeline stages are `createX(...)`
+functions returning plain objects. Entry-point handlers and the app take a
+single dependencies object (`createApp({ ... })`). Service types are
+`ReturnType<typeof createXService>`.
+
+**Types live with their owner.** A type used by one file stays in that file. A
+folder's `types.ts` holds contracts shared by several files and imports only
+from other workspaces, never from its siblings.
+
+**Validation at the edge.** HTTP input is validated by the Zod schemas in each
+module's `model.ts`. Expected failures throw `NymveilError` from `core` with a
+message that is safe to show clients.
+
+**Tests.** Use `bun:test`. Unit tests sit next to the code as `*.test.ts`;
+cross-module tests go in `apps/server/tests`. Database tests use
+`createTestDb()` from `@nymveil/db/testing`, which applies the real migrations.
+
+**Comments explain why, not what.** Skip comments that restate the code.
+
+**Commits.** Conventional Commits, short and lowercase:
+`refactor(server): split inbound routing`.
+
+## Security
+
+Read [SECURITY.md](./SECURITY.md) before touching inbound email, credentials,
+auth, or logging. In short: email content is untrusted, never log message
+content or secrets, always check ownership server-side, and escape
+sender-controlled text for each destination's format.

@@ -1,0 +1,78 @@
+# Roadmap
+
+Nymveil is an email identity platform for humans and AI agents. Phase 1 makes
+receiving email excellent; phase 2 adds sending. Each phase ships as both a
+self-hosted release and the hosted service on Cloudflare.
+
+✅ built · 🔨 in progress or next · ⬜ planned
+
+## Phase 1: Receive
+
+### Identities
+
+- ✅ Accounts and sessions (Better Auth)
+- ✅ Custom domains with TXT verification
+- ✅ Identities with labels, expiry, and permanent torch
+- ✅ Scheduled expiry and retention cleanup
+- ✅ Rate limits on auth and identity creation
+- ⬜ Shared Nymveil domain, so new users and agents get an identity without DNS
+  setup (with per-account quotas to prevent abuse)
+- ⬜ Agent-owned identities with short default lifetimes
+
+### Receiving
+
+- ✅ Cloudflare inbound processing with strict parsing limits
+- ✅ Telegram and Discord notifications with encrypted credentials and
+  escaped sender text
+- ✅ Idempotent notification attempts with isolated failures
+- 🔨 Rename `delivery` to `notification` across code and schema, freeing
+  "delivery" for the inbox and outbound work
+- ⬜ Message storage: metadata in the database, raw message and attachments in
+  R2, encrypted
+- ⬜ Unified inbox in the dashboard
+- ⬜ Safe HTML rendering: sanitized, sandboxed, remote images and trackers
+  blocked by default
+- ⬜ Per-identity retention (default 30 days; 24 hours for agent identities)
+- ⬜ Verification code and link extraction, shown in notifications and
+  available to agents
+- ⬜ Signed webhook destination (HMAC)
+
+### Agents (MCP)
+
+- ⬜ API keys scoped per agent: an agent sees only its own identities;
+  revocable, with last-used tracking
+- ⬜ MCP server on the same Worker (`/mcp`), calling the same services as the
+  HTTP API
+- ⬜ Tools: `create_identity`, `list_identities`, `torch_identity`,
+  `list_messages`, `get_message`, `wait_for_message`, `get_verification_code`
+
+### Project
+
+- ✅ Typed API with an OpenAPI spec
+- 🔨 Move from Turso to Cloudflare D1, so self-hosting needs only a
+  Cloudflare account
+- ⬜ One-click deploy to Cloudflare
+
+## Phase 1.5
+
+- ⬜ Sender allow and block rules per identity
+- ⬜ Catch-all addresses that create identities on first use
+- ⬜ TypeScript SDK and CLI generated from the OpenAPI spec
+
+## Phase 2: Send
+
+- ⬜ Reply from an identity: replies go to a reverse-alias address, are
+  rewritten, and are sent from the identity, so the real address never leaks
+- ⬜ Send as an identity through the API and MCP
+- ⬜ SPF, DKIM, and DMARC setup for custom domains
+- ⬜ Queue-backed sending with retries
+- ⬜ Strict outbound limits and abuse monitoring
+
+Phase 2 starts with a design document; sending is where abuse happens, so its
+limits are designed before its features.
+
+## Later
+
+- Teams and shared domains
+- More notification providers (Slack, email forwarding)
+- Hosted plans and billing
