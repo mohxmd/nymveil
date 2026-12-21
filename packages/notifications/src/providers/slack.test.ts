@@ -23,6 +23,36 @@ describe("buildSlackBlocks", () => {
     expect(JSON.stringify(blocks)).not.toContain("internal-resource-id");
   });
 
+  test("escapes mrkdwn so untrusted text cannot add links or mentions", () => {
+    const blocks = buildSlackBlocks({
+      title: "New email received",
+      message: "<!channel> verify at <https://evil.example|your bank> & more",
+      metadata: { subject: "<@U123> <https://evil.example|reset>" },
+    });
+
+    expect(blocks[1]?.text?.text).toBe(
+      "&lt;!channel&gt; verify at &lt;https://evil.example|your bank&gt; &amp; more",
+    );
+    expect(blocks[2]?.fields?.[0]?.text).toBe(
+      "*Subject*\n&lt;@U123&gt; &lt;https://evil.example|reset&gt;",
+    );
+  });
+
+  test("never leaves half an entity when escaped text is truncated", () => {
+    const blocks = buildSlackBlocks({ title: "T", message: `${"m".repeat(2898)}&` });
+
+    expect(blocks[1]?.text?.text).toBe(`${"m".repeat(2898)}…`);
+  });
+
+  test("keeps mrkdwn when explicitly enabled", () => {
+    const blocks = buildSlackBlocks(
+      { title: "Report", message: "Done: <https://example.com|view>" },
+      { markdown: true },
+    );
+
+    expect(blocks[1]?.text?.text).toBe("Done: <https://example.com|view>");
+  });
+
   test("bounds header and message length before calling Slack", () => {
     const blocks = buildSlackBlocks({
       title: "T".repeat(200),

@@ -14,9 +14,29 @@ const MAX_FIELD_LENGTH = 1900;
 const MAX_FIELDS_PER_SECTION = 10;
 const MAX_BLOCKS = 50;
 
+// mrkdwn turns `<url|text>` into a disguised link and `<!channel>` into a mention,
+// so untrusted text escapes the three characters Slack reserves.
+function escapeMrkdwn(value: string): string {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+// Truncating escaped text can cut an entity in half; drop the fragment.
+const PARTIAL_ENTITY = /&[a-z]{0,3}…$/;
+
+function truncateMrkdwn(value: string, maxLength: number): string {
+  return truncate(value, maxLength).replace(PARTIAL_ENTITY, "…");
+}
+
+export interface SlackBlockOptions {
+  /** Send payload text as Slack mrkdwn instead of escaping it. */
+  markdown?: boolean;
+}
+
 export function buildSlackBlocks(
   payload: NotificationPayload,
+  { markdown = false }: SlackBlockOptions = {},
 ): NonNullable<SlackPayload["blocks"]> {
+  const text = markdown ? (value: string) => value : escapeMrkdwn;
   const blocks: NonNullable<SlackPayload["blocks"]> = [
     {
       type: "header",
@@ -29,7 +49,7 @@ export function buildSlackBlocks(
       type: "section",
       text: {
         type: "mrkdwn",
-        text: truncate(payload.message, MAX_MESSAGE_LENGTH),
+        text: truncateMrkdwn(text(payload.message), MAX_MESSAGE_LENGTH),
       },
     },
   ];
@@ -44,7 +64,10 @@ export function buildSlackBlocks(
         .slice(0, metadataFieldLimit)
         .map(([key, value]) => ({
           type: "mrkdwn" as const,
-          text: truncate(`*${formatMetadataLabel(key)}*\n${String(value)}`, MAX_FIELD_LENGTH),
+          text: truncateMrkdwn(
+            `*${text(formatMetadataLabel(key))}*\n${text(String(value))}`,
+            MAX_FIELD_LENGTH,
+          ),
         }))
     : [];
   for (let index = 0; index < metadataFields.length; index += MAX_FIELDS_PER_SECTION) {
@@ -73,6 +96,7 @@ export interface SlackProviderConfig {
   channel?: string;
   iconEmoji?: string;
   iconUrl?: string;
+  markdown?: boolean;
   retries?: number;
   retryDelay?: number;
   timeout?: number;
@@ -86,6 +110,7 @@ export class SlackProvider extends BaseProvider {
   private readonly username?: string;
   private readonly iconEmoji?: string;
   private readonly iconUrl?: string;
+  private readonly markdown: boolean;
 
   constructor(config: SlackProviderConfig) {
     super({
@@ -98,6 +123,7 @@ export class SlackProvider extends BaseProvider {
     this.username = config.username;
     this.iconEmoji = config.iconEmoji;
     this.iconUrl = config.iconUrl;
+    this.markdown = config.markdown ?? false;
   }
 
   async send(
@@ -155,7 +181,7 @@ export class SlackProvider extends BaseProvider {
 
   private buildPayload(payload: NotificationPayload): SlackPayload {
     return {
-      blocks: buildSlackBlocks(payload),
+      blocks: buildSlackBlocks(payload, { markdown: this.markdown }),
       text: truncate(payload.title, MAX_MESSAGE_LENGTH),
       ...(this.channel && { channel: this.channel }),
       ...(this.username && { username: this.username }),
