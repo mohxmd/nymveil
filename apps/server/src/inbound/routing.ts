@@ -1,11 +1,9 @@
 import { eq } from "drizzle-orm";
 
-import { decideInboundRoute, normalizeAddress, type InboundRoutingDecision } from "@nymveil/core";
+import { decideInboundRoute, normalizeAddress } from "@nymveil/core";
 import { destination, domain, identity, identityDestination, type Database } from "@nymveil/db";
 
-export interface InboundRoutingPort {
-  route(input: { recipient: string }): Promise<InboundRoutingDecision>;
-}
+import type { InboundRoutingPort } from "./types";
 
 /** Loads the recipient's identity, domain, and destinations, then lets core decide. */
 export function createInboundRouting(

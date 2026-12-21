@@ -10,25 +10,13 @@ import {
   type NotificationResult,
 } from "@nymveil/notifications";
 
+import type { DeliveryEvent, DestinationNotifier } from "./types";
+
 const retryPolicy = {
   defaultRetries: 2,
   defaultRetryDelay: 250,
   defaultTimeout: 5_000,
 } as const;
-
-export interface DeliveryEvent {
-  identityAddress: string;
-  identityLabel: string;
-  receivedAt: Date;
-  sender?: string | null;
-  subject?: string | null;
-}
-
-/** Sends one event to one destination. Resolves `null` on success, otherwise why it failed. */
-export type DestinationNotifier = (
-  event: DeliveryEvent,
-  destination: DestinationRecord,
-) => Promise<DeliveryFailureCode | null>;
 
 export function createDestinationNotifier(
   credentials: Pick<DestinationCredentialStore, "get">,

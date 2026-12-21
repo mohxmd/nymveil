@@ -4,7 +4,7 @@ import type { Address, Email, Mailbox, PostalMimeOptions } from "postal-mime";
 import { asyncIterableToReadableStream, limitBytes, StreamLimitError } from "#lib/streams";
 import { normalizeText } from "#lib/text";
 
-import type { InboundEmail, ParsedInboundEmail } from "./types";
+import type { InboundEmail, InboundEmailParseErrorCode, ParsedInboundEmail } from "./types";
 
 const defaultEmailParsingLimits = {
   maxMessageSize: 10 * 1024 * 1024,
@@ -16,8 +16,6 @@ const defaultEmailParsingLimits = {
 export type EmailParsingLimits = {
   [Key in keyof typeof defaultEmailParsingLimits]: number;
 };
-
-export type InboundEmailParseErrorCode = "message_too_large" | "malformed_message";
 
 export class InboundEmailParseError extends Error {
   constructor(

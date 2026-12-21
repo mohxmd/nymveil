@@ -9,15 +9,9 @@ import {
 } from "@nymveil/core";
 import { deliveryAttempt, type Database } from "@nymveil/db";
 
-import type { DeliveryEvent, DestinationNotifier } from "./notifications";
+import type { DeliveryOverallStatus, DeliveryRequest, DestinationNotifier } from "./types";
 
 export type DeliveryOutcomeStatus = "succeeded" | "failed" | "duplicate";
-export type DeliveryOverallStatus = "succeeded" | "partially_failed" | "failed" | "deduplicated";
-
-export interface DeliveryRequest extends DeliveryEvent {
-  eventId: string;
-  identityId: string;
-}
 
 export interface DeliveryOutcome {
   destinationId: string;

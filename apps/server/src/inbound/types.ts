@@ -1,7 +1,9 @@
-import type { InboundRoutingRejectionReason } from "@nymveil/core";
-
-import type { DeliveryOverallStatus } from "./delivery";
-import type { InboundEmailParseErrorCode } from "./parser";
+import type {
+  DeliveryFailureCode,
+  DestinationRecord,
+  InboundRoutingDecision,
+  InboundRoutingRejectionReason,
+} from "@nymveil/core";
 
 export interface InboundEmail {
   readonly from: string;
@@ -17,6 +19,8 @@ export interface ParsedInboundEmail {
   readonly messageId: string | null;
 }
 
+export type InboundEmailParseErrorCode = "message_too_large" | "malformed_message";
+
 /** What happened to a message. Safe to log: no addresses or content. */
 export type InboundEmailOutcome =
   | { readonly status: "rejected"; readonly reason: InboundRoutingRejectionReason }
@@ -30,3 +34,35 @@ export type InboundEmailOutcome =
 export interface InboundEmailProcessor {
   process(message: InboundEmail): Promise<InboundEmailOutcome>;
 }
+
+export interface InboundRoutingPort {
+  route(input: { recipient: string }): Promise<InboundRoutingDecision>;
+}
+
+export interface DeliveryEvent {
+  identityAddress: string;
+  identityLabel: string;
+  receivedAt: Date;
+  sender?: string | null;
+  subject?: string | null;
+}
+
+export interface DeliveryRequest extends DeliveryEvent {
+  eventId: string;
+  identityId: string;
+}
+
+export type DeliveryOverallStatus = "succeeded" | "partially_failed" | "failed" | "deduplicated";
+
+export interface InboundDeliveryPort {
+  deliver(
+    event: DeliveryRequest,
+    destinations: readonly DestinationRecord[],
+  ): Promise<{ status: DeliveryOverallStatus }>;
+}
+
+/** Sends one event to one destination. Resolves `null` on success, otherwise why it failed. */
+export type DestinationNotifier = (
+  event: DeliveryEvent,
+  destination: DestinationRecord,
+) => Promise<DeliveryFailureCode | null>;

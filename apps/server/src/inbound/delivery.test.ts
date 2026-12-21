@@ -6,8 +6,8 @@ import {
   createDeliveryKey,
   createDeliveryOrchestrator,
   type DeliveryAttemptStore,
-  type DeliveryRequest,
 } from "./delivery";
+import type { DeliveryRequest } from "./types";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 

@@ -1,16 +1,10 @@
-import type { DestinationRecord } from "@nymveil/core";
-
-import type { DeliveryOverallStatus, DeliveryRequest } from "./delivery";
 import { InboundEmailParseError, parseInboundEmail, type EmailParsingLimits } from "./parser";
-import type { InboundRoutingPort } from "./routing";
-import type { InboundEmail, InboundEmailProcessor } from "./types";
-
-export interface InboundDeliveryPort {
-  deliver(
-    event: DeliveryRequest,
-    destinations: readonly DestinationRecord[],
-  ): Promise<{ status: DeliveryOverallStatus }>;
-}
+import type {
+  InboundDeliveryPort,
+  InboundEmail,
+  InboundEmailProcessor,
+  InboundRoutingPort,
+} from "./types";
 
 export interface InboundEmailProcessorDependencies {
   readonly routing: InboundRoutingPort;
