@@ -62,6 +62,12 @@ const notifications = new NotificationClient({
 });
 ```
 
+## Discord
+
+Discord renders markdown inside embeds, so text is escaped by default and shown
+exactly as sent. Set `markdown: true` when the message content is prepared for
+Discord formatting.
+
 ## Custom providers
 
 Add providers that are not built into the package without modifying the client.

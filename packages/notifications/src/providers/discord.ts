@@ -23,9 +23,25 @@ const PRIORITY_COLORS: Record<"low" | "high" | "urgent", number> = {
   urgent: 0xed_42_45,
 };
 
-export function buildDiscordEmbed(payload: NotificationPayload): DiscordEmbed {
-  const title = truncate(payload.title, MAX_TITLE_LENGTH);
-  const description = truncate(payload.message, MAX_DESCRIPTION_LENGTH);
+// Embeds render markdown, so untrusted text could otherwise hide a link behind other words.
+const MARKDOWN_CHARACTERS = /[\\*_~`|>#\-[\]()]/g;
+
+function escapeMarkdown(value: string): string {
+  return value.replace(MARKDOWN_CHARACTERS, "\\$&");
+}
+
+export interface DiscordEmbedOptions {
+  /** Render payload text as Discord markdown instead of plain text. */
+  markdown?: boolean;
+}
+
+export function buildDiscordEmbed(
+  payload: NotificationPayload,
+  { markdown = false }: DiscordEmbedOptions = {},
+): DiscordEmbed {
+  const text = markdown ? (value: string) => value : escapeMarkdown;
+  const title = truncate(text(payload.title), MAX_TITLE_LENGTH);
+  const description = truncate(text(payload.message), MAX_DESCRIPTION_LENGTH);
   const elevatedPriority =
     payload.priority && payload.priority !== "normal" ? payload.priority : null;
   const priorityStyle = elevatedPriority
@@ -47,8 +63,8 @@ export function buildDiscordEmbed(payload: NotificationPayload): DiscordEmbed {
         continue;
       }
 
-      const name = truncate(formatMetadataLabel(key), MAX_FIELD_NAME_LENGTH);
-      const fieldValue = truncate(String(value), MAX_FIELD_VALUE_LENGTH);
+      const name = truncate(text(formatMetadataLabel(key)), MAX_FIELD_NAME_LENGTH);
+      const fieldValue = truncate(text(String(value)), MAX_FIELD_VALUE_LENGTH);
       if (!(name && fieldValue)) {
         continue;
       }
@@ -73,6 +89,7 @@ export function buildDiscordEmbed(payload: NotificationPayload): DiscordEmbed {
 
 export interface DiscordProviderConfig {
   avatarUrl?: string;
+  markdown?: boolean;
   retries?: number;
   retryDelay?: number;
   timeout?: number;
@@ -84,6 +101,7 @@ export class DiscordProvider extends BaseProvider {
   private readonly webhookUrl: string;
   private readonly username?: string;
   private readonly avatarUrl?: string;
+  private readonly markdown: boolean;
 
   constructor(config: DiscordProviderConfig) {
     super({
@@ -94,6 +112,7 @@ export class DiscordProvider extends BaseProvider {
     this.webhookUrl = config.webhookUrl;
     this.username = config.username;
     this.avatarUrl = config.avatarUrl;
+    this.markdown = config.markdown ?? false;
   }
 
   async send(
@@ -151,7 +170,7 @@ export class DiscordProvider extends BaseProvider {
 
   private buildPayload(payload: NotificationPayload): DiscordPayload {
     return {
-      embeds: [buildDiscordEmbed(payload)],
+      embeds: [buildDiscordEmbed(payload, { markdown: this.markdown })],
       ...(this.username && { username: this.username }),
       ...(this.avatarUrl && { avatar_url: this.avatarUrl }),
     };

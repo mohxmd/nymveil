@@ -28,6 +28,28 @@ describe("buildDiscordEmbed", () => {
     expect(JSON.stringify(embed)).not.toContain("internal-resource-id");
   });
 
+  test("escapes markdown so untrusted text cannot disguise links", () => {
+    const embed = buildDiscordEmbed({
+      title: "New email received",
+      message: "**Urgent** from [your bank](https://evil.example)",
+      metadata: { subject: "# Verify [here](https://evil.example)" },
+    });
+
+    expect(embed.description).toBe(
+      "\\*\\*Urgent\\*\\* from \\[your bank\\]\\(https://evil.example\\)",
+    );
+    expect(embed.fields?.[0]?.value).toBe("\\# Verify \\[here\\]\\(https://evil.example\\)");
+  });
+
+  test("keeps markdown when explicitly enabled", () => {
+    const embed = buildDiscordEmbed(
+      { title: "Report", message: "**Done** [view](https://example.com)" },
+      { markdown: true },
+    );
+
+    expect(embed.description).toBe("**Done** [view](https://example.com)");
+  });
+
   test("bounds title and description length before calling Discord", () => {
     const embed = buildDiscordEmbed({
       title: "T".repeat(400),
