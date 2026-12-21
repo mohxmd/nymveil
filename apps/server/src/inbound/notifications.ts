@@ -3,21 +3,20 @@ import {
   discordDestinationConfiguration,
   telegramDestinationConfiguration,
 } from "#modules/destination/provider-config";
-import type { DestinationRecord } from "@nymveil/core";
+import type { DeliveryFailureCode, DestinationRecord } from "@nymveil/core";
 import {
   NotificationClient,
-  type NotificationClientConfig,
   type NotificationPayload,
   type NotificationResult,
 } from "@nymveil/notifications";
 
-const nymveilNotificationRetryPolicy = {
+const retryPolicy = {
   defaultRetries: 2,
   defaultRetryDelay: 250,
   defaultTimeout: 5_000,
 } as const;
 
-export interface NymveilDeliveryEvent {
+export interface DeliveryEvent {
   identityAddress: string;
   identityLabel: string;
   receivedAt: Date;
@@ -25,42 +24,24 @@ export interface NymveilDeliveryEvent {
   subject?: string | null;
 }
 
-export interface NymveilNotificationDispatcher {
-  dispatch(
-    event: NymveilDeliveryEvent,
-    destination: DestinationRecord,
-  ): Promise<NotificationResult[]>;
-}
-
-export type NymveilNotificationClientResolver = (
+/** Sends one event to one destination. Resolves `null` on success, otherwise why it failed. */
+export type DestinationNotifier = (
+  event: DeliveryEvent,
   destination: DestinationRecord,
-) => Promise<Pick<NotificationClient, "send"> | null>;
+) => Promise<DeliveryFailureCode | null>;
 
-/** Provider configs must already be validated (see `provider-config.ts`). */
-function createNymveilNotificationClient(
-  providers: Pick<NotificationClientConfig, "discord" | "telegram">,
-): NotificationClient {
-  return new NotificationClient({ ...nymveilNotificationRetryPolicy, ...providers });
-}
+export function createDestinationNotifier(
+  credentials: Pick<DestinationCredentialStore, "get">,
+): DestinationNotifier {
+  return async (event, destination) => {
+    const client = await createClient(destination, credentials);
+    if (!client) return "configuration_error";
 
-export function createNymveilNotificationDispatcher(
-  resolveClient: NymveilNotificationClientResolver,
-): NymveilNotificationDispatcher {
-  return {
-    async dispatch(event, destination) {
-      const client = await resolveClient(destination);
-      if (!client) {
-        return [
-          {
-            success: false,
-            channel: destination.provider,
-            error: `Provider for channel '${destination.provider}' is not configured`,
-          },
-        ];
-      }
-
-      return client.send(toNotificationPayload(event), { channels: [destination.provider] });
-    },
+    const [result] = await client.send(toNotificationPayload(event), {
+      channels: [destination.provider],
+    });
+    if (!result) return "provider_rejected";
+    return result.success ? null : classifyFailure(result);
   };
 }
 
@@ -68,37 +49,59 @@ export function createNymveilNotificationDispatcher(
  * Builds a client from a destination's decrypted credentials. Stored configs are
  * re-validated because they may predate the current schema; invalid ones resolve to `null`.
  */
-export function createDestinationNotificationResolver(
+async function createClient(
+  destination: DestinationRecord,
   credentials: Pick<DestinationCredentialStore, "get">,
-): NymveilNotificationClientResolver {
-  return async (destination) => {
-    if (!destination.targetRef) return null;
+): Promise<NotificationClient | null> {
+  if (!destination.targetRef) return null;
 
-    switch (destination.provider) {
-      case "discord": {
-        const parsed = discordDestinationConfiguration.safeParse(
-          await credentials.get(destination.id),
-        );
-        return parsed.success ? createNymveilNotificationClient({ discord: parsed.data }) : null;
-      }
-      case "telegram": {
-        const parsed = telegramDestinationConfiguration.safeParse(
-          await credentials.get(destination.id),
-        );
-        return parsed.success
-          ? createNymveilNotificationClient({
-              telegram: { ...parsed.data, chatId: destination.targetRef },
-            })
-          : null;
-      }
-      default:
-        return null;
+  switch (destination.provider) {
+    case "discord": {
+      const parsed = discordDestinationConfiguration.safeParse(
+        await credentials.get(destination.id),
+      );
+      if (!parsed.success) return null;
+      return new NotificationClient({ ...retryPolicy, discord: parsed.data });
     }
-  };
+    case "telegram": {
+      const parsed = telegramDestinationConfiguration.safeParse(
+        await credentials.get(destination.id),
+      );
+      if (!parsed.success) return null;
+      return new NotificationClient({
+        ...retryPolicy,
+        telegram: { ...parsed.data, chatId: destination.targetRef },
+      });
+    }
+    default:
+      return null;
+  }
+}
+
+/** Best-effort classification of provider error text into a stable, storable code. */
+export function classifyFailure(result: NotificationResult): DeliveryFailureCode {
+  const error = result.error?.toLowerCase() ?? "";
+
+  if (error.includes("not configured") || error.includes("configuration")) {
+    return "configuration_error";
+  }
+  if (error.includes("rate") || error.includes("429")) {
+    return "provider_rate_limited";
+  }
+  if (error.includes("timeout")) {
+    return "provider_timeout";
+  }
+  if (error.includes("unavailable") || error.includes("503")) {
+    return "provider_unavailable";
+  }
+  if (error.includes("reject") || error.includes("invalid")) {
+    return "provider_rejected";
+  }
+  return "transport_error";
 }
 
 /** Metadata only: never includes the message body. */
-export function toNotificationPayload(event: NymveilDeliveryEvent): NotificationPayload {
+export function toNotificationPayload(event: DeliveryEvent): NotificationPayload {
   return {
     title: "New email received",
     message: `A message was received for ${event.identityLabel} (${event.identityAddress}).`,

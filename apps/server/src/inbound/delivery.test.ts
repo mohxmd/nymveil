@@ -1,18 +1,17 @@
 import { describe, expect, test } from "bun:test";
 
-import type { DeliveryAttemptRecord, DestinationRecord } from "@nymveil/core";
-import type { NotificationResult } from "@nymveil/notifications";
+import type { DeliveryAttemptRecord, DeliveryFailureCode, DestinationRecord } from "@nymveil/core";
 
 import {
   createDeliveryKey,
   createDeliveryOrchestrator,
   type DeliveryAttemptStore,
-  type NymveilDeliveryRequest,
+  type DeliveryRequest,
 } from "./delivery";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
-const event: NymveilDeliveryRequest = {
+const event: DeliveryRequest = {
   eventId: "message-1@example.test",
   identityId: "identity-1",
   identityAddress: "github-k7x2@example.com",
@@ -39,10 +38,7 @@ function destination(
 }
 
 function createContext(
-  send: (provider: string) => Promise<NotificationResult> = async (provider) => ({
-    channel: provider,
-    success: true,
-  }),
+  send: (provider: string) => Promise<DeliveryFailureCode | null> = async () => null,
   existing: DeliveryAttemptRecord[] = [],
 ) {
   const attempts = new Map(existing.map((attempt) => [attempt.deliveryKey, attempt]));
@@ -63,12 +59,9 @@ function createContext(
     attemptStore,
     now: () => now,
     generateId: () => `attempt-${++id}`,
-    notificationDispatcher: {
-      dispatch: async (_event, dest) => {
-        const provider = dest.provider;
-        sentProviders.push(provider);
-        return [await send(provider)];
-      },
+    notify: async (_event, dest) => {
+      sentProviders.push(dest.provider);
+      return send(dest.provider);
     },
   });
 
@@ -77,11 +70,9 @@ function createContext(
 
 describe("delivery orchestrator", () => {
   test("tracks independent provider results for each destination", async () => {
-    const context = createContext(async (provider) => ({
-      channel: provider,
-      success: provider === "discord",
-      ...(provider === "telegram" ? { error: "provider unavailable" } : {}),
-    }));
+    const context = createContext(async (provider) =>
+      provider === "discord" ? null : "provider_unavailable",
+    );
 
     const result = await context.orchestrator.deliver(event, [
       destination("destination-1", "discord"),
@@ -109,7 +100,7 @@ describe("delivery orchestrator", () => {
       createdAt: now,
       updatedAt: now,
     };
-    const context = createContext(async () => ({ channel: "discord", success: true }), [existing]);
+    const context = createContext(async () => null, [existing]);
 
     const result = await context.orchestrator.deliver(event, [destination("destination-1")]);
 
@@ -131,11 +122,7 @@ describe("delivery orchestrator", () => {
   });
 
   test("does not resend a failed event automatically", async () => {
-    const context = createContext(async () => ({
-      channel: "discord",
-      success: false,
-      error: "provider rate limited",
-    }));
+    const context = createContext(async () => "provider_rate_limited");
 
     const first = await context.orchestrator.deliver(event, [destination("destination-1")]);
     const second = await context.orchestrator.deliver(event, [destination("destination-1")]);
@@ -143,6 +130,17 @@ describe("delivery orchestrator", () => {
     expect(first.status).toBe("failed");
     expect(second.status).toBe("deduplicated");
     expect(context.sentProviders).toEqual(["discord"]);
+  });
+
+  test("records a transport error when the notifier throws", async () => {
+    const context = createContext(async () => {
+      throw new Error("credential store offline");
+    });
+
+    const result = await context.orchestrator.deliver(event, [destination("destination-1")]);
+
+    expect(result.status).toBe("failed");
+    expect(result.outcomes[0]?.attempt?.errorCode).toBe("transport_error");
   });
 
   test("returns an isolated failure when attempt persistence fails", async () => {
@@ -161,11 +159,9 @@ describe("delivery orchestrator", () => {
       attemptStore,
       now: () => now,
       generateId: () => "attempt-1",
-      notificationDispatcher: {
-        dispatch: async (_event, dest) => {
-          sentProviders.push(dest.provider);
-          return [{ channel: dest.provider, success: true }];
-        },
+      notify: async (_event, dest) => {
+        sentProviders.push(dest.provider);
+        return null;
       },
     });
 

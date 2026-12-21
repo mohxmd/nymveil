@@ -24,7 +24,7 @@ export async function runExpirationCleanup(
   db: Database,
   options: { now?: () => Date; policy?: Partial<CleanupPolicy> } = {},
 ): Promise<CleanupRunResult> {
-  const current = (options.now ?? (() => new Date()))();
+  const current = options.now?.() ?? new Date();
   const policy = resolveCleanupPolicy(options.policy);
 
   const dueIdentities = await db

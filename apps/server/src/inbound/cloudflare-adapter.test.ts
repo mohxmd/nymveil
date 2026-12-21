@@ -52,10 +52,6 @@ describe("Cloudflare email adapter", () => {
     expect(received).toMatchObject({
       from: "sender@example.test",
       to: "github-k7x2@example.test",
-      headers: {
-        "message-id": "<message-1@example.test>",
-        subject: "Welcome",
-      },
       messageId: "<message-1@example.test>",
       rawSize: 12,
     });

@@ -6,7 +6,6 @@ import type { InboundEmailParseErrorCode } from "./parser";
 export interface InboundEmail {
   readonly from: string;
   readonly to: string;
-  readonly headers: Readonly<Record<string, string>>;
   readonly messageId: string | null;
   readonly raw: AsyncIterable<Uint8Array>;
   readonly rawSize: number;

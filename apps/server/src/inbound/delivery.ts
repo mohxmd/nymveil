@@ -8,16 +8,13 @@ import {
   type DestinationRecord,
 } from "@nymveil/core";
 import { deliveryAttempt, type Database } from "@nymveil/db";
-import type { NotificationResult } from "@nymveil/notifications";
 
-import type { NymveilDeliveryEvent, NymveilNotificationDispatcher } from "./notifications";
-
-const notificationChannels = new Set(["discord", "telegram"]);
+import type { DeliveryEvent, DestinationNotifier } from "./notifications";
 
 export type DeliveryOutcomeStatus = "succeeded" | "failed" | "duplicate";
 export type DeliveryOverallStatus = "succeeded" | "partially_failed" | "failed" | "deduplicated";
 
-export interface NymveilDeliveryRequest extends NymveilDeliveryEvent {
+export interface DeliveryRequest extends DeliveryEvent {
   eventId: string;
   identityId: string;
 }
@@ -43,7 +40,7 @@ export interface DeliveryAttemptStore {
 
 export interface DeliveryOrchestratorDependencies {
   readonly attemptStore: DeliveryAttemptStore;
-  readonly notificationDispatcher: NymveilNotificationDispatcher;
+  readonly notify: DestinationNotifier;
   readonly now?: () => Date;
   readonly generateId?: () => string;
 }
@@ -102,28 +99,6 @@ export function createDeliveryAttemptStore(db: Database): DeliveryAttemptStore {
   };
 }
 
-/** Best-effort classification of provider error text into a stable, storable code. */
-function failureCode(result: NotificationResult): DeliveryFailureCode {
-  const error = result.error?.toLowerCase() ?? "";
-
-  if (error.includes("not configured") || error.includes("configuration")) {
-    return "configuration_error";
-  }
-  if (error.includes("rate") || error.includes("429")) {
-    return "provider_rate_limited";
-  }
-  if (error.includes("timeout")) {
-    return "provider_timeout";
-  }
-  if (error.includes("unavailable") || error.includes("503")) {
-    return "provider_unavailable";
-  }
-  if (error.includes("reject") || error.includes("invalid")) {
-    return "provider_rejected";
-  }
-  return "transport_error";
-}
-
 function overallStatus(outcomes: DeliveryOutcome[]): DeliveryOverallStatus {
   if (outcomes.length === 0) return "failed";
   if (outcomes.every((outcome) => outcome.status === "duplicate")) return "deduplicated";
@@ -138,12 +113,12 @@ function overallStatus(outcomes: DeliveryOutcome[]): DeliveryOverallStatus {
 
 export function createDeliveryOrchestrator({
   attemptStore,
-  notificationDispatcher,
+  notify,
   now = () => new Date(),
   generateId = () => crypto.randomUUID(),
 }: DeliveryOrchestratorDependencies) {
   async function deliverToDestination(
-    event: NymveilDeliveryRequest,
+    event: DeliveryRequest,
     destination: DestinationRecord,
   ): Promise<DeliveryOutcome> {
     const outcome = (
@@ -180,43 +155,32 @@ export function createDeliveryOrchestrator({
     if (!attempt) {
       return outcome("duplicate", await attemptStore.findByDeliveryKey(key));
     }
-    const claimed = attempt;
 
-    async function complete(errorCode: DeliveryFailureCode | null): Promise<DeliveryOutcome> {
-      const completedAt = now();
-      const status = errorCode === null ? "succeeded" : "failed";
-      const record = await attemptStore.update({
-        ...claimed,
-        status,
-        completedAt,
-        errorCode,
-        updatedAt: completedAt,
-      });
-      return outcome(status, record);
-    }
-
+    let errorCode: DeliveryFailureCode | null = null;
     // Dashboard deliveries have no transport; the recorded attempt is what the UI shows.
-    if (destination.provider === "dashboard") {
-      return complete(null);
-    }
-    if (!notificationChannels.has(destination.provider)) {
-      return complete("configuration_error");
-    }
-
-    let result: NotificationResult | undefined;
-    try {
-      [result] = await notificationDispatcher.dispatch(event, destination);
-    } catch {
-      return complete("transport_error");
+    if (destination.provider !== "dashboard") {
+      try {
+        errorCode = await notify(event, destination);
+      } catch {
+        errorCode = "transport_error";
+      }
     }
 
-    if (!result) return complete("provider_rejected");
-    return complete(result.success ? null : failureCode(result));
+    const completedAt = now();
+    const status = errorCode === null ? "succeeded" : "failed";
+    const record = await attemptStore.update({
+      ...attempt,
+      status,
+      completedAt,
+      errorCode,
+      updatedAt: completedAt,
+    });
+    return outcome(status, record);
   }
 
   return {
     async deliver(
-      event: NymveilDeliveryRequest,
+      event: DeliveryRequest,
       destinations: readonly DestinationRecord[],
     ): Promise<DeliveryOrchestrationResult> {
       const outcomes = await Promise.all(

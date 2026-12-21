@@ -36,7 +36,6 @@ function createInboundEmail(rawMessage: string, rawSize = rawMessage.length): In
   return {
     from: "sender@example.test",
     to: "github-k7x2@example.com",
-    headers: { "message-id": "<envelope-1@example.test>" },
     messageId: "<envelope-1@example.test>",
     rawSize,
     raw: (async function* () {

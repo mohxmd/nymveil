@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createInboundRouter } from "#inbound/processor";
+import { createInboundRouting } from "#inbound/routing";
 import { runExpirationCleanup } from "#jobs/cleanup";
 import { createDeliveryService } from "#modules/delivery/service";
 import { createDestinationCredentialStore } from "#modules/destination/credentials";
@@ -70,8 +70,8 @@ describe("server services integration", () => {
     });
     await destinations.attachToIdentity("user-1", createdIdentity.id, dash.id);
 
-    const router = createInboundRouter(db, () => current);
-    const accepted = await router.route({ recipient: "GitHubK7X2@example.com" });
+    const routing = createInboundRouting(db, () => current);
+    const accepted = await routing.route({ recipient: "GitHubK7X2@example.com" });
     expect(accepted).toMatchObject({ accepted: true, destinations: [{ id: dash.id }] });
 
     await db.insert(deliveryAttempt).values({
@@ -89,7 +89,7 @@ describe("server services integration", () => {
 
     // Advance past expiration and confirm routing rejects + cleanup materializes & purges.
     current = new Date("2026-10-01T12:00:00.000Z");
-    expect(await router.route({ recipient: createdIdentity.address })).toEqual({
+    expect(await routing.route({ recipient: createdIdentity.address })).toEqual({
       accepted: false,
       reason: "identity_expired",
     });

@@ -1,16 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
-import {
-  NotificationClient,
-  type NotificationPayload,
-  type NotificationProvider,
-} from "@nymveil/notifications";
+import type { DestinationRecord } from "@nymveil/core";
 
-import {
-  createDestinationNotificationResolver,
-  createNymveilNotificationDispatcher,
-  toNotificationPayload,
-} from "./notifications";
+import { classifyFailure, createDestinationNotifier, toNotificationPayload } from "./notifications";
 
 const event = {
   identityAddress: "github-k7x2@example.com",
@@ -20,10 +12,10 @@ const event = {
   subject: "Welcome",
 };
 
-const discordDestination = {
+const discordDestination: DestinationRecord = {
   id: "destination-discord",
   userId: "user-1",
-  provider: "discord" as const,
+  provider: "discord",
   label: "Discord",
   targetRef: "discord-target-1",
   enabled: true,
@@ -31,13 +23,23 @@ const discordDestination = {
   updatedAt: event.receivedAt,
 };
 
-function createFakeProvider(channel: "discord" | "telegram", calls: NotificationPayload[]) {
-  return {
-    send: async (payload: NotificationPayload) => {
-      calls.push(payload);
-      return { channel, success: true };
-    },
-  } satisfies NotificationProvider;
+const discordConfig = { webhookUrl: "https://discord.com/api/webhooks/1/token" };
+
+interface CapturedRequest {
+  url: string;
+  body: Record<string, unknown>;
+}
+
+function mockFetch(response: () => Response = () => new Response(null, { status: 204 })) {
+  const requests: CapturedRequest[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    requests.push({
+      url: String(input),
+      body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+    });
+    return response();
+  }) as typeof fetch;
+  return requests;
 }
 
 const originalFetch = globalThis.fetch;
@@ -46,62 +48,62 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
 });
 
-describe("Nymveil notification dispatcher", () => {
-  test("maps a delivery event and sends only to explicitly selected channels", async () => {
-    const calls: NotificationPayload[] = [];
-    const client = new NotificationClient({
-      providers: {
-        discord: createFakeProvider("discord", calls),
-        telegram: createFakeProvider("telegram", calls),
-      },
-    });
-    const dispatcher = createNymveilNotificationDispatcher(async () => client);
+describe("destination notifier", () => {
+  test("sends to the stored Discord webhook and resolves success", async () => {
+    const requests = mockFetch();
+    const notify = createDestinationNotifier({ get: async () => discordConfig });
 
-    const results = await dispatcher.dispatch(event, discordDestination);
-
-    expect(results).toEqual([{ channel: "discord", success: true }]);
-    expect(calls).toEqual([
-      {
-        title: "New email received",
-        message: "A message was received for GitHub (github-k7x2@example.com).",
-        metadata: {
-          address: "github-k7x2@example.com",
-          sender: "noreply@example.test",
-          subject: "Welcome",
-          receivedAt: "2026-08-30T12:00:00.000Z",
-        },
-      },
-    ]);
+    await expect(notify(event, discordDestination)).resolves.toBeNull();
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.url).toBe(discordConfig.webhookUrl);
   });
 
-  test("returns a configuration failure when a destination has no client", async () => {
-    const dispatcher = createNymveilNotificationDispatcher(async () => null);
+  test("reports a configuration error when no credentials are stored", async () => {
+    const requests = mockFetch();
+    const notify = createDestinationNotifier({ get: async () => null });
 
-    await expect(dispatcher.dispatch(event, discordDestination)).resolves.toEqual([
-      {
-        channel: "discord",
-        success: false,
-        error: "Provider for channel 'discord' is not configured",
-      },
-    ]);
+    await expect(notify(event, discordDestination)).resolves.toBe("configuration_error");
+    expect(requests).toHaveLength(0);
   });
 
   test("ignores stored provider configuration that no longer validates", async () => {
-    const resolve = createDestinationNotificationResolver({
+    const requests = mockFetch();
+    const notify = createDestinationNotifier({
       get: async () => ({ webhookUrl: "https://attacker.example.test/api/webhooks/1" }),
     });
 
-    await expect(resolve(discordDestination)).resolves.toBeNull();
+    await expect(notify(event, discordDestination)).resolves.toBe("configuration_error");
+    expect(requests).toHaveLength(0);
+  });
+
+  test("reports a configuration error for providers without a transport", async () => {
+    let credentialReads = 0;
+    const notify = createDestinationNotifier({
+      get: async () => {
+        credentialReads += 1;
+        return discordConfig;
+      },
+    });
+
+    await expect(notify(event, { ...discordDestination, provider: "pager" })).resolves.toBe(
+      "configuration_error",
+    );
+    await expect(notify(event, { ...discordDestination, targetRef: null })).resolves.toBe(
+      "configuration_error",
+    );
+    expect(credentialReads).toBe(0);
+  });
+
+  test("classifies a provider rejection", async () => {
+    mockFetch(() => new Response("Invalid Webhook Token", { status: 401 }));
+    const notify = createDestinationNotifier({ get: async () => discordConfig });
+
+    await expect(notify(event, discordDestination)).resolves.toBe("provider_rejected");
   });
 
   test("passes Telegram options through and always sends plain text", async () => {
-    const requests: Record<string, unknown>[] = [];
-    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
-      requests.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
-      return Response.json({ ok: true, result: {} });
-    }) as typeof fetch;
-
-    const resolve = createDestinationNotificationResolver({
+    const requests = mockFetch(() => Response.json({ ok: true, result: {} }));
+    const notify = createDestinationNotifier({
       get: async () => ({
         botToken: "123456:secret-token",
         disableNotification: true,
@@ -109,27 +111,56 @@ describe("Nymveil notification dispatcher", () => {
         parseMode: "HTML",
       }),
     });
-    const client = await resolve({
-      ...discordDestination,
-      id: "destination-telegram",
-      provider: "telegram",
-      targetRef: "chat-1",
-    });
 
-    await client?.send(toNotificationPayload({ ...event, subject: "<a href='x'>y</a>" }), {
-      channels: ["telegram"],
-    });
+    const result = await notify(
+      { ...event, subject: "<a href='x'>y</a>" },
+      {
+        ...discordDestination,
+        id: "destination-telegram",
+        provider: "telegram",
+        targetRef: "chat-1",
+      },
+    );
 
+    expect(result).toBeNull();
     expect(requests).toHaveLength(1);
-    expect(requests[0]).toMatchObject({
+    expect(requests[0]?.body).toMatchObject({
       chat_id: "chat-1",
       disable_notification: true,
       message_thread_id: 7,
     });
-    expect(requests[0]).not.toHaveProperty("parse_mode");
+    expect(requests[0]?.body).not.toHaveProperty("parse_mode");
+  });
+});
+
+describe("classifyFailure", () => {
+  test.each([
+    ["Provider for channel 'discord' is not configured", "configuration_error"],
+    ["Discord API error: 429 Too Many Requests", "provider_rate_limited"],
+    ["The operation timed out: timeout", "provider_timeout"],
+    ["Telegram API error: 503 Service Unavailable", "provider_unavailable"],
+    ["Invalid Webhook Token", "provider_rejected"],
+    ["socket hang up", "transport_error"],
+  ] as const)("%s → %s", (error, expected) => {
+    expect(classifyFailure({ channel: "discord", success: false, error })).toBe(expected);
+  });
+});
+
+describe("toNotificationPayload", () => {
+  test("includes sender and subject metadata when present", () => {
+    expect(toNotificationPayload(event)).toEqual({
+      title: "New email received",
+      message: "A message was received for GitHub (github-k7x2@example.com).",
+      metadata: {
+        address: "github-k7x2@example.com",
+        sender: "noreply@example.test",
+        subject: "Welcome",
+        receivedAt: "2026-08-30T12:00:00.000Z",
+      },
+    });
   });
 
-  test("creates a safe metadata-only payload", () => {
+  test("omits missing sender and subject", () => {
     expect(toNotificationPayload({ ...event, subject: null, sender: null })).toEqual({
       title: "New email received",
       message: "A message was received for GitHub (github-k7x2@example.com).",

@@ -34,16 +34,6 @@ function normalizeEnvelopeAddress(value: string, field: "from" | "to"): string {
   return normalized;
 }
 
-function normalizeHeaders(headers: Headers): Readonly<Record<string, string>> {
-  const normalized: Record<string, string> = {};
-
-  headers.forEach((value, name) => {
-    normalized[name.toLowerCase()] = value.trim();
-  });
-
-  return normalized;
-}
-
 function normalizeRawSize(rawSize: number): number {
   if (!Number.isSafeInteger(rawSize) || rawSize < 0) {
     throw new CloudflareEmailAdapterError(
@@ -56,14 +46,10 @@ function normalizeRawSize(rawSize: number): number {
 }
 
 export function normalizeCloudflareEmailMessage(message: ForwardableEmailMessage): InboundEmail {
-  const headers = normalizeHeaders(message.headers);
-  const messageId = headers["message-id"] || null;
-
   return {
     from: normalizeEnvelopeAddress(message.from, "from"),
     to: normalizeEnvelopeAddress(message.to, "to"),
-    headers,
-    messageId,
+    messageId: message.headers.get("message-id")?.trim() || null,
     raw: readableStreamToAsyncIterable(message.raw),
     rawSize: normalizeRawSize(message.rawSize),
   };

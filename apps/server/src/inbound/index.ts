@@ -3,23 +3,19 @@ import type { Database } from "@nymveil/db";
 
 import { createCloudflareEmailHandler, type CloudflareEmailHandler } from "./cloudflare-adapter";
 import { createDeliveryAttemptStore, createDeliveryOrchestrator } from "./delivery";
-import {
-  createDestinationNotificationResolver,
-  createNymveilNotificationDispatcher,
-} from "./notifications";
-import { createInboundEmailProcessor, createInboundRouter } from "./processor";
+import { createDestinationNotifier } from "./notifications";
+import { createInboundEmailProcessor } from "./processor";
+import { createInboundRouting } from "./routing";
 
 export function createWorkerEmailHandler(
   db: Database,
   destinationCredentials: DestinationCredentialStore,
 ): CloudflareEmailHandler {
   const processor = createInboundEmailProcessor({
-    routing: createInboundRouter(db),
+    routing: createInboundRouting(db),
     delivery: createDeliveryOrchestrator({
       attemptStore: createDeliveryAttemptStore(db),
-      notificationDispatcher: createNymveilNotificationDispatcher(
-        createDestinationNotificationResolver(destinationCredentials),
-      ),
+      notify: createDestinationNotifier(destinationCredentials),
     }),
   });
 
