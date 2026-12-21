@@ -37,6 +37,7 @@ export function createTestApp({ session = testSession, ...dependencies }: TestAp
     identities: {} as AppDependencies["identities"],
     domains: {} as AppDependencies["domains"],
     destinations: {} as AppDependencies["destinations"],
+    messages: {} as AppDependencies["messages"],
     notifications: {} as AppDependencies["notifications"],
     auth: createAuthMock(session),
     corsOrigin: "http://localhost:5173",

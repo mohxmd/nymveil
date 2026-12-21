@@ -1,0 +1,215 @@
+import { and, desc, eq, gt, lt, or } from "drizzle-orm";
+import PostalMime, { type Attachment } from "postal-mime";
+
+import {
+  decodeBase64Url,
+  encodeBase64,
+  encodeBase64Url,
+  encodeUtf8,
+  lazyAesGcmKey,
+  open,
+  unpackSealedBox,
+} from "#lib/crypto";
+import { normalizeRequiredId, NymveilError, type MessageRecord } from "@nymveil/core";
+import { message, type Database } from "@nymveil/db";
+
+import type { MessageModel } from "./model";
+import { sanitizeEmailHtml } from "./sanitize";
+
+/** The part of an R2 bucket that reading and deleting need; `R2Bucket` satisfies it. */
+export interface MessageBucket {
+  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
+  delete(keys: string | string[]): Promise<void>;
+}
+
+export interface MessageServiceOptions {
+  bucket: MessageBucket;
+  /** Base64 32-byte `MESSAGE_ENCRYPTION_KEY`, the same key the inbound pipeline seals with. */
+  encryptionKey: string | undefined;
+  now?: () => Date;
+}
+
+export interface MessageContent {
+  text: string | null;
+  html: string | null;
+  blockedRemoteContent: number;
+  attachments: { filename: string | null; mimeType: string; sizeBytes: number; inline: boolean }[];
+}
+
+const INLINE_IMAGE_TYPE = /^image\/(png|gif|jpe?g|webp|bmp)$/i;
+
+const messageNotFound = () => new NymveilError("not_found", "The requested message was not found.");
+const messageContentUnavailable = () =>
+  new NymveilError("unavailable", "Message content is temporarily unavailable.");
+const invalidCursor = () => new NymveilError("invalid_input", "The message cursor is invalid.");
+
+function encodeCursor(record: MessageRecord): string {
+  return encodeBase64Url(encodeUtf8(JSON.stringify([record.createdAt.getTime(), record.id])));
+}
+
+function decodeCursor(cursor: string): { createdAt: Date; id: string } {
+  try {
+    const value: unknown = JSON.parse(new TextDecoder().decode(decodeBase64Url(cursor)));
+    if (
+      Array.isArray(value) &&
+      value.length === 2 &&
+      Number.isSafeInteger(value[0]) &&
+      typeof value[1] === "string"
+    ) {
+      return { createdAt: new Date(value[0] as number), id: value[1] };
+    }
+  } catch {
+    // Falls through to the same error as a well-formed but wrong cursor.
+  }
+  throw invalidCursor();
+}
+
+function attachmentBytes(attachment: Attachment): Uint8Array {
+  const { content } = attachment;
+  if (typeof content === "string") return encodeUtf8(content);
+  return content instanceof Uint8Array ? content : new Uint8Array(content);
+}
+
+export function createMessageService(db: Database, options: MessageServiceOptions) {
+  const now = options.now ?? (() => new Date());
+  const getKey = lazyAesGcmKey(options.encryptionKey, messageContentUnavailable);
+
+  // Expired rows wait for the hourly cleanup; they must already be invisible.
+  function visibleTo(userId: string) {
+    return [
+      eq(message.userId, normalizeRequiredId(userId, "userId")),
+      gt(message.expiresAt, now()),
+    ];
+  }
+
+  async function getOwned(userId: string, messageId: string): Promise<MessageRecord> {
+    const [row] = await db
+      .select()
+      .from(message)
+      .where(and(...visibleTo(userId), eq(message.id, normalizeRequiredId(messageId, "messageId"))))
+      .limit(1);
+
+    if (!row) throw messageNotFound();
+    return row;
+  }
+
+  async function readRaw(record: MessageRecord): Promise<Uint8Array<ArrayBuffer>> {
+    const object = await options.bucket.get(record.storageKey);
+    if (!object) throw messageContentUnavailable();
+
+    try {
+      const sealed = unpackSealedBox(new Uint8Array(await object.arrayBuffer()));
+      return await open(await getKey(), sealed);
+    } catch {
+      throw messageContentUnavailable();
+    }
+  }
+
+  async function readContent(record: MessageRecord): Promise<MessageContent> {
+    // Stored mail already passed the inbound parser's size and nesting limits.
+    const email = await PostalMime.parse(await readRaw(record));
+
+    const inlineImages = new Map<string, string>();
+    for (const attachment of email.attachments) {
+      const contentId = attachment.contentId?.replace(/^<|>$/g, "");
+      if (contentId && INLINE_IMAGE_TYPE.test(attachment.mimeType)) {
+        const data = encodeBase64(attachmentBytes(attachment));
+        inlineImages.set(contentId, `data:${attachment.mimeType.toLowerCase()};base64,${data}`);
+      }
+    }
+
+    const sanitized = email.html
+      ? await sanitizeEmailHtml(email.html, {
+          resolveContentId: (contentId) => inlineImages.get(contentId) ?? null,
+        })
+      : null;
+
+    return {
+      text: email.text ?? null,
+      html: sanitized?.html ?? null,
+      blockedRemoteContent: sanitized?.blockedRemoteContent ?? 0,
+      attachments: email.attachments.map((attachment) => ({
+        filename: attachment.filename,
+        mimeType: attachment.mimeType,
+        sizeBytes: attachmentBytes(attachment).byteLength,
+        inline: attachment.disposition === "inline" || attachment.related === true,
+      })),
+    };
+  }
+
+  return {
+    async list(
+      userId: string,
+      query: Pick<MessageModel["listQuery"], "identityId" | "cursor" | "limit">,
+    ): Promise<{ messages: MessageRecord[]; nextCursor: string | null }> {
+      const after = query.cursor ? decodeCursor(query.cursor) : null;
+
+      const rows = await db
+        .select()
+        .from(message)
+        .where(
+          and(
+            ...visibleTo(userId),
+            query.identityId ? eq(message.identityId, query.identityId) : undefined,
+            after
+              ? or(
+                  lt(message.createdAt, after.createdAt),
+                  and(eq(message.createdAt, after.createdAt), lt(message.id, after.id)),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(message.createdAt), desc(message.id))
+        .limit(query.limit + 1);
+
+      const messages = rows.slice(0, query.limit);
+      const last = messages.at(-1);
+      return {
+        messages,
+        nextCursor: rows.length > query.limit && last ? encodeCursor(last) : null,
+      };
+    },
+
+    async getWithContent(
+      userId: string,
+      messageId: string,
+    ): Promise<{ message: MessageRecord; content: MessageContent }> {
+      const record = await getOwned(userId, messageId);
+      return { message: record, content: await readContent(record) };
+    },
+
+    async update(
+      userId: string,
+      messageId: string,
+      input: MessageModel["updateBody"],
+    ): Promise<MessageRecord> {
+      const record = await getOwned(userId, messageId);
+      const current = now();
+
+      const [updated] = await db
+        .update(message)
+        .set({
+          readAt: input.read ? (record.readAt ?? current) : null,
+          updatedAt: current,
+        })
+        .where(and(eq(message.id, record.id), eq(message.userId, record.userId)))
+        .returning();
+
+      if (!updated) throw messageNotFound();
+      return updated;
+    },
+
+    async delete(userId: string, messageId: string): Promise<void> {
+      const record = await getOwned(userId, messageId);
+
+      // Object first: a failed row delete leaves a row the user can delete again, never
+      // an unreachable object.
+      await options.bucket.delete(record.storageKey);
+      await db
+        .delete(message)
+        .where(and(eq(message.id, record.id), eq(message.userId, record.userId)));
+    },
+  };
+}
+
+export type MessageService = ReturnType<typeof createMessageService>;

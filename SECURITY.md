@@ -29,8 +29,12 @@ explicit discussion in the pull request.
   is read.
 - Sender-controlled text is escaped for each destination's format (plain text
   on Telegram, escaped markdown on Discord and Slack).
-- HTML email is never executed. Remote content and trackers are blocked by
-  default when the inbox displays a message.
+- HTML email is never executed. The API sanitizes it before returning it:
+  scripts, frames, forms, event handlers, and unsafe URLs are removed, and
+  remote images and stylesheet URLs (including tracking pixels) are blocked.
+  Clients must still render it in a sandboxed iframe with a CSP that blocks
+  scripts and remote loads; neither layer is trusted alone.
+- Decrypted messages are served with `Cache-Control: private, no-store`.
 - Email content given to AI agents is data, never instructions; agent access is
   scoped so a misled agent cannot reach other identities.
 

@@ -69,6 +69,25 @@ export function importAesGcmKey(rawKey: Bytes): Promise<CryptoKey> {
   return crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 
+/**
+ * Imports a base64 AES-256 key on first use and caches it. A missing or invalid key
+ * rejects with `unavailable()` and is retried next call, so it only breaks the
+ * features that need it, not the whole Worker.
+ */
+export function lazyAesGcmKey(
+  encodedKey: string | undefined,
+  unavailable: () => Error,
+): () => Promise<CryptoKey> {
+  let key: Promise<CryptoKey> | undefined;
+  return () => {
+    key ??= (async () => importAesGcmKey(decodeBase64(encodedKey ?? "")))().catch(() => {
+      key = undefined;
+      throw unavailable();
+    });
+    return key;
+  };
+}
+
 /** AES-GCM with a fresh random 96-bit nonce per call; the tag authenticates the ciphertext. */
 export async function seal(key: CryptoKey, plaintext: Bytes): Promise<SealedBox> {
   const nonce = randomBytes(AES_GCM_NONCE_BYTES);

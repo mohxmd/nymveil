@@ -1,0 +1,124 @@
+import { z } from "@hono/zod-openapi";
+
+import { messageDirections, type MessageRecord } from "@nymveil/core";
+
+export const DEFAULT_MESSAGE_LIMIT = 50;
+export const MAX_MESSAGE_LIMIT = 100;
+
+const timestamp = z.iso.datetime({ offset: true });
+
+const messageIdParam = z.object({
+  messageId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(128)
+    .openapi({ param: { name: "messageId", in: "path" } }),
+});
+
+const messageSummary = z
+  .object({
+    id: z.string(),
+    identityId: z.string(),
+    direction: z.enum(messageDirections),
+    from: z.string(),
+    to: z.array(z.string()),
+    subject: z.string().nullable(),
+    preview: z.string().nullable(),
+    sizeBytes: z.number().int(),
+    attachmentCount: z.number().int(),
+    readAt: timestamp.nullable(),
+    createdAt: timestamp,
+    expiresAt: timestamp,
+  })
+  .openapi("MessageSummary");
+
+const message = messageSummary
+  .extend({
+    rfcMessageId: z.string().nullable(),
+    inReplyTo: z.string().nullable(),
+  })
+  .openapi("Message");
+
+const messageContent = z
+  .object({
+    text: z.string().nullable(),
+    html: z.string().nullable().openapi({
+      description:
+        "Sanitized HTML. Render it in a sandboxed iframe with a CSP that blocks scripts and remote loads.",
+    }),
+    blockedRemoteContent: z.number().int().openapi({
+      description: "Remote images and stylesheet URLs removed from the HTML.",
+    }),
+    attachments: z.array(
+      z.object({
+        filename: z.string().nullable(),
+        mimeType: z.string(),
+        sizeBytes: z.number().int(),
+        inline: z.boolean(),
+      }),
+    ),
+  })
+  .openapi("MessageContent");
+
+export const MessageModel = {
+  idParam: messageIdParam,
+  listQuery: z.object({
+    identityId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(128)
+      .optional()
+      .openapi({ param: { name: "identityId", in: "query" } }),
+    cursor: z
+      .string()
+      .max(512)
+      .optional()
+      .openapi({ param: { name: "cursor", in: "query" } }),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_MESSAGE_LIMIT)
+      .default(DEFAULT_MESSAGE_LIMIT)
+      .openapi({ param: { name: "limit", in: "query" } }),
+  }),
+  updateBody: z.object({ read: z.boolean() }),
+  listResponse: z.object({
+    messages: z.array(messageSummary),
+    nextCursor: z.string().nullable(),
+  }),
+  messageResponse: z.object({ message }),
+  messageWithContentResponse: z.object({ message, content: messageContent }),
+  okResponse: z.object({ ok: z.literal(true) }),
+} as const;
+
+export type MessageModel = {
+  [K in keyof typeof MessageModel]: z.infer<(typeof MessageModel)[K]>;
+};
+
+export function serializeMessageSummary(record: MessageRecord) {
+  return {
+    id: record.id,
+    identityId: record.identityId,
+    direction: record.direction,
+    from: record.fromAddress,
+    to: record.toAddresses,
+    subject: record.subject,
+    preview: record.preview,
+    sizeBytes: record.sizeBytes,
+    attachmentCount: record.attachmentCount,
+    readAt: record.readAt?.toISOString() ?? null,
+    createdAt: record.createdAt.toISOString(),
+    expiresAt: record.expiresAt.toISOString(),
+  };
+}
+
+export function serializeMessage(record: MessageRecord) {
+  return {
+    ...serializeMessageSummary(record),
+    rfcMessageId: record.rfcMessageId,
+    inReplyTo: record.inReplyTo,
+  };
+}

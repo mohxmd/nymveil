@@ -18,6 +18,8 @@ import { createDomainRouter } from "./modules/domain";
 import type { DomainService } from "./modules/domain/service";
 import { createIdentityRouter } from "./modules/identity";
 import type { IdentityService } from "./modules/identity/service";
+import { createMessageRouter } from "./modules/message";
+import type { MessageService } from "./modules/message/service";
 import { createNotificationRouter } from "./modules/notification";
 import type { NotificationService } from "./modules/notification/service";
 
@@ -30,6 +32,7 @@ export interface AppDependencies {
   identities: IdentityService;
   domains: DomainService;
   destinations: DestinationService;
+  messages: MessageService;
   notifications: NotificationService;
 }
 
@@ -42,6 +45,7 @@ export function createApp({
   identities,
   domains,
   destinations,
+  messages,
   notifications,
 }: AppDependencies) {
   const app = createRouter();
@@ -77,6 +81,7 @@ export function createApp({
     )
     .route("/api/domains", createDomainRouter(domains))
     .route("/api", createDestinationRouter(destinations))
+    .route("/api", createMessageRouter(messages))
     .route("/api", createNotificationRouter(notifications));
 
   configOpenApi(app);

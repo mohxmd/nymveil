@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 
-import { decodeBase64, encodeHex, importAesGcmKey, packSealedBox, seal, sha256 } from "#lib/crypto";
+import { encodeHex, lazyAesGcmKey, packSealedBox, seal, sha256 } from "#lib/crypto";
 import { messageExpiresAt, NymveilError } from "@nymveil/core";
 import { message, type Database } from "@nymveil/db";
 
@@ -43,15 +43,7 @@ export function createInboundMessageStore({
   retentionMs,
   generateId = () => crypto.randomUUID(),
 }: InboundMessageStoreDependencies): InboundMessagePort {
-  let key: Promise<CryptoKey> | undefined;
-
-  function getKey(): Promise<CryptoKey> {
-    key ??= (async () => importAesGcmKey(decodeBase64(encryptionKey ?? "")))().catch(() => {
-      key = undefined;
-      throw messageStorageUnavailable();
-    });
-    return key;
-  }
+  const getKey = lazyAesGcmKey(encryptionKey, messageStorageUnavailable);
 
   return {
     async save({ eventId, userId, identityId, receivedAt, email }) {

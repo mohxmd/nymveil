@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 
-import { decodeBase64, encodeBase64, encodeUtf8, importAesGcmKey, open, seal } from "#lib/crypto";
+import { decodeBase64, encodeBase64, encodeUtf8, lazyAesGcmKey, open, seal } from "#lib/crypto";
 import { NymveilError } from "@nymveil/core";
 import { destinationConfiguration, type Database } from "@nymveil/db";
 
@@ -28,16 +28,7 @@ export function createDestinationCredentialStore(
   db: Database,
   encryptionKey: string | undefined,
 ): DestinationCredentialStore {
-  let key: Promise<CryptoKey> | undefined;
-
-  // Imported lazily and once: a missing key only breaks credentialed providers, not the whole API.
-  function getKey(): Promise<CryptoKey> {
-    key ??= (async () => importAesGcmKey(decodeBase64(encryptionKey ?? "")))().catch(() => {
-      key = undefined;
-      throw destinationConfigurationUnavailable();
-    });
-    return key;
-  }
+  const getKey = lazyAesGcmKey(encryptionKey, destinationConfigurationUnavailable);
 
   return {
     async save(destinationId, configuration) {

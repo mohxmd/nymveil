@@ -1,0 +1,233 @@
+import { describe, expect, test } from "bun:test";
+
+import { encodeUtf8, importAesGcmKey, packSealedBox, seal } from "#lib/crypto";
+import { NymveilError } from "@nymveil/core";
+import { domain, identity, message, user } from "@nymveil/db";
+import { createTestDb } from "@nymveil/db/testing";
+
+import { createMessageService, type MessageBucket } from "./service";
+
+const now = new Date("2026-12-01T12:00:00.000Z");
+const day = 24 * 60 * 60 * 1000;
+
+const rawEmail = [
+  "From: Shop <orders@shop.test>",
+  "To: shop@example.com",
+  "Subject: Your order",
+  "Content-Type: multipart/related; boundary=rel",
+  "",
+  "--rel",
+  "Content-Type: multipart/alternative; boundary=alt",
+  "",
+  "--alt",
+  "Content-Type: text/plain; charset=utf-8",
+  "",
+  "Your order shipped.",
+  "--alt",
+  "Content-Type: text/html; charset=utf-8",
+  "",
+  '<p onclick="x()">Your order shipped.</p><img src="cid:logo@shop"><img src="https://track.test/p.gif">',
+  "--alt--",
+  "--rel",
+  "Content-Type: image/png",
+  "Content-ID: <logo@shop>",
+  "Content-Disposition: inline",
+  "Content-Transfer-Encoding: base64",
+  "",
+  "iVBORw0KGgo=",
+  "--rel",
+  "Content-Type: application/pdf",
+  'Content-Disposition: attachment; filename="invoice.pdf"',
+  "Content-Transfer-Encoding: base64",
+  "",
+  "JVBERi0=",
+  "--rel--",
+  "",
+].join("\r\n");
+
+function createFakeBucket() {
+  const objects = new Map<string, Uint8Array>();
+  const bucket: MessageBucket = {
+    async get(key) {
+      const value = objects.get(key);
+      return value ? { arrayBuffer: async () => new Uint8Array(value).buffer } : null;
+    },
+    async delete(keys) {
+      for (const key of [keys].flat()) objects.delete(key);
+    },
+  };
+  return { bucket, objects };
+}
+
+async function createContext() {
+  const db = await createTestDb();
+  const keyBytes = crypto.getRandomValues(new Uint8Array(32));
+  const key = await importAesGcmKey(keyBytes);
+  const { bucket, objects } = createFakeBucket();
+
+  for (const userId of ["user-1", "user-2"]) {
+    await db.insert(user).values({ id: userId, name: userId, email: `${userId}@example.com` });
+    await db.insert(domain).values({
+      id: `domain-${userId}`,
+      userId,
+      hostname: `${userId}.example.com`,
+      status: "verified",
+    });
+  }
+  for (const [id, userId] of [
+    ["identity-1", "user-1"],
+    ["identity-2", "user-1"],
+    ["identity-3", "user-2"],
+  ] as const) {
+    await db.insert(identity).values({
+      id,
+      userId,
+      domainId: `domain-${userId}`,
+      localPart: id,
+      address: `${id}@${userId}.example.com`,
+      label: id,
+    });
+  }
+
+  async function addMessage(
+    id: string,
+    overrides: { userId?: string; identityId?: string; createdAt?: Date; expiresAt?: Date } = {},
+  ) {
+    const storageKey = `messages/${overrides.userId ?? "user-1"}/${id}.eml`;
+    objects.set(storageKey, packSealedBox(await seal(key, encodeUtf8(rawEmail))));
+    await db.insert(message).values({
+      id,
+      userId: overrides.userId ?? "user-1",
+      identityId: overrides.identityId ?? "identity-1",
+      direction: "inbound",
+      dedupeKey: `dedupe-${id}`,
+      fromAddress: "orders@shop.test",
+      toAddresses: ["shop@example.com"],
+      subject: "Your order",
+      sizeBytes: rawEmail.length,
+      attachmentCount: 2,
+      storageKey,
+      createdAt: overrides.createdAt ?? now,
+      updatedAt: overrides.createdAt ?? now,
+      expiresAt: overrides.expiresAt ?? new Date(now.getTime() + 30 * day),
+    });
+  }
+
+  const service = createMessageService(db, {
+    bucket,
+    encryptionKey: btoa(String.fromCharCode(...keyBytes)),
+    now: () => now,
+  });
+
+  return { db, service, objects, addMessage };
+}
+
+describe("message service", () => {
+  test("lists only the caller's unexpired messages, newest first, in pages", async () => {
+    const context = await createContext();
+    for (let index = 0; index < 3; index += 1) {
+      await context.addMessage(`m${index}`, { createdAt: new Date(now.getTime() - index * 1000) });
+    }
+    await context.addMessage("expired", { expiresAt: new Date(now.getTime() - 1) });
+    await context.addMessage("foreign", { userId: "user-2", identityId: "identity-3" });
+
+    const first = await context.service.list("user-1", { limit: 2 });
+    expect(first.messages.map((row) => row.id)).toEqual(["m0", "m1"]);
+    expect(first.nextCursor).not.toBeNull();
+
+    const second = await context.service.list("user-1", {
+      limit: 2,
+      cursor: first.nextCursor ?? undefined,
+    });
+    expect(second.messages.map((row) => row.id)).toEqual(["m2"]);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  test("filters by identity and ignores identities the caller does not own", async () => {
+    const context = await createContext();
+    await context.addMessage("a", { identityId: "identity-1" });
+    await context.addMessage("b", { identityId: "identity-2" });
+    await context.addMessage("c", { userId: "user-2", identityId: "identity-3" });
+
+    const own = await context.service.list("user-1", { identityId: "identity-2", limit: 10 });
+    expect(own.messages.map((row) => row.id)).toEqual(["b"]);
+
+    const foreign = await context.service.list("user-1", { identityId: "identity-3", limit: 10 });
+    expect(foreign.messages).toEqual([]);
+  });
+
+  test("rejects a tampered cursor", async () => {
+    const context = await createContext();
+    await expect(
+      context.service.list("user-1", { limit: 10, cursor: "not-a-cursor" }),
+    ).rejects.toBeInstanceOf(NymveilError);
+  });
+
+  test("decrypts content, sanitizes HTML, and inlines cid images", async () => {
+    const context = await createContext();
+    await context.addMessage("m1");
+
+    const { message: record, content } = await context.service.getWithContent("user-1", "m1");
+
+    expect(record.id).toBe("m1");
+    expect(content.text?.trim()).toBe("Your order shipped.");
+    expect(content.html).toContain("<p>Your order shipped.</p>");
+    expect(content.html).toContain('src="data:image/png;base64,iVBORw0KGgo="');
+    expect(content.html).not.toContain("track.test");
+    expect(content.blockedRemoteContent).toBe(1);
+    expect(content.attachments).toEqual([
+      { filename: null, mimeType: "image/png", sizeBytes: 8, inline: true },
+      { filename: "invoice.pdf", mimeType: "application/pdf", sizeBytes: 5, inline: false },
+    ]);
+  });
+
+  test("hides other users' and expired messages behind the same not-found error", async () => {
+    const context = await createContext();
+    await context.addMessage("foreign", { userId: "user-2", identityId: "identity-3" });
+    await context.addMessage("expired", { expiresAt: new Date(now.getTime() - 1) });
+
+    for (const id of ["foreign", "expired", "missing"]) {
+      await expect(context.service.getWithContent("user-1", id)).rejects.toMatchObject({
+        code: "not_found",
+      });
+    }
+  });
+
+  test("reports unavailable content when the object is missing", async () => {
+    const context = await createContext();
+    await context.addMessage("m1");
+    context.objects.clear();
+
+    await expect(context.service.getWithContent("user-1", "m1")).rejects.toMatchObject({
+      code: "unavailable",
+    });
+  });
+
+  test("marks read and unread, keeping the first read time", async () => {
+    const context = await createContext();
+    await context.addMessage("m1");
+
+    const read = await context.service.update("user-1", "m1", { read: true });
+    expect(read.readAt).toEqual(now);
+
+    const unread = await context.service.update("user-1", "m1", { read: false });
+    expect(unread.readAt).toBeNull();
+
+    await expect(context.service.update("user-2", "m1", { read: true })).rejects.toMatchObject({
+      code: "not_found",
+    });
+  });
+
+  test("deletes the stored object and the row", async () => {
+    const context = await createContext();
+    await context.addMessage("m1");
+
+    await expect(context.service.delete("user-2", "m1")).rejects.toMatchObject({
+      code: "not_found",
+    });
+    await context.service.delete("user-1", "m1");
+
+    expect(context.objects.size).toBe(0);
+    expect(await context.db.select().from(message)).toHaveLength(0);
+  });
+});

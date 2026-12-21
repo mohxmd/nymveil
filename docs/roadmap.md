@@ -29,10 +29,12 @@ self-hosted release and the hosted service on Cloudflare.
   inbox and outbound work
 - ✅ Message storage: metadata in the database, the raw message encrypted in
   R2, kept 30 days; every identity routes to a system-managed inbox by default
-- 🔨 Messages API: list, read, mark read, delete
-- ⬜ Unified inbox in the dashboard
-- ⬜ Safe HTML rendering: sanitized, sandboxed, remote images and trackers
-  blocked by default
+- ✅ Messages API: list, read, mark read, delete
+- ✅ HTML sanitized on the server: scripts, forms, and event handlers removed;
+  remote images and trackers blocked by default; inline images kept
+- 🔨 Unified inbox in the dashboard, rendering HTML in a sandboxed iframe with
+  a strict CSP
+- ⬜ Attachment download and "load remote images" per message
 - ⬜ Per-identity retention (default 30 days; 24 hours for agent identities)
 - ⬜ Verification code and link extraction, shown in notifications and
   available to agents

@@ -12,6 +12,7 @@ import { createDestinationCredentialStore } from "./modules/destination/credenti
 import { createDestinationService } from "./modules/destination/service";
 import { createDomainService } from "./modules/domain/service";
 import { createIdentityService } from "./modules/identity/service";
+import { createMessageService } from "./modules/message/service";
 import { createNotificationService } from "./modules/notification/service";
 
 // Values and bindings are validated before deploy by varlock and Alchemy (packages/infra).
@@ -37,6 +38,10 @@ const app = createApp({
   identities: createIdentityService(db),
   domains: createDomainService(db, { verifier: createCloudflareDomainVerifier() }),
   destinations: createDestinationService(db, { credentials: destinationCredentials }),
+  messages: createMessageService(db, {
+    bucket: env.MESSAGES,
+    encryptionKey: env.MESSAGE_ENCRYPTION_KEY,
+  }),
   notifications: createNotificationService(db),
 });
 
