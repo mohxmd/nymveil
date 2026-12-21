@@ -28,35 +28,53 @@ function createFailingRaw(): AsyncIterable<Uint8Array> {
 }
 
 describe("inbound email parser", () => {
-  test("keeps normalized sender, subject and message id and ignores the body", async () => {
+  test("keeps normalized headers, a text preview and the exact raw bytes", async () => {
+    const rawMessage = [
+      "From: Header Sender <header@example.test>",
+      "To: Identity@Example.test, Team: one@example.test, identity@example.test;",
+      "Message-ID: <parsed-1@example.test>",
+      "In-Reply-To: <earlier@example.test>",
+      "Subject:   Welcome   to Nymveil ",
+      "Content-Type: multipart/alternative; boundary=boundary-1",
+      "",
+      "--boundary-1",
+      "Content-Type: text/plain; charset=utf-8",
+      "",
+      "Hello\r\n\r\nWorld",
+      "--boundary-1",
+      "Content-Type: text/html; charset=utf-8",
+      "",
+      "<p>Hello</p><script>alert('unsafe')</script><p>World</p>",
+      "--boundary-1--",
+      "",
+    ].join("\r\n");
+
+    const parsed = await parseInboundEmail(createInboundEmail(rawMessage));
+
+    expect(parsed).toEqual({
+      raw: new Uint8Array(new TextEncoder().encode(rawMessage)),
+      from: "header@example.test",
+      to: ["identity@example.test", "one@example.test"],
+      subject: "Welcome to Nymveil",
+      messageId: "<parsed-1@example.test>",
+      inReplyTo: "<earlier@example.test>",
+      preview: "Hello World",
+      attachmentCount: 0,
+    });
+  });
+
+  test("builds the preview from HTML when there is no text part", async () => {
     const parsed = await parseInboundEmail(
       createInboundEmail(
         [
-          "From: Header Sender <header@example.test>",
-          "To: identity@example.test",
-          "Message-ID: <parsed-1@example.test>",
-          "Subject:   Welcome   to Nymveil ",
-          "Content-Type: multipart/alternative; boundary=boundary-1",
-          "",
-          "--boundary-1",
-          "Content-Type: text/plain; charset=utf-8",
-          "",
-          "Hello\r\n\r\nWorld",
-          "--boundary-1",
           "Content-Type: text/html; charset=utf-8",
           "",
-          "<p>Hello</p><script>alert('unsafe')</script><p>World</p>",
-          "--boundary-1--",
-          "",
+          "<html><head><style>p{}</style></head><body><p>Tom &amp; Jerry</p><script>x()</script></body></html>",
         ].join("\r\n"),
       ),
     );
 
-    expect(parsed).toEqual({
-      from: "header@example.test",
-      subject: "Welcome to Nymveil",
-      messageId: "<parsed-1@example.test>",
-    });
+    expect(parsed.preview).toBe("Tom & Jerry");
   });
 
   test("rejects a message before consuming the raw stream when its declared size is too large", async () => {
@@ -83,10 +101,13 @@ describe("inbound email parser", () => {
       createInboundEmail("Content-Type: multipart/mixed; boundary=missing\r\n\r\n"),
     );
 
-    expect(parsed).toEqual({
+    expect(parsed).toMatchObject({
       from: "sender@example.test",
+      to: [],
       subject: null,
       messageId: "<envelope-1@example.test>",
+      inReplyTo: null,
+      attachmentCount: 0,
     });
   });
 

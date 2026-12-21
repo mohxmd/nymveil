@@ -1,0 +1,100 @@
+import { eq } from "drizzle-orm";
+
+import { decodeBase64, encodeHex, importAesGcmKey, packSealedBox, seal, sha256 } from "#lib/crypto";
+import { messageExpiresAt, NymveilError } from "@nymveil/core";
+import { message, type Database } from "@nymveil/db";
+
+import type { InboundMessagePort } from "./types";
+
+/** The part of an R2 bucket that storing needs; `R2Bucket` satisfies it. */
+export interface MessageBucket {
+  put(
+    key: string,
+    value: Uint8Array,
+    options: { customMetadata: Record<string, string> },
+  ): Promise<unknown>;
+}
+
+export interface InboundMessageStoreDependencies {
+  db: Database;
+  bucket: MessageBucket;
+  /** Base64 32-byte `MESSAGE_ENCRYPTION_KEY`. */
+  encryptionKey: string | undefined;
+  retentionMs?: number;
+  generateId?: () => string;
+}
+
+/** Recorded on every object so the key can be rotated without guessing which one sealed it. */
+const KEY_VERSION = "1";
+
+function messageStorageUnavailable(): NymveilError {
+  return new NymveilError("unavailable", "Message storage is temporarily unavailable.");
+}
+
+export function messageStorageKey(userId: string, dedupeKey: string): string {
+  return `messages/${userId}/${dedupeKey}.eml`;
+}
+
+/** Stores the raw email encrypted in R2 and its metadata in D1, once per event and identity. */
+export function createInboundMessageStore({
+  db,
+  bucket,
+  encryptionKey,
+  retentionMs,
+  generateId = () => crypto.randomUUID(),
+}: InboundMessageStoreDependencies): InboundMessagePort {
+  let key: Promise<CryptoKey> | undefined;
+
+  function getKey(): Promise<CryptoKey> {
+    key ??= (async () => importAesGcmKey(decodeBase64(encryptionKey ?? "")))().catch(() => {
+      key = undefined;
+      throw messageStorageUnavailable();
+    });
+    return key;
+  }
+
+  return {
+    async save({ eventId, userId, identityId, receivedAt, email }) {
+      const dedupeKey = encodeHex(await sha256(`${eventId}\n${identityId}`));
+
+      const [existing] = await db
+        .select({ id: message.id })
+        .from(message)
+        .where(eq(message.dedupeKey, dedupeKey))
+        .limit(1);
+      if (existing) return "duplicate";
+
+      // The object goes first so a row never points at nothing; a retry rewrites the same key.
+      const storageKey = messageStorageKey(userId, dedupeKey);
+      const sealed = packSealedBox(await seal(await getKey(), email.raw));
+      await bucket.put(storageKey, sealed, { customMetadata: { keyVersion: KEY_VERSION } });
+
+      const [created] = await db
+        .insert(message)
+        .values({
+          id: generateId(),
+          userId,
+          identityId,
+          direction: "inbound",
+          dedupeKey,
+          rfcMessageId: email.messageId,
+          inReplyTo: email.inReplyTo,
+          fromAddress: email.from,
+          toAddresses: [...email.to],
+          subject: email.subject,
+          preview: email.preview,
+          sizeBytes: email.raw.byteLength,
+          attachmentCount: email.attachmentCount,
+          storageKey,
+          readAt: null,
+          expiresAt: messageExpiresAt(receivedAt, retentionMs),
+          createdAt: receivedAt,
+          updatedAt: receivedAt,
+        })
+        .onConflictDoNothing()
+        .returning({ id: message.id });
+
+      return created ? "stored" : "duplicate";
+    },
+  };
+}

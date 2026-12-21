@@ -59,8 +59,8 @@ describe("core domain rules", () => {
     expect(normalizeVerificationToken("  token-1234567890abcd  ")).toBe("token-1234567890abcd");
     expect(() => normalizeVerificationToken("short")).toThrow();
 
-    expect(normalizeDestinationTargetRef("dashboard", null)).toBeNull();
-    expect(() => normalizeDestinationTargetRef("dashboard", "ref")).toThrow();
+    expect(normalizeDestinationTargetRef("inbox", null)).toBeNull();
+    expect(() => normalizeDestinationTargetRef("inbox", "ref")).toThrow();
     expect(normalizeDestinationTargetRef("discord", "  channel-1 ")).toBe("channel-1");
     expect(() => normalizeDestinationTargetRef("telegram", "")).toThrow();
   });

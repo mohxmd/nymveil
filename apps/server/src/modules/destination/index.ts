@@ -1,8 +1,8 @@
 /**
  * Destinations API module (`/api/destinations` & `/api/identities/{identityId}/destinations`).
  *
- * Manages user delivery targets (Dashboard, Discord, Telegram) with encrypted secrets,
- * plus per-identity routing attachments. All routes require an authenticated session.
+ * Manages where identity mail goes: the system-managed inbox plus Discord and Telegram
+ * targets with encrypted secrets, and per-identity routing attachments. All routes require an authenticated session.
  */
 import { createRouter } from "#lib/router";
 

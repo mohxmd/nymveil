@@ -1,5 +1,6 @@
 import { and, desc, eq, lte } from "drizzle-orm";
 
+import { ensureInbox } from "#modules/destination/inbox";
 import {
   generateLocalPart,
   hasExpired,
@@ -11,7 +12,7 @@ import {
   NymveilError,
   type IdentityRecord,
 } from "@nymveil/core";
-import { domain, identity, type Database } from "@nymveil/db";
+import { domain, identity, identityDestination, type Database } from "@nymveil/db";
 
 import type { IdentityModel } from "./model";
 
@@ -126,7 +127,15 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
           .onConflictDoNothing()
           .returning();
 
-        if (created) return created;
+        if (created) {
+          // New identities land in the inbox by default; users can detach it later.
+          const inbox = await ensureInbox(db, ownerId, current);
+          await db
+            .insert(identityDestination)
+            .values({ identityId: created.id, destinationId: inbox.id, createdAt: current })
+            .onConflictDoNothing();
+          return created;
+        }
       }
 
       throw new NymveilError("conflict", "The identity address could not be allocated.");

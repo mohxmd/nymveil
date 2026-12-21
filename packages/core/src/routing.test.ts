@@ -46,7 +46,7 @@ function makeDestination(
     userId: "user-1",
     provider,
     label: provider,
-    targetRef: provider === "dashboard" ? null : `${provider}-target-1`,
+    targetRef: provider === "inbox" ? null : `${provider}-target-1`,
     enabled: true,
     createdAt: now,
     updatedAt: now,
@@ -60,7 +60,7 @@ function makeRoute(destinationId: string): IdentityDestinationRecord {
 
 describe("routing", () => {
   test("preserves selection order and filters disabled/foreign destinations", () => {
-    const dashboard = makeDestination("destination-1", "dashboard");
+    const inbox = makeDestination("destination-1", "inbox");
     const discord = makeDestination("destination-2", "discord");
     const disabled = makeDestination("destination-3", "telegram", { enabled: false });
     const foreign = makeDestination("destination-4", "discord", { userId: "user-2" });
@@ -68,16 +68,11 @@ describe("routing", () => {
     expect(
       getEligibleDestinations(
         identity,
-        [
-          makeRoute(discord.id),
-          makeRoute(disabled.id),
-          makeRoute(foreign.id),
-          makeRoute(dashboard.id),
-        ],
-        [dashboard, discord, disabled, foreign],
+        [makeRoute(discord.id), makeRoute(disabled.id), makeRoute(foreign.id), makeRoute(inbox.id)],
+        [inbox, discord, disabled, foreign],
         now,
       ),
-    ).toEqual([discord, dashboard]);
+    ).toEqual([discord, inbox]);
   });
 
   test("accepts active verified identities with eligible destinations", () => {

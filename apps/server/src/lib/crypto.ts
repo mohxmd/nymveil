@@ -76,6 +76,24 @@ export async function seal(key: CryptoKey, plaintext: Bytes): Promise<SealedBox>
   return { ciphertext: new Uint8Array(ciphertext), nonce };
 }
 
+/** Packs a sealed box as `nonce || ciphertext`, for storing it as one blob. */
+export function packSealedBox(box: SealedBox): Bytes {
+  const bytes = new Uint8Array(box.nonce.byteLength + box.ciphertext.byteLength);
+  bytes.set(box.nonce);
+  bytes.set(box.ciphertext, box.nonce.byteLength);
+  return bytes;
+}
+
+export function unpackSealedBox(bytes: Bytes): SealedBox {
+  if (bytes.byteLength <= AES_GCM_NONCE_BYTES) {
+    throw new TypeError("Sealed data is too short.");
+  }
+  return {
+    nonce: bytes.slice(0, AES_GCM_NONCE_BYTES),
+    ciphertext: bytes.slice(AES_GCM_NONCE_BYTES),
+  };
+}
+
 /** Rejects if the ciphertext was tampered with or the key does not match. */
 export async function open(key: CryptoKey, box: SealedBox): Promise<Bytes> {
   const plaintext = await crypto.subtle.decrypt(

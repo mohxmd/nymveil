@@ -50,6 +50,13 @@
       "when": 1797852176814,
       "tag": "0006_drop_delivery_attempt",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797852762578,
+      "tag": "0007_message_inbox",
+      "breakpoints": true
     }
   ]
 }

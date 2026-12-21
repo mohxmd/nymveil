@@ -3,7 +3,13 @@ import { describe, expect, test } from "bun:test";
 import type { DestinationRecord, IdentityRecord, InboundRoutingDecision } from "@nymveil/core";
 
 import { createInboundEmailProcessor } from "./processor";
-import type { InboundEmail } from "./types";
+import type {
+  InboundEmail,
+  InboundMessage,
+  InboundMessagePort,
+  InboundNotificationPort,
+  InboundRoutingPort,
+} from "./types";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
@@ -44,61 +50,134 @@ function createInboundEmail(rawMessage: string, rawSize = rawMessage.length): In
   };
 }
 
-function acceptedDecision(): InboundRoutingDecision {
-  return { accepted: true, identity, destinations: [destination] };
+const inbox: DestinationRecord = {
+  ...destination,
+  id: "destination-inbox",
+  provider: "inbox",
+  label: "Inbox",
+  targetRef: null,
+};
+
+function acceptedDecision(destinations = [destination]): InboundRoutingDecision {
+  return { accepted: true, identity, destinations };
+}
+
+function createContext(
+  options: {
+    routing?: InboundRoutingPort;
+    save?: InboundMessagePort["save"];
+  } = {},
+) {
+  const calls: string[] = [];
+  const saved: InboundMessage[] = [];
+  const sent: Parameters<InboundNotificationPort["send"]>[] = [];
+
+  const processor = createInboundEmailProcessor({
+    routing: options.routing ?? { route: async () => acceptedDecision() },
+    messages: {
+      save: async (message) => {
+        calls.push("save");
+        saved.push(message);
+        return options.save ? options.save(message) : "stored";
+      },
+    },
+    notifications: {
+      send: async (...args) => {
+        calls.push("send");
+        sent.push(args);
+        return { status: "succeeded" };
+      },
+    },
+    now: () => now,
+  });
+
+  return { processor, calls, saved, sent };
 }
 
 describe("inbound email processor", () => {
   test("routes before parsing and notifies with safe metadata for accepted mail", async () => {
-    let received: unknown;
-    const processor = createInboundEmailProcessor({
-      routing: { route: async () => acceptedDecision() },
-      notifications: {
-        send: async (event, destinations) => {
-          received = { event, destinations };
-          return { status: "succeeded" };
-        },
-      },
-      now: () => now,
-    });
+    const context = createContext();
 
-    const outcome = await processor.process(
+    const outcome = await context.processor.process(
       createInboundEmail("Subject: Welcome\r\n\r\nHello from the service."),
     );
 
     expect(outcome).toEqual({
       status: "accepted",
+      message: null,
       notifications: "succeeded",
       destinationCount: 1,
     });
+    expect(context.saved).toEqual([]);
+    expect(context.sent).toEqual([
+      [
+        {
+          eventId: "<envelope-1@example.test>",
+          identityId: "identity-1",
+          identityAddress: "github-k7x2@example.com",
+          identityLabel: "GitHub",
+          receivedAt: now,
+          sender: "sender@example.test",
+          subject: "Welcome",
+        },
+        [destination],
+      ],
+    ]);
+  });
 
-    expect(received).toEqual({
-      event: {
-        eventId: "<envelope-1@example.test>",
-        identityId: "identity-1",
-        identityAddress: "github-k7x2@example.com",
-        identityLabel: "GitHub",
-        receivedAt: now,
-        sender: "sender@example.test",
-        subject: "Welcome",
-      },
-      destinations: [destination],
+  test("stores inbox mail before notifying, and never notifies the inbox itself", async () => {
+    const context = createContext({
+      routing: { route: async () => acceptedDecision([inbox, destination]) },
     });
+
+    const outcome = await context.processor.process(
+      createInboundEmail("Subject: Code\r\n\r\nYour code is 123456."),
+    );
+
+    expect(outcome).toEqual({
+      status: "accepted",
+      message: "stored",
+      notifications: "succeeded",
+      destinationCount: 2,
+    });
+    expect(context.calls).toEqual(["save", "send"]);
+    expect(context.saved[0]).toMatchObject({
+      eventId: "<envelope-1@example.test>",
+      userId: "user-1",
+      identityId: "identity-1",
+      receivedAt: now,
+      email: { subject: "Code", preview: "Your code is 123456." },
+    });
+    expect(context.sent[0]?.[1]).toEqual([destination]);
+  });
+
+  test("skips notifications when the inbox is the only destination", async () => {
+    const context = createContext({ routing: { route: async () => acceptedDecision([inbox]) } });
+
+    const outcome = await context.processor.process(createInboundEmail("Subject: Hi\r\n\r\nHi"));
+
+    expect(outcome).toMatchObject({ message: "stored", notifications: null });
+    expect(context.sent).toEqual([]);
+  });
+
+  test("does not notify when storing fails", async () => {
+    const context = createContext({
+      routing: { route: async () => acceptedDecision([inbox, destination]) },
+      save: async () => {
+        throw new Error("bucket unavailable");
+      },
+    });
+
+    await expect(
+      context.processor.process(createInboundEmail("Subject: Hi\r\n\r\nHi")),
+    ).rejects.toThrow("bucket unavailable");
+    expect(context.sent).toEqual([]);
   });
 
   test("discards rejected recipients without consuming their raw message", async () => {
     let consumed = false;
-    let notified = false;
-    const processor = createInboundEmailProcessor({
-      routing: {
-        route: async () => ({ accepted: false, reason: "identity_not_found" }),
-      },
-      notifications: {
-        send: async () => {
-          notified = true;
-          return { status: "succeeded" };
-        },
-      },
+    const context = createContext({
+      routing: { route: async () => ({ accepted: false, reason: "identity_not_found" }) },
     });
     const message = {
       ...createInboundEmail("Subject: ignored\r\n\r\nignored"),
@@ -108,27 +187,20 @@ describe("inbound email processor", () => {
       })(),
     } satisfies InboundEmail;
 
-    expect(await processor.process(message)).toEqual({
+    expect(await context.processor.process(message)).toEqual({
       status: "rejected",
       reason: "identity_not_found",
     });
     expect(consumed).toBe(false);
-    expect(notified).toBe(false);
+    expect(context.calls).toEqual([]);
   });
 
-  test("discards malformed content without notifying", async () => {
-    let notified = false;
-    const processor = createInboundEmailProcessor({
-      routing: { route: async () => acceptedDecision() },
-      notifications: {
-        send: async () => {
-          notified = true;
-          return { status: "succeeded" };
-        },
-      },
+  test("discards malformed content without storing or notifying", async () => {
+    const context = createContext({
+      routing: { route: async () => acceptedDecision([inbox, destination]) },
     });
 
-    const outcome = await processor.process({
+    const outcome = await context.processor.process({
       ...createInboundEmail("Subject: ignored\r\n\r\nignored"),
       raw: {
         [Symbol.asyncIterator]() {
@@ -142,6 +214,6 @@ describe("inbound email processor", () => {
     });
 
     expect(outcome).toEqual({ status: "unparseable", code: "malformed_message" });
-    expect(notified).toBe(false);
+    expect(context.calls).toEqual([]);
   });
 });

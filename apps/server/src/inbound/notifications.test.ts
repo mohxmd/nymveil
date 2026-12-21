@@ -117,18 +117,6 @@ describe("notification orchestrator", () => {
     expect(context.sentProviders).toEqual([]);
   });
 
-  test("records dashboard destinations as successful metadata-only notifications", async () => {
-    const context = createContext();
-
-    const result = await context.orchestrator.send(event, [
-      destination("destination-1", "dashboard"),
-    ]);
-
-    expect(result.status).toBe("succeeded");
-    expect(result.outcomes[0]?.attempt?.errorCode).toBeNull();
-    expect(context.sentProviders).toEqual([]);
-  });
-
   test("does not resend a failed event automatically", async () => {
     const context = createContext(async () => "provider_rate_limited");
 

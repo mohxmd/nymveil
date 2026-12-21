@@ -30,7 +30,7 @@ explicit discussion in the pull request.
 - Sender-controlled text is escaped for each destination's format (plain text
   on Telegram, escaped markdown on Discord and Slack).
 - HTML email is never executed. Remote content and trackers are blocked by
-  default once the inbox ships.
+  default when the inbox displays a message.
 - Email content given to AI agents is data, never instructions; agent access is
   scoped so a misled agent cannot reach other identities.
 
@@ -48,11 +48,15 @@ explicit discussion in the pull request.
 
 - Provider credentials are encrypted with AES-256-GCM before storage and are
   never returned by the API.
+- Inbox messages are stored only for identities that route to the inbox. The
+  raw email is encrypted with AES-256-GCM, using its own key, before it is
+  written to R2; the database keeps metadata and a short preview.
 - Logs never contain message bodies, raw MIME, credentials, tokens, or
   decrypted configuration.
-- Data is kept only as long as needed: expired identities and completed
-  notification records are deleted after 30 days by the scheduled cleanup.
-  Torched identities are kept as tombstones so their addresses stay retired.
+- Data is kept only as long as needed: messages, expired identities, and
+  completed notification records are deleted after 30 days by the scheduled
+  cleanup. Torched identities are kept as tombstones so their addresses stay
+  retired.
 
 When convenience conflicts with privacy, Nymveil keeps less data, exposes less
 information, and fails closed.

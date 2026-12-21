@@ -21,15 +21,15 @@ standalone and publishable on its own; it knows nothing about identities.
 
 ## Packages
 
-| Workspace                | Owns                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| `@nymveil/core`          | Identity lifecycle, address rules, inbound routing decisions, cleanup policy, error codes |
-| `@nymveil/db`            | Drizzle schema, D1 migrations, test database helper                                       |
-| `@nymveil/notifications` | Discord, Telegram, Slack, email, and webhook transports with retries and timeouts         |
-| `@nymveil/auth`          | Better Auth configuration                                                                 |
-| `apps/server`            | HTTP API, Worker entry points, inbound pipeline, composition                              |
-| `apps/web`               | SvelteKit dashboard; calls the API and holds no domain logic                              |
-| `packages/infra`         | Alchemy stack that deploys the server, the dashboard, and bindings                        |
+| Workspace                | Owns                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `@nymveil/core`          | Identity lifecycle, address and message rules, routing decisions, cleanup, error codes |
+| `@nymveil/db`            | Drizzle schema, D1 migrations, test database helper                                    |
+| `@nymveil/notifications` | Discord, Telegram, Slack, email, and webhook transports with retries and timeouts      |
+| `@nymveil/auth`          | Better Auth configuration                                                              |
+| `apps/server`            | HTTP API, Worker entry points, inbound pipeline, composition                           |
+| `apps/web`               | SvelteKit dashboard; calls the API and holds no domain logic                           |
+| `packages/infra`         | Alchemy stack that deploys the server, the dashboard, and bindings                     |
 
 ## Server
 
@@ -60,35 +60,46 @@ and an interactive reference at `/docs`.
 ```text
 cloudflare-adapter ──> processor ──> routing        (identity active? owned domain? destinations?)
                            │
-                           ├──> parser         (headers only, strict size limits)
+                           ├──> parser         (strict size limits; headers, preview, raw bytes)
+                           ├──> messages       (inbox: encrypt ──> R2, metadata ──> D1)
                            └──> notifications  (one attempt per destination) ──> notifier
 ```
 
 1. The adapter normalizes the Cloudflare message.
 2. Routing loads the identity and lets `core` decide. Unknown, expired, and
    torched identities are rejected **before** the message body is read.
-3. The parser reads headers within size, header, and MIME nesting limits.
-4. Notifications claim a hashed idempotency key per message, identity, and
+3. The parser reads the message once, within size, header, and MIME nesting
+   limits, and returns its headers, a short text preview, and the raw bytes.
+4. If the identity routes to the inbox, the raw email is encrypted with
+   `MESSAGE_ENCRYPTION_KEY` and written to R2, then its metadata row is
+   inserted. Both are keyed by a hash of the message and identity, so a retry
+   stores it once. A storage failure throws before any notification is sent.
+5. Notifications go to every other destination. They claim a hashed idempotency key per message, identity, and
    destination before sending, so Worker retries never notify twice. One
    failing destination never blocks the others.
-5. Each provider gets two bounded retries with a five-second timeout for
+6. Each provider gets two bounded retries with a five-second timeout for
    transient failures. After that the attempt is recorded as `failed` with a
    provider-neutral error code and is not retried automatically; a durable
    queue is required before cross-event retries are safe.
 
-Only the outcome is logged, never addresses or content.
+The raw email is passed only to the message store. Only the outcome is logged,
+never addresses or content.
 
 ### Scheduled cleanup
 
 Runs hourly in bounded batches: marks due identities as expired, deletes
-expired identities and completed notification records after the retention
-period, and never deletes torched identities.
+expired messages (R2 object first, then the row), deletes expired identities
+and completed notification records after the retention period, and never
+deletes torched identities. An identity is deleted only once its messages are
+gone, so no R2 object loses its row. An R2 lifecycle rule removes any object
+older than 31 days as a backstop.
 
 ## Data model
 
 ```text
 user ─┬─< domain ──< identity ──< identity_destination >── destination ─┐
       │                  │                                                │
+      │                  ├──< message ···> R2 object (encrypted raw email)│
       └──────────────────┴──< notification_attempt (per identity × destination)
                                                 destination_configuration ┘ (encrypted)
 ```
@@ -97,10 +108,11 @@ user ─┬─< domain ──< identity ──< identity_destination >── des
 | --------------------------- | ------------------------------------------------------ |
 | `domain`                    | A user's custom domain and its TXT verification state  |
 | `identity`                  | An address on a verified domain: label, status, expiry |
-| `destination`               | Where messages go: dashboard, Discord, Telegram        |
+| `destination`               | Where messages go: the inbox, Discord, Telegram        |
 | `destination_configuration` | Provider credentials, AES-256-GCM encrypted            |
 | `identity_destination`      | Which destinations each identity uses                  |
 | `notification_attempt`      | Notification outcome per message and destination       |
+| `message`                   | Inbox metadata; `direction` is ready for sent mail     |
 
 The schema in `packages/db/src/schema` is the source of truth.
 
@@ -110,6 +122,9 @@ The schema in `packages/db/src/schema` is the source of truth.
 - Identity status is `active`, `expired`, or `torched`. Torching is permanent.
 - Messages route only to destinations that are enabled, owned by the identity's
   user, and explicitly selected for that identity. Nothing is broadcast.
+- Each user has exactly one inbox destination, created by the system. New
+  identities are attached to it; users can detach or disable it, but not
+  delete it.
 
 ### Naming conventions
 

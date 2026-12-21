@@ -20,6 +20,7 @@ in gitignored `.env.production.local` files (or a varlock secrets plugin).
 | `BETTER_AUTH_SECRET`         | Auth signing secret, at least 32 characters           |
 | `CORS_ORIGIN`                | The dashboard's exact HTTPS origin                    |
 | `DESTINATION_ENCRYPTION_KEY` | Base64 32-byte key that encrypts provider credentials |
+| `MESSAGE_ENCRYPTION_KEY`     | Base64 32-byte key that encrypts stored inbox mail    |
 | `CLOUDFLARE_API_TOKEN`       | Cloudflare token for Alchemy (or `alchemy login`)     |
 | `CLOUDFLARE_ACCOUNT_ID`      | Cloudflare account to deploy to                       |
 
@@ -27,8 +28,9 @@ in gitignored `.env.production.local` files (or a varlock secrets plugin).
 `BETTER_AUTH_URL` and the dashboard's `PUBLIC_SERVER_URL` are derived from the
 deployed Worker, so do not set them by hand.
 
-Store `DESTINATION_ENCRYPTION_KEY` somewhere safe. Losing it makes every saved
-Discord and Telegram credential unreadable.
+Store both encryption keys somewhere safe. Losing `DESTINATION_ENCRYPTION_KEY`
+makes every saved Discord and Telegram credential unreadable; losing
+`MESSAGE_ENCRYPTION_KEY` makes every stored message unreadable.
 
 ## 2. Deploy
 
@@ -41,6 +43,7 @@ APP_ENV=production bun run deploy
 The deploy creates:
 
 - `DB`: the D1 database, with every pending migration applied
+- `MESSAGES`: the R2 bucket for encrypted inbox mail
 - `server`: the API Worker with the `email` and `scheduled` handlers and three
   rate limiters (API, auth, identity creation)
 - `web`: the SvelteKit dashboard, which reaches the API over a service binding

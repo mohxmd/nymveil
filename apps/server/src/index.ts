@@ -40,8 +40,13 @@ const app = createApp({
   notifications: createNotificationService(db),
 });
 
-const email = createWorkerEmailHandler({ db, credentials: destinationCredentials });
-const scheduled = createScheduledCleanupHandler({ db });
+const email = createWorkerEmailHandler({
+  db,
+  credentials: destinationCredentials,
+  messageBucket: env.MESSAGES,
+  messageEncryptionKey: env.MESSAGE_ENCRYPTION_KEY,
+});
+const scheduled = createScheduledCleanupHandler({ db, messageBucket: env.MESSAGES });
 
 export default {
   fetch: app.fetch,

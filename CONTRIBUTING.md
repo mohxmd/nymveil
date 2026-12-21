@@ -35,6 +35,7 @@ Only secrets need setting. Create the gitignored `apps/server/.env.local`:
 ```dotenv
 BETTER_AUTH_SECRET=varlock(prompt)
 DESTINATION_ENCRYPTION_KEY=varlock(prompt)
+MESSAGE_ENCRYPTION_KEY=varlock(prompt)
 ```
 
 Then run `bun x varlock load --path apps/server/` to enter and validate them.

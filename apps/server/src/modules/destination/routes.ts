@@ -53,7 +53,7 @@ export const deleteDestinationRoute = createRoute({
   request: { params: DestinationModel.idParam },
   responses: {
     200: jsonContent(DestinationModel.okResponse, "Destination deleted"),
-    ...errorResponses(400, 401, 404),
+    ...errorResponses(400, 401, 404, 409),
   },
 });
 

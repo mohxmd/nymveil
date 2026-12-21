@@ -48,12 +48,6 @@ export const DestinationModel = {
   identityDestinationParam: identityIdParam.extend(destinationIdParam.shape),
   createBody: z.discriminatedUnion("provider", [
     z.object({
-      provider: z.literal("dashboard"),
-      label,
-      targetRef: z.null().optional(),
-      config: z.object({}),
-    }),
-    z.object({
       provider: z.literal("discord"),
       label,
       targetRef,
@@ -101,7 +95,7 @@ export function serializeDestination(record: {
     provider: record.provider,
     label: record.label,
     enabled: record.enabled,
-    // Non-dashboard destinations require a configured targetRef; the raw targetRef stays server-side.
-    available: record.provider === "dashboard" || record.targetRef !== null,
+    // External destinations need a targetRef; the raw targetRef stays server-side.
+    available: record.provider === "inbox" || record.targetRef !== null,
   };
 }

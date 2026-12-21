@@ -13,6 +13,7 @@ export interface CleanupRunResult {
   expiredIdentityCount: number;
   deletedIdentityCount: number;
   deletedNotificationAttemptCount: number;
+  deletedMessageCount: number;
 }
 
 export function resolveCleanupPolicy(overrides?: Partial<CleanupPolicy>): CleanupPolicy {

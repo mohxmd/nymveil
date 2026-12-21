@@ -14,9 +14,15 @@ export interface InboundEmail {
 }
 
 export interface ParsedInboundEmail {
+  /** The exact bytes received, bounded by the parser's size limit. Never log or notify. */
+  readonly raw: Uint8Array<ArrayBuffer>;
   readonly from: string;
+  readonly to: readonly string[];
   readonly subject: string | null;
   readonly messageId: string | null;
+  readonly inReplyTo: string | null;
+  readonly preview: string | null;
+  readonly attachmentCount: number;
 }
 
 export type InboundEmailParseErrorCode = "message_too_large" | "malformed_message";
@@ -27,7 +33,10 @@ export type InboundEmailOutcome =
   | { readonly status: "unparseable"; readonly code: InboundEmailParseErrorCode }
   | {
       readonly status: "accepted";
-      readonly notifications: NotificationOverallStatus;
+      /** `null` when the identity does not route to the inbox. */
+      readonly message: InboundMessageSaveStatus | null;
+      /** `null` when the identity has no notification destinations. */
+      readonly notifications: NotificationOverallStatus | null;
       readonly destinationCount: number;
     };
 
@@ -37,6 +46,20 @@ export interface InboundEmailProcessor {
 
 export interface InboundRoutingPort {
   route(input: { recipient: string }): Promise<InboundRoutingDecision>;
+}
+
+export interface InboundMessage {
+  eventId: string;
+  userId: string;
+  identityId: string;
+  receivedAt: Date;
+  email: ParsedInboundEmail;
+}
+
+export type InboundMessageSaveStatus = "stored" | "duplicate";
+
+export interface InboundMessagePort {
+  save(message: InboundMessage): Promise<InboundMessageSaveStatus>;
 }
 
 export interface NotificationEvent {

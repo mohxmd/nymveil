@@ -63,24 +63,24 @@ describe("server services integration", () => {
       expiresAt: null,
     });
 
-    const dash = await destinations.create("user-1", {
-      provider: "dashboard",
-      label: "Dashboard",
-      config: {},
-    });
-    await destinations.attachToIdentity("user-1", createdIdentity.id, dash.id);
+    // Every new identity is attached to the user's single, system-managed inbox.
+    const [inbox, ...others] = await destinations.list("user-1");
+    expect(inbox).toMatchObject({ provider: "inbox", label: "Inbox" });
+    expect(others).toHaveLength(0);
+    if (!inbox) throw new Error("inbox missing");
+    await expect(destinations.delete("user-1", inbox.id)).rejects.toThrow("cannot be deleted");
 
     const routing = createInboundRouting(db, () => current);
     const accepted = await routing.route({ recipient: "GitHubK7X2@example.com" });
-    expect(accepted).toMatchObject({ accepted: true, destinations: [{ id: dash.id }] });
+    expect(accepted).toMatchObject({ accepted: true, destinations: [{ id: inbox.id }] });
 
     await db.insert(notificationAttempt).values({
       id: "attempt-1",
       notificationKey: "msg-1:dash",
       userId: "user-1",
       identityId: permanentIdentity.id,
-      destinationId: dash.id,
-      provider: "dashboard",
+      destinationId: inbox.id,
+      provider: "inbox",
       status: "succeeded",
       attemptedAt: current,
       completedAt: current,
@@ -94,11 +94,15 @@ describe("server services integration", () => {
       reason: "identity_expired",
     });
 
-    const firstCleanup = await runExpirationCleanup(db, { now: () => current });
+    const firstCleanup = await runExpirationCleanup(
+      { db, messageBucket: { delete: async () => {} } },
+      { now: () => current },
+    );
     expect(firstCleanup).toEqual({
       expiredIdentityCount: 1,
       deletedIdentityCount: 1,
       deletedNotificationAttemptCount: 1,
+      deletedMessageCount: 0,
     });
     expect(await db.select().from(identity)).toHaveLength(1);
     expect(await db.select().from(destination)).toHaveLength(1);

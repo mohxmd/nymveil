@@ -152,14 +152,11 @@ export function createNotificationOrchestrator({
       return outcome("duplicate", await attemptStore.findByNotificationKey(key));
     }
 
-    let errorCode: NotificationFailureCode | null = null;
-    // Dashboard destinations have no transport; the recorded attempt is what the UI shows.
-    if (destination.provider !== "dashboard") {
-      try {
-        errorCode = await notify(event, destination);
-      } catch {
-        errorCode = "transport_error";
-      }
+    let errorCode: NotificationFailureCode | null;
+    try {
+      errorCode = await notify(event, destination);
+    } catch {
+      errorCode = "transport_error";
     }
 
     const completedAt = now();

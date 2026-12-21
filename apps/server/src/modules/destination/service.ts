@@ -16,6 +16,7 @@ import {
   destinationConfigurationUnavailable,
   type DestinationCredentialStore,
 } from "./credentials";
+import { ensureInbox } from "./inbox";
 import type { DestinationModel } from "./model";
 
 export interface DestinationServiceOptions {
@@ -85,8 +86,9 @@ export function createDestinationService(db: Database, options: DestinationServi
   }
 
   return {
-    list(userId: string): Promise<DestinationRecord[]> {
+    async list(userId: string): Promise<DestinationRecord[]> {
       const ownerId = normalizeRequiredId(userId, "userId");
+      await ensureInbox(db, ownerId, now());
       return db
         .select()
         .from(destination)
@@ -101,9 +103,7 @@ export function createDestinationService(db: Database, options: DestinationServi
       const ownerId = normalizeRequiredId(userId, "userId");
 
       const { credentials } = options;
-      if (input.provider !== "dashboard" && !credentials) {
-        throw destinationConfigurationUnavailable();
-      }
+      if (!credentials) throw destinationConfigurationUnavailable();
 
       const current = now();
       const [created] = await db
@@ -122,10 +122,6 @@ export function createDestinationService(db: Database, options: DestinationServi
 
       if (!created) {
         throw new Error("The destination was not created.");
-      }
-
-      if (input.provider === "dashboard" || !credentials) {
-        return created;
       }
 
       // Compensate instead of leaving a destination row without its encrypted credentials.
@@ -168,6 +164,10 @@ export function createDestinationService(db: Database, options: DestinationServi
     async delete(userId: string, destinationId: string): Promise<void> {
       const record = await getOwnedDestination(userId, destinationId);
 
+      if (record.provider === "inbox") {
+        throw new NymveilError("invalid_state", "The inbox cannot be deleted. Disable it instead.");
+      }
+
       await db
         .delete(destination)
         .where(and(eq(destination.id, record.id), eq(destination.userId, record.userId)));
@@ -181,6 +181,7 @@ export function createDestinationService(db: Database, options: DestinationServi
     ): Promise<IdentityDestinationOption[]> {
       const ownerId = normalizeRequiredId(userId, "userId");
       const targetIdentity = await getOwnedIdentity(ownerId, identityId);
+      await ensureInbox(db, ownerId, now());
 
       const [destinations, routes] = await Promise.all([
         db

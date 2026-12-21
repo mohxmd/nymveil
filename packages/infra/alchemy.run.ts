@@ -17,10 +17,24 @@ export const server = Cloudflare.Worker("server", {
   },
   env: {
     DB: Cloudflare.D1.Database("DB", { migrationsDir: "../db/src/migrations" }),
+    MESSAGES: Cloudflare.R2.Bucket("MESSAGES", {
+      lifecycleRules: [
+        {
+          // Backstop only: the hourly cleanup deletes messages at 30 days. This catches
+          // objects whose rows were removed another way, such as a deleted account.
+          id: "expire-orphaned-messages",
+          prefix: "messages/",
+          deleteObjectsTransition: {
+            condition: { type: "Age", maxAge: 31 * 24 * 60 * 60 },
+          },
+        },
+      ],
+    }),
     CORS_ORIGIN: Config.string("CORS_ORIGIN"),
     BETTER_AUTH_SECRET: Config.redacted("BETTER_AUTH_SECRET"),
     BETTER_AUTH_URL: Cloudflare.Worker.URL,
     DESTINATION_ENCRYPTION_KEY: Config.redacted("DESTINATION_ENCRYPTION_KEY"),
+    MESSAGE_ENCRYPTION_KEY: Config.redacted("MESSAGE_ENCRYPTION_KEY"),
     API_RATE_LIMITER: Cloudflare.RateLimit("API_RATE_LIMITER", {
       namespaceId: 1001,
       simple: {

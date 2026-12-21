@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import type { DestinationProvider } from "@nymveil/core";
 
@@ -25,6 +25,10 @@ export const destination = sqliteTable(
   },
   (table) => [
     index("idx_destination_user_id_created_at").on(table.userId, table.createdAt, table.id),
+    // The inbox is system-managed: exactly one per user.
+    uniqueIndex("uidx_destination_user_id_inbox")
+      .on(table.userId)
+      .where(sql`${table.provider} = 'inbox'`),
     check("chk_destination_provider_nonempty", sql`length(trim(${table.provider})) > 0`),
   ],
 );

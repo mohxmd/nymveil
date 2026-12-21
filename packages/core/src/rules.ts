@@ -147,12 +147,9 @@ export function normalizeDestinationTargetRef(
     throw new NymveilError("invalid_input", "Destination target reference is invalid.");
   }
 
-  if (provider === "dashboard") {
+  if (provider === "inbox") {
     if (targetRef !== null) {
-      throw new NymveilError(
-        "invalid_input",
-        "Dashboard destinations cannot have a target reference.",
-      );
+      throw new NymveilError("invalid_input", "Inbox destinations cannot have a target reference.");
     }
 
     return null;

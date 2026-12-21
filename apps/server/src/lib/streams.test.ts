@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
-  asyncIterableToReadableStream,
+  collectBytes,
   limitBytes,
   readableStreamToAsyncIterable,
   StreamLimitError,
@@ -18,10 +18,27 @@ async function collect<T>(source: AsyncIterable<T>): Promise<T[]> {
 }
 
 describe("lib/streams", () => {
-  test("round-trips chunks through ReadableStream and skips empty ones", async () => {
-    const stream = asyncIterableToReadableStream(chunks(2, 0, 3));
+  test("reads a ReadableStream and skips empty chunks", async () => {
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const size of [2, 0, 3]) controller.enqueue(new Uint8Array(size));
+        controller.close();
+      },
+    });
     const result = await collect(readableStreamToAsyncIterable(stream));
     expect(result.map((chunk) => chunk.byteLength)).toEqual([2, 3]);
+  });
+
+  test("collectBytes joins chunks and enforces the budget", async () => {
+    const bytes = await collectBytes(
+      (async function* () {
+        yield Uint8Array.of(1, 2);
+        yield Uint8Array.of(3);
+      })(),
+      8,
+    );
+    expect(Array.from(bytes)).toEqual([1, 2, 3]);
+    await expect(collectBytes(chunks(4, 5), 8)).rejects.toBeInstanceOf(StreamLimitError);
   });
 
   test("limitBytes throws once the budget is exceeded", async () => {

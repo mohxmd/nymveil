@@ -1,23 +1,29 @@
-import { and, asc, eq, inArray, lte } from "drizzle-orm";
+import { and, asc, eq, inArray, lte, notExists } from "drizzle-orm";
 import { createLogger } from "evlog";
 
 import { resolveCleanupPolicy, type CleanupPolicy, type CleanupRunResult } from "@nymveil/core";
-import { notificationAttempt, identity, type Database } from "@nymveil/db";
+import { identity, message, notificationAttempt, type Database } from "@nymveil/db";
 
 // D1 accepts at most 100 bound parameters per query, and the expiry UPDATE binds
 // a few values beyond its id list.
 const MAX_BATCH_SIZE = 90;
 
-export interface CleanupHandlerDependencies {
-  db: Database;
+/** The part of an R2 bucket that cleanup needs; `R2Bucket` satisfies it. */
+export interface MessageObjectBucket {
+  delete(keys: string[]): Promise<void>;
 }
 
-export function createScheduledCleanupHandler({ db }: CleanupHandlerDependencies) {
+export interface CleanupDependencies {
+  db: Database;
+  messageBucket: MessageObjectBucket;
+}
+
+export function createScheduledCleanupHandler(dependencies: CleanupDependencies) {
   return async (): Promise<void> => {
     // Cron runs outside the Hono request logger.
     const log = createLogger({ job: "expiration-cleanup" });
     try {
-      log.set({ cleanup: await runExpirationCleanup(db) });
+      log.set({ cleanup: await runExpirationCleanup(dependencies) });
     } catch (error) {
       log.error(error instanceof Error ? error : String(error));
       throw error;
@@ -27,9 +33,12 @@ export function createScheduledCleanupHandler({ db }: CleanupHandlerDependencies
   };
 }
 
-/** Materializes due expirations and prunes old expired identities and completed notification attempts (never torched tombstones). */
+/**
+ * Materializes due expirations and prunes expired messages, old expired identities and
+ * completed notification attempts (never torched tombstones).
+ */
 export async function runExpirationCleanup(
-  db: Database,
+  { db, messageBucket }: CleanupDependencies,
   options: { now?: () => Date; policy?: Partial<CleanupPolicy> } = {},
 ): Promise<CleanupRunResult> {
   const current = options.now?.() ?? new Date();
@@ -60,12 +69,35 @@ export async function runExpirationCleanup(
           )
           .returning({ id: identity.id });
 
+  const expiredMessages = await db
+    .select({ id: message.id, storageKey: message.storageKey })
+    .from(message)
+    .where(lte(message.expiresAt, current))
+    .orderBy(asc(message.expiresAt), asc(message.id))
+    .limit(policy.batchSize);
+
+  // Objects before rows: if the row delete fails, the next run finds the row and retries.
+  const messageIds = expiredMessages.map((row) => row.id);
+  if (messageIds.length > 0) {
+    await messageBucket.delete(expiredMessages.map((row) => row.storageKey));
+    await db.delete(message).where(inArray(message.id, messageIds));
+  }
+
   const identityCutoff = new Date(current.getTime() - policy.expiredIdentityRetentionMs);
   // Only status="expired" rows are purged; torched rows remain as permanent address tombstones.
   const expiredToDelete = await db
     .select({ id: identity.id })
     .from(identity)
-    .where(and(eq(identity.status, "expired"), lte(identity.expiresAt, identityCutoff)))
+    .where(
+      and(
+        eq(identity.status, "expired"),
+        lte(identity.expiresAt, identityCutoff),
+        // Deleting the identity would cascade its message rows and orphan their R2 objects.
+        notExists(
+          db.select({ id: message.id }).from(message).where(eq(message.identityId, identity.id)),
+        ),
+      ),
+    )
     .orderBy(asc(identity.expiresAt), asc(identity.id))
     .limit(policy.batchSize);
 
@@ -97,5 +129,6 @@ export async function runExpirationCleanup(
     expiredIdentityCount: expired.length,
     deletedIdentityCount: expiredIds.length,
     deletedNotificationAttemptCount: attemptIds.length,
+    deletedMessageCount: messageIds.length,
   };
 }

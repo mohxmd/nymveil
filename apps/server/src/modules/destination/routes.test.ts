@@ -101,26 +101,23 @@ describe("destination routes", () => {
     });
   });
 
-  test("creates a dashboard destination without accepting provider secrets", async () => {
-    let received: unknown;
+  test("refuses to create an inbox, which is system-managed", async () => {
+    let called = false;
     const app = createDestinationApp({
-      create: async (_userId, input) => {
-        received = input;
-        return { ...destinationRecord, provider: "dashboard", targetRef: null };
+      create: async () => {
+        called = true;
+        return destinationRecord;
       },
     });
 
     const response = await app.request("/api/destinations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider: "dashboard", label: "Dashboard", config: {} }),
+      body: JSON.stringify({ provider: "inbox", label: "Inbox", config: {} }),
     });
 
-    expect(response.status).toBe(201);
-    expect(received).toEqual({ provider: "dashboard", label: "Dashboard", config: {} });
-    expect((await response.json()) as unknown).toMatchObject({
-      destination: { provider: "dashboard", available: true },
-    });
+    expect(response.status).toBe(400);
+    expect(called).toBe(false);
   });
 
   test("deletes an owned destination through the authenticated boundary", async () => {

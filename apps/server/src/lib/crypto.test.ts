@@ -6,9 +6,11 @@ import {
   encodeUtf8,
   importAesGcmKey,
   open,
+  packSealedBox,
   randomBytes,
   seal,
   timingSafeEqual,
+  unpackSealedBox,
 } from "./crypto";
 
 describe("lib/crypto", () => {
@@ -33,6 +35,14 @@ describe("lib/crypto", () => {
 
     box.ciphertext[0] = (box.ciphertext[0] ?? 0) ^ 1;
     await expect(open(key, box)).rejects.toThrow();
+  });
+
+  test("packs a sealed box into one blob and back", async () => {
+    const key = await importAesGcmKey(randomBytes(32));
+    const packed = packSealedBox(await seal(key, encodeUtf8("message")));
+
+    expect(new TextDecoder().decode(await open(key, unpackSealedBox(packed)))).toBe("message");
+    expect(() => unpackSealedBox(randomBytes(12))).toThrow(TypeError);
   });
 
   test("rejects keys that are not 256-bit", () => {

@@ -23,29 +23,6 @@ export async function* readableStreamToAsyncIterable<T extends ArrayBufferView>(
   }
 }
 
-/** Pull-based, so the source is only read as fast as the consumer asks. */
-export function asyncIterableToReadableStream<T>(source: AsyncIterable<T>): ReadableStream<T> {
-  const iterator = source[Symbol.asyncIterator]();
-
-  return new ReadableStream<T>({
-    async pull(controller) {
-      try {
-        const result = await iterator.next();
-        if (result.done) {
-          controller.close();
-          return;
-        }
-        controller.enqueue(result.value);
-      } catch (error) {
-        controller.error(error);
-      }
-    },
-    cancel() {
-      void iterator.return?.();
-    },
-  });
-}
-
 /** Passes chunks through until more than `maxBytes` have been seen, then throws. */
 export async function* limitBytes<T extends ArrayBufferView>(
   source: AsyncIterable<T>,
@@ -58,4 +35,26 @@ export async function* limitBytes<T extends ArrayBufferView>(
     if (total > maxBytes) throw new StreamLimitError(maxBytes);
     yield chunk;
   }
+}
+
+/** Reads a whole stream into one buffer; throws `StreamLimitError` past `maxBytes`. */
+export async function collectBytes(
+  source: AsyncIterable<Uint8Array>,
+  maxBytes: number,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  for await (const chunk of limitBytes(source, maxBytes)) {
+    chunks.push(chunk);
+    total += chunk.byteLength;
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
 }

@@ -27,8 +27,9 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Idempotent notification attempts with isolated failures
 - ✅ Notification attempts named `notification`, freeing "delivery" for the
   inbox and outbound work
-- ⬜ Message storage: metadata in the database, raw message and attachments in
-  R2, encrypted
+- ✅ Message storage: metadata in the database, the raw message encrypted in
+  R2, kept 30 days; every identity routes to a system-managed inbox by default
+- 🔨 Messages API: list, read, mark read, delete
 - ⬜ Unified inbox in the dashboard
 - ⬜ Safe HTML rendering: sanitized, sandboxed, remote images and trackers
   blocked by default
