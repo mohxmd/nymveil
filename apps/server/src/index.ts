@@ -17,7 +17,7 @@ import { createIdentityService } from "./modules/identity/service";
 // Values and bindings are validated before deploy by varlock and Alchemy (packages/infra).
 initLogger({ env: { service: "nymveil-server" } });
 
-const db = createDb({ url: env.DATABASE_URL, authToken: env.DATABASE_AUTH_TOKEN });
+const db = createDb(env.DB);
 const auth = createAuth({
   db,
   secret: env.BETTER_AUTH_SECRET,

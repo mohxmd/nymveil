@@ -19,25 +19,17 @@
   "scripts": {
     "check-types": "tsc --noEmit",
     "test": "bun test ./src",
-    "db:local": "turso dev --db-file local.db",
-    "db:push": "varlock run -- drizzle-kit push",
-    "db:generate": "varlock run -- drizzle-kit generate",
-    "db:migrate": "varlock run -- drizzle-kit migrate",
-    "db:studio": "varlock run -- drizzle-kit studio"
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@libsql/client": "0.17.4",
     "@nymveil/core": "workspace:*",
     "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {
+    "@libsql/client": "0.17.4",
     "@nymveil/config": "workspace:*",
     "@types/bun": "^1.4.0",
     "drizzle-kit": "^0.31.10",
-    "typescript": "catalog:",
-    "varlock": "catalog:"
-  },
-  "varlock": {
-    "loadPath": "../../apps/server/"
+    "typescript": "catalog:"
   }
 }

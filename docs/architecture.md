@@ -24,7 +24,7 @@ standalone and publishable on its own; it knows nothing about identities.
 | Workspace                | Owns                                                                                      |
 | ------------------------ | ----------------------------------------------------------------------------------------- |
 | `@nymveil/core`          | Identity lifecycle, address rules, inbound routing decisions, cleanup policy, error codes |
-| `@nymveil/db`            | Drizzle schema, migrations, test database helper                                          |
+| `@nymveil/db`            | Drizzle schema, D1 migrations, test database helper                                       |
 | `@nymveil/notifications` | Discord, Telegram, Slack, email, and webhook transports with retries and timeouts         |
 | `@nymveil/auth`          | Better Auth configuration                                                                 |
 | `apps/server`            | HTTP API, Worker entry points, inbound pipeline, composition                              |

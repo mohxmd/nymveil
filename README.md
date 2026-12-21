@@ -15,8 +15,8 @@ Read messages in one inbox, get them pushed to Telegram or Discord, or let an
 agent receive them programmatically. When an identity starts getting spam, or a
 service leaks your address, torch it. Your real inbox never shows up anywhere.
 
-Nymveil is open source and runs on Cloudflare Workers and Email Routing. When
-you self-host, your data stays in your own database.
+Nymveil is open source and runs entirely on Cloudflare: Workers, Email Routing,
+and D1. When you self-host, everything stays in your own Cloudflare account.
 
 ## Why
 
@@ -54,7 +54,7 @@ sender ──> Cloudflare Email Routing ──> Nymveil Worker
 | Package or app           | Responsibility                                            |
 | ------------------------ | --------------------------------------------------------- |
 | `@nymveil/core`          | Domain rules, with no framework or infrastructure imports |
-| `@nymveil/db`            | Drizzle schema and migrations for Turso/libSQL            |
+| `@nymveil/db`            | Drizzle schema and migrations for Cloudflare D1           |
 | `@nymveil/notifications` | Notification providers (Discord, Telegram, Slack, ...)    |
 | `@nymveil/auth`          | Better Auth configuration                                 |
 | `apps/server`            | Hono API and Cloudflare Worker entry points               |
@@ -65,13 +65,11 @@ See [architecture](./docs/architecture.md) for the full picture.
 
 ## Quick start
 
-Requirements: [Bun](https://bun.sh/) and the [Turso CLI](https://docs.turso.tech/).
+Requirements: [Bun](https://bun.sh/).
 
 ```bash
 bun install
-bun run db:local     # terminal 1: local database
-bun run db:migrate   # terminal 2: apply migrations
-bun run dev          # start the API and dashboard
+bun run dev   # API, dashboard, and a local D1 database with migrations applied
 ```
 
 The [contributing guide](./CONTRIBUTING.md) covers secrets, tests, and the full

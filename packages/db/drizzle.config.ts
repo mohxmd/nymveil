@@ -1,14 +1,9 @@
 import { defineConfig } from "drizzle-kit";
 
-// Values come from `varlock run` in the db:* scripts.
-
+// Generates SQL only. Alchemy applies the migrations to D1 on deploy and in dev.
 export default defineConfig({
   schema: "./src/schema",
   out: "./src/migrations",
-  dialect: "turso",
+  dialect: "sqlite",
   casing: "snake_case",
-  dbCredentials: {
-    url: process.env.DATABASE_URL || "",
-    authToken: process.env.DATABASE_AUTH_TOKEN,
-  },
 });

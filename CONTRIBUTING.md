@@ -9,7 +9,6 @@ pass, and how to open a pull request. Code conventions live in
 Requirements:
 
 - [Bun](https://bun.sh/) (the version is pinned in the root `package.json`)
-- [Turso CLI](https://docs.turso.tech/) for the local libSQL server
 - Git
 
 Cloudflare access is only needed to deploy, not to develop.
@@ -44,11 +43,9 @@ Never commit `.env` files or put real values in a `.env.schema`.
 
 ### Local database
 
-```bash
-bun run db:local     # libSQL on port 8080, data in packages/db/local.db
-bun run db:migrate   # apply the migration history
-bun run db:studio    # optional: browse the data
-```
+`bun run dev` creates a local D1 database and applies every migration before
+the Worker starts. The data stays on your machine; nothing is created in your
+Cloudflare account.
 
 ## Commands
 
@@ -68,8 +65,15 @@ bun run db:studio    # optional: browse the data
 3. From `packages/db`, run `bun x drizzle-kit check --config drizzle.config.ts`.
 4. Commit the schema, SQL, and migration metadata together.
 
-Never edit a migration that has already been applied. Prefer migrations over
-`db:push`, which skips the real production workflow.
+Alchemy applies new migrations to D1 on the next `bun run dev` or deploy.
+Never edit a migration that has already been applied.
+
+D1 always enforces foreign keys, so a generated `PRAGMA foreign_keys=OFF` may
+have no effect there. Review any migration that rebuilds a table other tables
+reference: dropping it can cascade to their rows.
+
+Tests run against an in-memory libSQL database (the same SQLite engine) with
+foreign keys on, so they catch the same constraint errors as D1.
 
 ## Pull requests
 

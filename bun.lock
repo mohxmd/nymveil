@@ -111,16 +111,15 @@
     "packages/db": {
       "name": "@nymveil/db",
       "dependencies": {
-        "@libsql/client": "0.17.4",
         "@nymveil/core": "workspace:*",
         "drizzle-orm": "^0.45.2",
       },
       "devDependencies": {
+        "@libsql/client": "0.17.4",
         "@nymveil/config": "workspace:*",
         "@types/bun": "^1.4.0",
         "drizzle-kit": "^0.31.10",
         "typescript": "catalog:",
-        "varlock": "catalog:",
       },
     },
     "packages/infra": {
@@ -155,7 +154,6 @@
     "better-auth": "1.7.1",
     "evlog": "^2.27.1",
     "hono": "^4.13.5",
-    "libsql": "0.5.29",
     "typescript": "^6.0.3",
     "varlock": "^1.26.0",
     "zod": "^4.4.3",

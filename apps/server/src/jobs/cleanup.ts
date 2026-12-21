@@ -4,6 +4,10 @@ import { createLogger } from "evlog";
 import { resolveCleanupPolicy, type CleanupPolicy, type CleanupRunResult } from "@nymveil/core";
 import { deliveryAttempt, identity, type Database } from "@nymveil/db";
 
+// D1 accepts at most 100 bound parameters per query, and the expiry UPDATE binds
+// a few values beyond its id list.
+const MAX_BATCH_SIZE = 90;
+
 export interface CleanupHandlerDependencies {
   db: Database;
 }
@@ -29,7 +33,8 @@ export async function runExpirationCleanup(
   options: { now?: () => Date; policy?: Partial<CleanupPolicy> } = {},
 ): Promise<CleanupRunResult> {
   const current = options.now?.() ?? new Date();
-  const policy = resolveCleanupPolicy(options.policy);
+  const resolved = resolveCleanupPolicy(options.policy);
+  const policy = { ...resolved, batchSize: Math.min(resolved.batchSize, MAX_BATCH_SIZE) };
 
   const dueIdentities = await db
     .select({ id: identity.id })

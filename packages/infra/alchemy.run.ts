@@ -16,14 +16,10 @@ export const server = Cloudflare.Worker("server", {
     flags: ["nodejs_compat"],
   },
   env: {
-    DATABASE_URL: Config.redacted("DATABASE_URL"),
+    DB: Cloudflare.D1.Database("DB", { migrationsDir: "../db/src/migrations" }),
     CORS_ORIGIN: Config.string("CORS_ORIGIN"),
     BETTER_AUTH_SECRET: Config.redacted("BETTER_AUTH_SECRET"),
     BETTER_AUTH_URL: Cloudflare.Worker.URL,
-    // Empty for the local libSQL server, and Alchemy rejects empty config values.
-    ...(process.env.DATABASE_AUTH_TOKEN
-      ? { DATABASE_AUTH_TOKEN: Config.redacted("DATABASE_AUTH_TOKEN") }
-      : {}),
     DESTINATION_ENCRYPTION_KEY: Config.redacted("DESTINATION_ENCRYPTION_KEY"),
     API_RATE_LIMITER: Cloudflare.RateLimit("API_RATE_LIMITER", {
       namespaceId: 1001,

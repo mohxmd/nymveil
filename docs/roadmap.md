@@ -49,8 +49,7 @@ self-hosted release and the hosted service on Cloudflare.
 ### Project
 
 - ✅ Typed API with an OpenAPI spec
-- 🔨 Move from Turso to Cloudflare D1, so self-hosting needs only a
-  Cloudflare account
+- ✅ Cloudflare D1 database, so self-hosting needs only a Cloudflare account
 - ⬜ One-click deploy to Cloudflare
 
 ## Phase 1.5
