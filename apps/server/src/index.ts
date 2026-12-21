@@ -40,8 +40,8 @@ const app = createApp({
   deliveries: createDeliveryService(db),
 });
 
-const email = createWorkerEmailHandler(db, destinationCredentials);
-const scheduled = createScheduledCleanupHandler(db);
+const email = createWorkerEmailHandler({ db, credentials: destinationCredentials });
+const scheduled = createScheduledCleanupHandler({ db });
 
 export default {
   fetch: app.fetch,

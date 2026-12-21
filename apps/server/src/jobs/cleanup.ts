@@ -4,7 +4,11 @@ import { createLogger } from "evlog";
 import { resolveCleanupPolicy, type CleanupPolicy, type CleanupRunResult } from "@nymveil/core";
 import { deliveryAttempt, identity, type Database } from "@nymveil/db";
 
-export function createScheduledCleanupHandler(db: Database) {
+export interface CleanupHandlerDependencies {
+  db: Database;
+}
+
+export function createScheduledCleanupHandler({ db }: CleanupHandlerDependencies) {
   return async (): Promise<void> => {
     // Cron runs outside the Hono request logger.
     const log = createLogger({ job: "expiration-cleanup" });

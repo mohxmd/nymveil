@@ -7,15 +7,20 @@ import { createDestinationNotifier } from "./notifications";
 import { createInboundEmailProcessor } from "./processor";
 import { createInboundRouting } from "./routing";
 
-export function createWorkerEmailHandler(
-  db: Database,
-  destinationCredentials: DestinationCredentialStore,
-): CloudflareEmailHandler {
+export interface EmailHandlerDependencies {
+  db: Database;
+  credentials: DestinationCredentialStore;
+}
+
+export function createWorkerEmailHandler({
+  db,
+  credentials,
+}: EmailHandlerDependencies): CloudflareEmailHandler {
   const processor = createInboundEmailProcessor({
     routing: createInboundRouting(db),
     delivery: createDeliveryOrchestrator({
       attemptStore: createDeliveryAttemptStore(db),
-      notify: createDestinationNotifier(destinationCredentials),
+      notify: createDestinationNotifier(credentials),
     }),
   });
 
