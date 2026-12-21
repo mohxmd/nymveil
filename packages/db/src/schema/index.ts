@@ -1,5 +1,5 @@
 export * from "./auth";
-export * from "./delivery-attempt";
+export * from "./notification-attempt";
 export * from "./destination";
 export * from "./destination-configuration";
 export * from "./domain";

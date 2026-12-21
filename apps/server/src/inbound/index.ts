@@ -2,8 +2,8 @@ import type { DestinationCredentialStore } from "#modules/destination/credential
 import type { Database } from "@nymveil/db";
 
 import { createCloudflareEmailHandler, type CloudflareEmailHandler } from "./cloudflare-adapter";
-import { createDeliveryAttemptStore, createDeliveryOrchestrator } from "./delivery";
-import { createDestinationNotifier } from "./notifications";
+import { createNotificationAttemptStore, createNotificationOrchestrator } from "./notifications";
+import { createDestinationNotifier } from "./notifier";
 import { createInboundEmailProcessor } from "./processor";
 import { createInboundRouting } from "./routing";
 
@@ -18,8 +18,8 @@ export function createWorkerEmailHandler({
 }: EmailHandlerDependencies): CloudflareEmailHandler {
   const processor = createInboundEmailProcessor({
     routing: createInboundRouting(db),
-    delivery: createDeliveryOrchestrator({
-      attemptStore: createDeliveryAttemptStore(db),
+    notifications: createNotificationOrchestrator({
+      attemptStore: createNotificationAttemptStore(db),
       notify: createDestinationNotifier(credentials),
     }),
   });

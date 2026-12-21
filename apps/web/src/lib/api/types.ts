@@ -19,6 +19,8 @@ export type IdentityDestinationOption = Body<
   ApiClient["identities"][":identityId"]["destinations"]["$get"]
 >["destinations"][number];
 
-export type DeliveryAttempt = Body<ApiClient["delivery-attempts"]["$get"]>["attempts"][number];
-export type DeliveryAttemptStatus = DeliveryAttempt["status"];
-export type DeliveryFailureCode = NonNullable<DeliveryAttempt["errorCode"]>;
+export type NotificationAttempt = Body<
+  ApiClient["notification-attempts"]["$get"]
+>["attempts"][number];
+export type NotificationAttemptStatus = NotificationAttempt["status"];
+export type NotificationFailureCode = NonNullable<NotificationAttempt["errorCode"]>;

@@ -100,10 +100,10 @@ describe("security middleware", () => {
     const app = createTestApp({
       auth,
       apiRateLimiter: createLimiter(true).limiter,
-      deliveries: { listRecentAttempts: async () => [] },
+      notifications: { listRecentAttempts: async () => [] },
     });
 
-    const response = await app.request("/api/delivery-attempts");
+    const response = await app.request("/api/notification-attempts");
 
     expect(response.status).toBe(200);
     expect(lookups).toBe(1);

@@ -1,6 +1,5 @@
 import { fail, redirect } from "@sveltejs/kit";
 
-import type { DeliveryAttempt } from "$lib/features/delivery/types";
 import {
   createDomainInputSchema,
   domainIdInputSchema,
@@ -16,6 +15,7 @@ import {
   updateIdentityInputSchema,
 } from "$lib/features/identity/schemas";
 import type { IdentityDestinationOption, IdentityFormAction } from "$lib/features/identity/types";
+import type { NotificationAttempt } from "$lib/features/notifications/types";
 import { ApiRequestError, createApiClient, pathParams, unwrap } from "$lib/server/api/client";
 
 import type { Actions, PageServerLoad } from "./$types";
@@ -79,20 +79,20 @@ export const load: PageServerLoad = async (event) => {
       unwrap(api.domains.$get()),
       unwrap(api.destinations.$get()),
     ]);
-    let deliveryAttempts: DeliveryAttempt[] = [];
-    let deliveryError: string | null = null;
+    let notificationAttempts: NotificationAttempt[] = [];
+    let notificationError: string | null = null;
 
     try {
-      const deliveryResponse = await unwrap(
-        api["delivery-attempts"].$get({ query: { limit: "50" } }),
+      const notificationResponse = await unwrap(
+        api["notification-attempts"].$get({ query: { limit: "50" } }),
       );
-      deliveryAttempts = deliveryResponse.attempts;
+      notificationAttempts = notificationResponse.attempts;
     } catch (error) {
       if (error instanceof ApiRequestError && error.status === 401) {
         redirect(303, "/login");
       }
 
-      deliveryError = "We couldn't load delivery activity right now.";
+      notificationError = "We couldn't load notifications right now.";
     }
     const identityDestinations = await Promise.all(
       identityResponse.identities.map(async (identity) => {
@@ -114,8 +114,8 @@ export const load: PageServerLoad = async (event) => {
       domains: domainResponse.domains,
       destinations: destinationResponse.destinations,
       identityDestinations: identityDestinationsById,
-      deliveryAttempts,
-      deliveryError,
+      notificationAttempts,
+      notificationError,
       loadError: null,
     };
   } catch (error) {
@@ -128,8 +128,8 @@ export const load: PageServerLoad = async (event) => {
       domains: [],
       destinations: [],
       identityDestinations: emptyIdentityDestinations,
-      deliveryAttempts: [],
-      deliveryError: null,
+      notificationAttempts: [],
+      notificationError: null,
       loadError: "We couldn't load your identities right now.",
     };
   }

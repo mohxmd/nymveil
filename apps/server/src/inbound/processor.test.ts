@@ -49,12 +49,12 @@ function acceptedDecision(): InboundRoutingDecision {
 }
 
 describe("inbound email processor", () => {
-  test("routes before parsing and delivers safe metadata for accepted mail", async () => {
+  test("routes before parsing and notifies with safe metadata for accepted mail", async () => {
     let received: unknown;
     const processor = createInboundEmailProcessor({
       routing: { route: async () => acceptedDecision() },
-      delivery: {
-        deliver: async (event, destinations) => {
+      notifications: {
+        send: async (event, destinations) => {
           received = { event, destinations };
           return { status: "succeeded" };
         },
@@ -66,7 +66,11 @@ describe("inbound email processor", () => {
       createInboundEmail("Subject: Welcome\r\n\r\nHello from the service."),
     );
 
-    expect(outcome).toEqual({ status: "accepted", delivery: "succeeded", destinationCount: 1 });
+    expect(outcome).toEqual({
+      status: "accepted",
+      notifications: "succeeded",
+      destinationCount: 1,
+    });
 
     expect(received).toEqual({
       event: {
@@ -84,14 +88,14 @@ describe("inbound email processor", () => {
 
   test("discards rejected recipients without consuming their raw message", async () => {
     let consumed = false;
-    let delivered = false;
+    let notified = false;
     const processor = createInboundEmailProcessor({
       routing: {
         route: async () => ({ accepted: false, reason: "identity_not_found" }),
       },
-      delivery: {
-        deliver: async () => {
-          delivered = true;
+      notifications: {
+        send: async () => {
+          notified = true;
           return { status: "succeeded" };
         },
       },
@@ -109,16 +113,16 @@ describe("inbound email processor", () => {
       reason: "identity_not_found",
     });
     expect(consumed).toBe(false);
-    expect(delivered).toBe(false);
+    expect(notified).toBe(false);
   });
 
-  test("discards malformed content without invoking delivery", async () => {
-    let delivered = false;
+  test("discards malformed content without notifying", async () => {
+    let notified = false;
     const processor = createInboundEmailProcessor({
       routing: { route: async () => acceptedDecision() },
-      delivery: {
-        deliver: async () => {
-          delivered = true;
+      notifications: {
+        send: async () => {
+          notified = true;
           return { status: "succeeded" };
         },
       },
@@ -138,6 +142,6 @@ describe("inbound email processor", () => {
     });
 
     expect(outcome).toEqual({ status: "unparseable", code: "malformed_message" });
-    expect(delivered).toBe(false);
+    expect(notified).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import { InboundEmailParseError, parseInboundEmail, type EmailParsingLimits } from "./parser";
 import type {
-  InboundDeliveryPort,
+  InboundNotificationPort,
   InboundEmail,
   InboundEmailProcessor,
   InboundRoutingPort,
@@ -8,19 +8,19 @@ import type {
 
 export interface InboundEmailProcessorDependencies {
   readonly routing: InboundRoutingPort;
-  readonly delivery: InboundDeliveryPort;
+  readonly notifications: InboundNotificationPort;
   readonly now?: () => Date;
   readonly parsingLimits?: Partial<EmailParsingLimits>;
 }
 
-/** Stable per-message id for idempotent delivery; Cloudflare may retry a failed handler. */
+/** Stable per-message id for idempotent notifications; Cloudflare may retry a failed handler. */
 function eventId(message: InboundEmail, parsedMessageId: string | null): string {
   return parsedMessageId ?? message.messageId ?? `no-message-id:${message.to}:${message.rawSize}`;
 }
 
 export function createInboundEmailProcessor({
   routing,
-  delivery,
+  notifications,
   now = () => new Date(),
   parsingLimits,
 }: InboundEmailProcessorDependencies): InboundEmailProcessor {
@@ -43,7 +43,7 @@ export function createInboundEmailProcessor({
         throw error;
       }
 
-      const result = await delivery.deliver(
+      const result = await notifications.send(
         {
           eventId: eventId(message, parsed.messageId),
           identityId: decision.identity.id,
@@ -58,7 +58,7 @@ export function createInboundEmailProcessor({
 
       return {
         status: "accepted",
-        delivery: result.status,
+        notifications: result.status,
         destinationCount: decision.destinations.length,
       };
     },

@@ -3,7 +3,7 @@
 
   import { Alert, AlertDescription, AlertTitle } from "$lib/components/ui/alert";
   import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "$lib/components/ui/card";
-  import DeliveryAttemptList from "$lib/features/delivery/components/delivery-attempt-list.svelte";
+  import NotificationAttemptList from "$lib/features/notifications/components/notification-attempt-list.svelte";
   import DomainSetup from "$lib/features/domain/components/domain-setup.svelte";
   import type { DomainFormState } from "$lib/features/domain/types";
   import DestinationOverview from "$lib/features/identity/components/destination-overview.svelte";
@@ -74,15 +74,15 @@
     </div>
   </section>
 
-  {#if data.deliveryError}
+  {#if data.notificationError}
     <Alert variant="destructive">
-      <AlertTitle>Unable to load delivery activity</AlertTitle>
-      <AlertDescription>{data.deliveryError}</AlertDescription>
+      <AlertTitle>Unable to load notifications</AlertTitle>
+      <AlertDescription>{data.notificationError}</AlertDescription>
     </Alert>
   {/if}
 
-  <DeliveryAttemptList
-    attempts={data.deliveryAttempts}
+  <NotificationAttemptList
+    attempts={data.notificationAttempts}
     identities={data.identities}
     destinations={data.destinations}
   />

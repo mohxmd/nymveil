@@ -12,14 +12,14 @@ import {
   requireSession,
   type RateLimiter,
 } from "./middleware";
-import { createDeliveryRouter } from "./modules/delivery";
-import type { DeliveryService } from "./modules/delivery/service";
 import { createDestinationRouter } from "./modules/destination";
 import type { DestinationService } from "./modules/destination/service";
 import { createDomainRouter } from "./modules/domain";
 import type { DomainService } from "./modules/domain/service";
 import { createIdentityRouter } from "./modules/identity";
 import type { IdentityService } from "./modules/identity/service";
+import { createNotificationRouter } from "./modules/notification";
+import type { NotificationService } from "./modules/notification/service";
 
 export interface AppDependencies {
   auth: AuthInstance;
@@ -30,7 +30,7 @@ export interface AppDependencies {
   identities: IdentityService;
   domains: DomainService;
   destinations: DestinationService;
-  deliveries: DeliveryService;
+  notifications: NotificationService;
 }
 
 export function createApp({
@@ -42,7 +42,7 @@ export function createApp({
   identities,
   domains,
   destinations,
-  deliveries,
+  notifications,
 }: AppDependencies) {
   const app = createRouter();
 
@@ -77,7 +77,7 @@ export function createApp({
     )
     .route("/api/domains", createDomainRouter(domains))
     .route("/api", createDestinationRouter(destinations))
-    .route("/api", createDeliveryRouter(deliveries));
+    .route("/api", createNotificationRouter(notifications));
 
   configOpenApi(app);
 

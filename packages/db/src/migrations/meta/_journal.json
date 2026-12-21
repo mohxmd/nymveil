@@ -36,6 +36,20 @@
       "when": 1797575743770,
       "tag": "0004_nice_cloak",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797852163391,
+      "tag": "0005_create_notification_attempt",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797852176814,
+      "tag": "0006_drop_delivery_attempt",
+      "breakpoints": true
     }
   ]
 }

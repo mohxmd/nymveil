@@ -1,5 +1,5 @@
 import type {
-  DeliveryFailureCode,
+  NotificationFailureCode,
   DestinationRecord,
   InboundRoutingDecision,
   InboundRoutingRejectionReason,
@@ -27,7 +27,7 @@ export type InboundEmailOutcome =
   | { readonly status: "unparseable"; readonly code: InboundEmailParseErrorCode }
   | {
       readonly status: "accepted";
-      readonly delivery: DeliveryOverallStatus;
+      readonly notifications: NotificationOverallStatus;
       readonly destinationCount: number;
     };
 
@@ -39,7 +39,7 @@ export interface InboundRoutingPort {
   route(input: { recipient: string }): Promise<InboundRoutingDecision>;
 }
 
-export interface DeliveryEvent {
+export interface NotificationEvent {
   identityAddress: string;
   identityLabel: string;
   receivedAt: Date;
@@ -47,22 +47,26 @@ export interface DeliveryEvent {
   subject?: string | null;
 }
 
-export interface DeliveryRequest extends DeliveryEvent {
+export interface NotificationRequest extends NotificationEvent {
   eventId: string;
   identityId: string;
 }
 
-export type DeliveryOverallStatus = "succeeded" | "partially_failed" | "failed" | "deduplicated";
+export type NotificationOverallStatus =
+  | "succeeded"
+  | "partially_failed"
+  | "failed"
+  | "deduplicated";
 
-export interface InboundDeliveryPort {
-  deliver(
-    event: DeliveryRequest,
+export interface InboundNotificationPort {
+  send(
+    event: NotificationRequest,
     destinations: readonly DestinationRecord[],
-  ): Promise<{ status: DeliveryOverallStatus }>;
+  ): Promise<{ status: NotificationOverallStatus }>;
 }
 
 /** Sends one event to one destination. Resolves `null` on success, otherwise why it failed. */
 export type DestinationNotifier = (
-  event: DeliveryEvent,
+  event: NotificationEvent,
   destination: DestinationRecord,
-) => Promise<DeliveryFailureCode | null>;
+) => Promise<NotificationFailureCode | null>;

@@ -1,8 +1,8 @@
-/** Default batch size and 30-day retention windows for expired identities and delivery metadata. */
+/** Default batch size and 30-day retention windows for expired identities and notification attempts. */
 export const defaultCleanupPolicy = {
   batchSize: 100,
   expiredIdentityRetentionMs: 30 * 24 * 60 * 60 * 1000,
-  deliveryMetadataRetentionMs: 30 * 24 * 60 * 60 * 1000,
+  notificationRetentionMs: 30 * 24 * 60 * 60 * 1000,
 } as const;
 
 export type CleanupPolicy = {
@@ -12,7 +12,7 @@ export type CleanupPolicy = {
 export interface CleanupRunResult {
   expiredIdentityCount: number;
   deletedIdentityCount: number;
-  deletedDeliveryMetadataCount: number;
+  deletedNotificationAttemptCount: number;
 }
 
 export function resolveCleanupPolicy(overrides?: Partial<CleanupPolicy>): CleanupPolicy {

@@ -1,103 +1,201 @@
-import type { DestinationCredentialStore } from "#modules/destination/credentials";
+import { and, eq } from "drizzle-orm";
+
+import { encodeHex, sha256 } from "#lib/crypto";
 import {
-  discordDestinationConfiguration,
-  telegramDestinationConfiguration,
-} from "#modules/destination/provider-config";
-import type { DeliveryFailureCode, DestinationRecord } from "@nymveil/core";
-import {
-  NotificationClient,
-  type NotificationPayload,
-  type NotificationResult,
-} from "@nymveil/notifications";
+  NymveilError,
+  type NotificationAttemptRecord,
+  type NotificationFailureCode,
+  type DestinationRecord,
+} from "@nymveil/core";
+import { notificationAttempt, type Database } from "@nymveil/db";
 
-import type { DeliveryEvent, DestinationNotifier } from "./types";
+import type { NotificationOverallStatus, NotificationRequest, DestinationNotifier } from "./types";
 
-const retryPolicy = {
-  defaultRetries: 2,
-  defaultRetryDelay: 250,
-  defaultTimeout: 5_000,
-} as const;
+export type NotificationOutcomeStatus = "succeeded" | "failed" | "duplicate";
 
-export function createDestinationNotifier(
-  credentials: Pick<DestinationCredentialStore, "get">,
-): DestinationNotifier {
-  return async (event, destination) => {
-    const client = await createClient(destination, credentials);
-    if (!client) return "configuration_error";
+export interface NotificationOutcome {
+  destinationId: string;
+  provider: DestinationRecord["provider"];
+  status: NotificationOutcomeStatus;
+  attempt: NotificationAttemptRecord | null;
+}
 
-    const [result] = await client.send(toNotificationPayload(event), {
-      channels: [destination.provider],
-    });
-    if (!result) return "provider_rejected";
-    return result.success ? null : classifyFailure(result);
-  };
+interface NotificationOrchestrationResult {
+  status: NotificationOverallStatus;
+  outcomes: NotificationOutcome[];
+}
+
+export interface NotificationAttemptStore {
+  findByNotificationKey(notificationKey: string): Promise<NotificationAttemptRecord | null>;
+  /** Claims the notification key; resolves `null` if another worker already claimed it. */
+  create(attempt: NotificationAttemptRecord): Promise<NotificationAttemptRecord | null>;
+  update(attempt: NotificationAttemptRecord): Promise<NotificationAttemptRecord>;
+}
+
+export interface NotificationOrchestratorDependencies {
+  readonly attemptStore: NotificationAttemptStore;
+  readonly notify: DestinationNotifier;
+  readonly now?: () => Date;
+  readonly generateId?: () => string;
 }
 
 /**
- * Builds a client from a destination's decrypted credentials. Stored configs are
- * re-validated because they may predate the current schema; invalid ones resolve to `null`.
+ * Idempotency key for one message, identity, and destination. Hashed because the
+ * Message-ID is sender-controlled and unbounded; the identity is included so one
+ * email addressed to two aliases notifies for each of them.
  */
-async function createClient(
-  destination: DestinationRecord,
-  credentials: Pick<DestinationCredentialStore, "get">,
-): Promise<NotificationClient | null> {
-  if (!destination.targetRef) return null;
-
-  switch (destination.provider) {
-    case "discord": {
-      const parsed = discordDestinationConfiguration.safeParse(
-        await credentials.get(destination.id),
-      );
-      if (!parsed.success) return null;
-      return new NotificationClient({ ...retryPolicy, discord: parsed.data });
-    }
-    case "telegram": {
-      const parsed = telegramDestinationConfiguration.safeParse(
-        await credentials.get(destination.id),
-      );
-      if (!parsed.success) return null;
-      return new NotificationClient({
-        ...retryPolicy,
-        telegram: { ...parsed.data, chatId: destination.targetRef },
-      });
-    }
-    default:
-      return null;
-  }
+export async function createNotificationKey(
+  eventId: string,
+  identityId: string,
+  destinationId: string,
+): Promise<string> {
+  return encodeHex(await sha256(`${eventId}\n${identityId}\n${destinationId}`));
 }
 
-/** Best-effort classification of provider error text into a stable, storable code. */
-export function classifyFailure(result: NotificationResult): DeliveryFailureCode {
-  const error = result.error?.toLowerCase() ?? "";
-
-  if (error.includes("not configured") || error.includes("configuration")) {
-    return "configuration_error";
-  }
-  if (error.includes("rate") || error.includes("429")) {
-    return "provider_rate_limited";
-  }
-  if (error.includes("timeout")) {
-    return "provider_timeout";
-  }
-  if (error.includes("unavailable") || error.includes("503")) {
-    return "provider_unavailable";
-  }
-  if (error.includes("reject") || error.includes("invalid")) {
-    return "provider_rejected";
-  }
-  return "transport_error";
-}
-
-/** Metadata only: never includes the message body. */
-export function toNotificationPayload(event: DeliveryEvent): NotificationPayload {
+export function createNotificationAttemptStore(db: Database): NotificationAttemptStore {
   return {
-    title: "New email received",
-    message: `A message was received for ${event.identityLabel} (${event.identityAddress}).`,
-    metadata: {
-      address: event.identityAddress,
-      ...(event.sender && { sender: event.sender }),
-      ...(event.subject && { subject: event.subject }),
-      receivedAt: event.receivedAt.toISOString(),
+    async findByNotificationKey(notificationKey) {
+      const [row] = await db
+        .select()
+        .from(notificationAttempt)
+        .where(eq(notificationAttempt.notificationKey, notificationKey))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async create(record) {
+      const [row] = await db
+        .insert(notificationAttempt)
+        .values(record)
+        .onConflictDoNothing({ target: notificationAttempt.notificationKey })
+        .returning();
+      return row ?? null;
+    },
+
+    async update(record) {
+      const [row] = await db
+        .update(notificationAttempt)
+        .set({
+          status: record.status,
+          attemptedAt: record.attemptedAt,
+          completedAt: record.completedAt,
+          errorCode: record.errorCode,
+          updatedAt: record.updatedAt,
+        })
+        .where(
+          and(eq(notificationAttempt.id, record.id), eq(notificationAttempt.userId, record.userId)),
+        )
+        .returning();
+
+      if (!row) {
+        throw new NymveilError("not_found", "The notification attempt was not found.");
+      }
+      return row;
+    },
+  };
+}
+
+function overallStatus(outcomes: NotificationOutcome[]): NotificationOverallStatus {
+  if (outcomes.length === 0) return "failed";
+  if (outcomes.every((outcome) => outcome.status === "duplicate")) return "deduplicated";
+
+  const succeeded = outcomes.some((outcome) => outcome.status === "succeeded");
+  const failed = outcomes.some((outcome) => outcome.status === "failed");
+
+  if (succeeded && failed) return "partially_failed";
+  if (succeeded) return "succeeded";
+  return "failed";
+}
+
+export function createNotificationOrchestrator({
+  attemptStore,
+  notify,
+  now = () => new Date(),
+  generateId = () => crypto.randomUUID(),
+}: NotificationOrchestratorDependencies) {
+  async function notifyDestination(
+    event: NotificationRequest,
+    destination: DestinationRecord,
+  ): Promise<NotificationOutcome> {
+    const outcome = (
+      status: NotificationOutcomeStatus,
+      attempt: NotificationAttemptRecord | null,
+    ): NotificationOutcome => ({
+      destinationId: destination.id,
+      provider: destination.provider,
+      status,
+      attempt,
+    });
+
+    const key = await createNotificationKey(event.eventId, event.identityId, destination.id);
+    const existing = await attemptStore.findByNotificationKey(key);
+    if (existing) return outcome("duplicate", existing);
+
+    // Claim the key before sending so concurrent Worker retries never double-send.
+    const startedAt = now();
+    const attempt = await attemptStore.create({
+      id: generateId(),
+      notificationKey: key,
+      userId: destination.userId,
+      identityId: event.identityId,
+      destinationId: destination.id,
+      provider: destination.provider,
+      status: "pending",
+      attemptedAt: startedAt,
+      completedAt: null,
+      errorCode: null,
+      createdAt: startedAt,
+      updatedAt: startedAt,
+    });
+
+    if (!attempt) {
+      return outcome("duplicate", await attemptStore.findByNotificationKey(key));
+    }
+
+    let errorCode: NotificationFailureCode | null = null;
+    // Dashboard destinations have no transport; the recorded attempt is what the UI shows.
+    if (destination.provider !== "dashboard") {
+      try {
+        errorCode = await notify(event, destination);
+      } catch {
+        errorCode = "transport_error";
+      }
+    }
+
+    const completedAt = now();
+    const status = errorCode === null ? "succeeded" : "failed";
+    const record = await attemptStore.update({
+      ...attempt,
+      status,
+      completedAt,
+      errorCode,
+      updatedAt: completedAt,
+    });
+    return outcome(status, record);
+  }
+
+  return {
+    async send(
+      event: NotificationRequest,
+      destinations: readonly DestinationRecord[],
+    ): Promise<NotificationOrchestrationResult> {
+      const outcomes = await Promise.all(
+        destinations.map(async (destination): Promise<NotificationOutcome> => {
+          try {
+            return await notifyDestination(event, destination);
+          } catch {
+            // Isolate failures so one broken destination never blocks the others.
+            return {
+              destinationId: destination.id,
+              provider: destination.provider,
+              status: "failed",
+              attempt: null,
+            };
+          }
+        }),
+      );
+
+      return { status: overallStatus(outcomes), outcomes };
     },
   };
 }

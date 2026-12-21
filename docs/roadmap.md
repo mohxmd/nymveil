@@ -25,8 +25,8 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Telegram and Discord notifications with encrypted credentials and
   escaped sender text
 - ✅ Idempotent notification attempts with isolated failures
-- 🔨 Rename `delivery` to `notification` across code and schema, freeing
-  "delivery" for the inbox and outbound work
+- ✅ Notification attempts named `notification`, freeing "delivery" for the
+  inbox and outbound work
 - ⬜ Message storage: metadata in the database, raw message and attachments in
   R2, encrypted
 - ⬜ Unified inbox in the dashboard

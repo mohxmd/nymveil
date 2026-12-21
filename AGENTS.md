@@ -22,7 +22,7 @@ apps/server/src/
   index.ts      Worker entry point: wires dependencies, exports fetch/email/scheduled
   app.ts        Hono app: middleware and module routers
   modules/      One folder per HTTP feature: model.ts, routes.ts, service.ts, index.ts
-  inbound/      Inbound email pipeline: adapter → routing → parser → delivery
+  inbound/      Inbound email pipeline: adapter → routing → parser → notifications
   jobs/         Scheduled jobs
   lib/          Helpers with no domain knowledge (crypto, streams, errors)
   middleware/   Auth and rate limiting

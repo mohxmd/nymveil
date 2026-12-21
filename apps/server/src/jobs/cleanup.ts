@@ -2,7 +2,7 @@ import { and, asc, eq, inArray, lte } from "drizzle-orm";
 import { createLogger } from "evlog";
 
 import { resolveCleanupPolicy, type CleanupPolicy, type CleanupRunResult } from "@nymveil/core";
-import { deliveryAttempt, identity, type Database } from "@nymveil/db";
+import { notificationAttempt, identity, type Database } from "@nymveil/db";
 
 // D1 accepts at most 100 bound parameters per query, and the expiry UPDATE binds
 // a few values beyond its id list.
@@ -27,7 +27,7 @@ export function createScheduledCleanupHandler({ db }: CleanupHandlerDependencies
   };
 }
 
-/** Materializes due expirations and prunes old expired identities and completed delivery logs (never torched tombstones). */
+/** Materializes due expirations and prunes old expired identities and completed notification attempts (never torched tombstones). */
 export async function runExpirationCleanup(
   db: Database,
   options: { now?: () => Date; policy?: Partial<CleanupPolicy> } = {},
@@ -74,28 +74,28 @@ export async function runExpirationCleanup(
     await db.delete(identity).where(inArray(identity.id, expiredIds));
   }
 
-  const deliveryCutoff = new Date(current.getTime() - policy.deliveryMetadataRetentionMs);
-  // Keep pending rows intact so in-flight deliveries are never orphaned.
+  const notificationCutoff = new Date(current.getTime() - policy.notificationRetentionMs);
+  // Keep pending rows intact so in-flight notifications are never orphaned.
   const completedToDelete = await db
-    .select({ id: deliveryAttempt.id })
-    .from(deliveryAttempt)
+    .select({ id: notificationAttempt.id })
+    .from(notificationAttempt)
     .where(
       and(
-        inArray(deliveryAttempt.status, ["succeeded", "failed"]),
-        lte(deliveryAttempt.completedAt, deliveryCutoff),
+        inArray(notificationAttempt.status, ["succeeded", "failed"]),
+        lte(notificationAttempt.completedAt, notificationCutoff),
       ),
     )
-    .orderBy(asc(deliveryAttempt.completedAt), asc(deliveryAttempt.id))
+    .orderBy(asc(notificationAttempt.completedAt), asc(notificationAttempt.id))
     .limit(policy.batchSize);
 
   const attemptIds = completedToDelete.map((row) => row.id);
   if (attemptIds.length > 0) {
-    await db.delete(deliveryAttempt).where(inArray(deliveryAttempt.id, attemptIds));
+    await db.delete(notificationAttempt).where(inArray(notificationAttempt.id, attemptIds));
   }
 
   return {
     expiredIdentityCount: expired.length,
     deletedIdentityCount: expiredIds.length,
-    deletedDeliveryMetadataCount: attemptIds.length,
+    deletedNotificationAttemptCount: attemptIds.length,
   };
 }

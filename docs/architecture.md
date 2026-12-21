@@ -58,17 +58,17 @@ and an interactive reference at `/docs`.
 ### Inbound email
 
 ```text
-cloudflare-adapter ──> processor ──> routing  (identity active? owned domain? destinations?)
+cloudflare-adapter ──> processor ──> routing        (identity active? owned domain? destinations?)
                            │
-                           ├──> parser    (headers only, strict size limits)
-                           └──> delivery  (one attempt per destination) ──> notifications
+                           ├──> parser         (headers only, strict size limits)
+                           └──> notifications  (one attempt per destination) ──> notifier
 ```
 
 1. The adapter normalizes the Cloudflare message.
 2. Routing loads the identity and lets `core` decide. Unknown, expired, and
    torched identities are rejected **before** the message body is read.
 3. The parser reads headers within size, header, and MIME nesting limits.
-4. Delivery claims a hashed idempotency key per message, identity, and
+4. Notifications claim a hashed idempotency key per message, identity, and
    destination before sending, so Worker retries never notify twice. One
    failing destination never blocks the others.
 5. Each provider gets two bounded retries with a five-second timeout for
@@ -89,7 +89,7 @@ period, and never deletes torched identities.
 ```text
 user ─┬─< domain ──< identity ──< identity_destination >── destination ─┐
       │                  │                                                │
-      └──────────────────┴──< delivery_attempt (per identity × destination)
+      └──────────────────┴──< notification_attempt (per identity × destination)
                                                 destination_configuration ┘ (encrypted)
 ```
 
@@ -100,7 +100,7 @@ user ─┬─< domain ──< identity ──< identity_destination >── des
 | `destination`               | Where messages go: dashboard, Discord, Telegram        |
 | `destination_configuration` | Provider credentials, AES-256-GCM encrypted            |
 | `identity_destination`      | Which destinations each identity uses                  |
-| `delivery_attempt`          | Notification outcome per message and destination       |
+| `notification_attempt`      | Notification outcome per message and destination       |
 
 The schema in `packages/db/src/schema` is the source of truth.
 

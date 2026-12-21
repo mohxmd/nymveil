@@ -2,15 +2,15 @@ import { describe, expect, test } from "bun:test";
 
 import type { AuthSession } from "#lib/router";
 import { createTestApp, testSession } from "#tests/_helpers";
-import type { DeliveryAttemptRecord } from "@nymveil/core";
+import type { NotificationAttemptRecord } from "@nymveil/core";
 
-import type { DeliveryService } from "./service";
+import type { NotificationService } from "./service";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
-const attempt: DeliveryAttemptRecord = {
+const attempt: NotificationAttemptRecord = {
   id: "attempt-1",
-  deliveryKey: "message-1:destination-1",
+  notificationKey: "message-1:destination-1",
   userId: "user-1",
   identityId: "identity-1",
   destinationId: "destination-1",
@@ -23,29 +23,31 @@ const attempt: DeliveryAttemptRecord = {
   updatedAt: now,
 };
 
-function createDeliveryApp(
-  listRecentAttempts: DeliveryService["listRecentAttempts"] = async () => [attempt],
+function createNotificationApp(
+  listRecentAttempts: NotificationService["listRecentAttempts"] = async () => [attempt],
   session: AuthSession | null = testSession,
 ) {
   return createTestApp({
     session,
-    deliveries: { listRecentAttempts },
+    notifications: { listRecentAttempts },
   });
 }
 
-describe("delivery metadata routes", () => {
+describe("notification attempt routes", () => {
   test("rejects unauthenticated requests", async () => {
-    const response = await createDeliveryApp(undefined, null).request("/api/delivery-attempts");
+    const response = await createNotificationApp(undefined, null).request(
+      "/api/notification-attempts",
+    );
 
     expect(response.status).toBe(401);
   });
 
-  test("returns safe delivery metadata for the authenticated user", async () => {
+  test("returns safe notification metadata for the authenticated user", async () => {
     let received: { userId: string; limit: number } | undefined;
-    const response = await createDeliveryApp(async (userId, limit) => {
+    const response = await createNotificationApp(async (userId, limit) => {
       received = { userId, limit: limit ?? 50 };
       return [attempt];
-    }).request("/api/delivery-attempts?limit=2");
+    }).request("/api/notification-attempts?limit=2");
 
     expect(response.status).toBe(200);
     expect(received).toEqual({ userId: "user-1", limit: 2 });
@@ -66,7 +68,7 @@ describe("delivery metadata routes", () => {
   });
 
   test("rejects invalid query parameters with a safe error", async () => {
-    const response = await createDeliveryApp().request("/api/delivery-attempts?limit=101");
+    const response = await createNotificationApp().request("/api/notification-attempts?limit=101");
 
     expect(response.status).toBe(400);
     const body = (await response.json()) as { error: { code: string; message: string } };

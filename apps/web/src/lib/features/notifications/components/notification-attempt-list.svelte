@@ -2,21 +2,21 @@
   import { Badge } from "$lib/components/ui/badge";
   import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "$lib/components/ui/card";
   import type { Destination, Identity } from "$lib/features/identity/types";
-  import type { DeliveryAttempt, DeliveryAttemptStatus, DeliveryFailureCode } from "../types";
+  import type { NotificationAttempt, NotificationAttemptStatus, NotificationFailureCode } from "../types";
 
   let {
     attempts,
     identities,
     destinations,
   }: {
-    attempts: DeliveryAttempt[];
+    attempts: NotificationAttempt[];
     identities: Identity[];
     destinations: Destination[];
   } = $props();
 
-  const statusLabels: Record<DeliveryAttemptStatus, string> = {
+  const statusLabels: Record<NotificationAttemptStatus, string> = {
     pending: "Pending",
-    succeeded: "Delivered",
+    succeeded: "Sent",
     failed: "Failed",
   };
 
@@ -26,14 +26,14 @@
     failed: "destructive",
   } as const;
 
-  const failureMessages: Record<DeliveryFailureCode, string> = {
+  const failureMessages: Record<NotificationFailureCode, string> = {
     configuration_error: "Provider configuration is unavailable.",
-    provider_rejected: "The provider rejected the delivery.",
-    provider_rate_limited: "The provider rate-limited the delivery.",
+    provider_rejected: "The provider rejected the notification.",
+    provider_rate_limited: "The provider rate-limited the notification.",
     provider_timeout: "The provider timed out.",
     provider_unavailable: "The provider was unavailable.",
-    transport_error: "A transport error prevented delivery.",
-    unknown: "The delivery failed for an unknown reason.",
+    transport_error: "A transport error prevented the notification.",
+    unknown: "The notification failed for an unknown reason.",
   };
 
   const identityById = $derived(new Map(identities.map((identity) => [identity.id, identity])));
@@ -55,12 +55,12 @@
 
 <Card>
   <CardHeader>
-    <CardTitle>Recent delivery activity</CardTitle>
-    <CardDescription>Delivery metadata only. Message content is not shown here.</CardDescription>
+    <CardTitle>Recent notifications</CardTitle>
+    <CardDescription>Notification metadata only. Message content is not shown here.</CardDescription>
   </CardHeader>
   <CardContent>
     {#if attempts.length === 0}
-      <p class="text-sm text-muted-foreground">No delivery attempts have been recorded yet.</p>
+      <p class="text-sm text-muted-foreground">No notifications have been sent yet.</p>
     {:else}
       <div class="grid gap-3">
         {#each attempts as attempt (attempt.id)}

@@ -2,12 +2,12 @@ import { describe, expect, test } from "bun:test";
 
 import { createInboundRouting } from "#inbound/routing";
 import { runExpirationCleanup } from "#jobs/cleanup";
-import { createDeliveryService } from "#modules/delivery/service";
 import { createDestinationCredentialStore } from "#modules/destination/credentials";
 import { createDestinationService } from "#modules/destination/service";
 import { createDomainService } from "#modules/domain/service";
 import { createIdentityService } from "#modules/identity/service";
-import { deliveryAttempt, destination, identity, user } from "@nymveil/db";
+import { createNotificationService } from "#modules/notification/service";
+import { notificationAttempt, destination, identity, user } from "@nymveil/db";
 import { createTestDb } from "@nymveil/db/testing";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
@@ -42,7 +42,7 @@ describe("server services integration", () => {
       generateLocalPart: () => (localPartIndex++ === 0 ? "githubk7x2" : "githubk7x3"),
     });
     const destinations = createDestinationService(db, { credentials, now: () => current });
-    const deliveries = createDeliveryService(db);
+    const notifications = createNotificationService(db);
 
     const provisioned = await domains.create("user-1", "Example.COM.");
     expect(provisioned.domain.status).toBe("pending");
@@ -74,9 +74,9 @@ describe("server services integration", () => {
     const accepted = await routing.route({ recipient: "GitHubK7X2@example.com" });
     expect(accepted).toMatchObject({ accepted: true, destinations: [{ id: dash.id }] });
 
-    await db.insert(deliveryAttempt).values({
+    await db.insert(notificationAttempt).values({
       id: "attempt-1",
-      deliveryKey: "msg-1:dash",
+      notificationKey: "msg-1:dash",
       userId: "user-1",
       identityId: permanentIdentity.id,
       destinationId: dash.id,
@@ -85,7 +85,7 @@ describe("server services integration", () => {
       attemptedAt: current,
       completedAt: current,
     });
-    expect(await deliveries.listRecentAttempts("user-1", 10)).toHaveLength(1);
+    expect(await notifications.listRecentAttempts("user-1", 10)).toHaveLength(1);
 
     // Advance past expiration and confirm routing rejects + cleanup materializes & purges.
     current = new Date("2026-10-01T12:00:00.000Z");
@@ -98,7 +98,7 @@ describe("server services integration", () => {
     expect(firstCleanup).toEqual({
       expiredIdentityCount: 1,
       deletedIdentityCount: 1,
-      deletedDeliveryMetadataCount: 1,
+      deletedNotificationAttemptCount: 1,
     });
     expect(await db.select().from(identity)).toHaveLength(1);
     expect(await db.select().from(destination)).toHaveLength(1);

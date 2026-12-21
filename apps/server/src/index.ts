@@ -8,11 +8,11 @@ import { createApp } from "./app";
 import { createWorkerEmailHandler } from "./inbound";
 import { createScheduledCleanupHandler } from "./jobs/cleanup";
 import { createCloudflareDomainVerifier } from "./lib/dns";
-import { createDeliveryService } from "./modules/delivery/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
 import { createDestinationService } from "./modules/destination/service";
 import { createDomainService } from "./modules/domain/service";
 import { createIdentityService } from "./modules/identity/service";
+import { createNotificationService } from "./modules/notification/service";
 
 // Values and bindings are validated before deploy by varlock and Alchemy (packages/infra).
 initLogger({ env: { service: "nymveil-server" } });
@@ -37,7 +37,7 @@ const app = createApp({
   identities: createIdentityService(db),
   domains: createDomainService(db, { verifier: createCloudflareDomainVerifier() }),
   destinations: createDestinationService(db, { credentials: destinationCredentials }),
-  deliveries: createDeliveryService(db),
+  notifications: createNotificationService(db),
 });
 
 const email = createWorkerEmailHandler({ db, credentials: destinationCredentials });

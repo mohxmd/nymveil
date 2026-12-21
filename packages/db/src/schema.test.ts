@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
-  deliveryAttempt,
+  notificationAttempt,
   destination,
   destinationConfiguration,
   domain,
@@ -62,7 +62,7 @@ describe("database schema and migrations", () => {
     ).rejects.toThrow();
   });
 
-  test("enforces SQLite CHECK constraints on lifecycle and delivery statuses", async () => {
+  test("enforces SQLite CHECK constraints on lifecycle and notification statuses", async () => {
     const db = await createSeededDb();
 
     await expect(
@@ -97,7 +97,7 @@ describe("database schema and migrations", () => {
     ).rejects.toThrow();
   });
 
-  test("enforces unique delivery keys and cascades destination configuration deletes", async () => {
+  test("enforces unique notification keys and cascades destination configuration deletes", async () => {
     const db = await createSeededDb();
     const now = new Date("2026-08-30T12:00:00.000Z");
 
@@ -134,9 +134,9 @@ describe("database schema and migrations", () => {
       createdAt: now,
     });
 
-    await db.insert(deliveryAttempt).values({
+    await db.insert(notificationAttempt).values({
       id: "attempt-1",
-      deliveryKey: "event-1:dest-1",
+      notificationKey: "event-1:dest-1",
       userId: "user-1",
       identityId: "identity-1",
       destinationId: "dest-1",
@@ -147,10 +147,10 @@ describe("database schema and migrations", () => {
 
     await expect(
       db
-        .insert(deliveryAttempt)
+        .insert(notificationAttempt)
         .values({
           id: "attempt-2",
-          deliveryKey: "event-1:dest-1",
+          notificationKey: "event-1:dest-1",
           userId: "user-1",
           identityId: "identity-1",
           destinationId: "dest-1",

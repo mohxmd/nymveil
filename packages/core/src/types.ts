@@ -10,10 +10,10 @@ export type BuiltInDestinationProvider = (typeof builtInDestinationProviders)[nu
 /** Open string union so future adapters do not require core type rewrites. */
 export type DestinationProvider = BuiltInDestinationProvider | (string & {});
 
-export const deliveryAttemptStatuses = ["pending", "succeeded", "failed"] as const;
-export type DeliveryAttemptStatus = (typeof deliveryAttemptStatuses)[number];
+export const notificationAttemptStatuses = ["pending", "succeeded", "failed"] as const;
+export type NotificationAttemptStatus = (typeof notificationAttemptStatuses)[number];
 
-export const deliveryFailureCodes = [
+export const notificationFailureCodes = [
   "configuration_error",
   "provider_rejected",
   "provider_rate_limited",
@@ -22,7 +22,7 @@ export const deliveryFailureCodes = [
   "transport_error",
   "unknown",
 ] as const;
-export type DeliveryFailureCode = (typeof deliveryFailureCodes)[number];
+export type NotificationFailureCode = (typeof notificationFailureCodes)[number];
 
 export interface DomainRecord {
   id: string;
@@ -67,17 +67,17 @@ export interface IdentityDestinationRecord {
   createdAt: Date;
 }
 
-export interface DeliveryAttemptRecord {
+export interface NotificationAttemptRecord {
   id: string;
-  deliveryKey: string;
+  notificationKey: string;
   userId: string;
   identityId: string;
   destinationId: string;
   provider: DestinationProvider;
-  status: DeliveryAttemptStatus;
+  status: NotificationAttemptStatus;
   attemptedAt: Date;
   completedAt: Date | null;
-  errorCode: DeliveryFailureCode | null;
+  errorCode: NotificationFailureCode | null;
   createdAt: Date;
   updatedAt: Date;
 }
