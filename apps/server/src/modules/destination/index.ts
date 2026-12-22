@@ -1,8 +1,8 @@
 /**
  * Destinations API module (`/api/destinations` & `/api/identities/{identityId}/destinations`).
  *
- * Manages where identity mail goes: the system-managed inbox plus Discord and Telegram
- * targets with encrypted secrets, and per-identity routing attachments. All routes require an authenticated session.
+ * Manages where identity mail goes: the system-managed inbox plus Discord, Telegram, and
+ * signed webhook targets with encrypted secrets, and per-identity routing attachments. All routes require an authenticated session.
  */
 import { createRouter } from "#lib/router";
 
@@ -17,8 +17,26 @@ export function createDestinationRouter(service: DestinationService) {
       return c.json({ destinations: items.map(serializeDestination) }, 200);
     })
     .openapi(routes.createDestinationRoute, async (c) => {
-      const created = await service.create(c.var.user.id, c.req.valid("json"));
-      return c.json({ destination: serializeDestination(created) }, 201);
+      const { destination, signingSecret } = await service.create(
+        c.var.user.id,
+        c.req.valid("json"),
+      );
+      if (signingSecret) c.header("Cache-Control", "no-store");
+      return c.json(
+        {
+          destination: serializeDestination(destination),
+          ...(signingSecret && { signingSecret }),
+        },
+        201,
+      );
+    })
+    .openapi(routes.rotateSigningSecretRoute, async (c) => {
+      const signingSecret = await service.rotateSigningSecret(
+        c.var.user.id,
+        c.req.valid("param").destinationId,
+      );
+      c.header("Cache-Control", "no-store");
+      return c.json({ signingSecret }, 200);
     })
     .openapi(routes.updateDestinationRoute, async (c) => {
       const updated = await service.update(

@@ -55,6 +55,9 @@ explicit discussion in the pull request.
 - Not-found and forbidden responses look the same, so identities cannot be
   enumerated.
 - Torched addresses are permanently invalid and never reused.
+- Webhook destinations must use a public HTTPS URL, checked when created and
+  again on every send. Each delivery is signed with a per-destination secret
+  that is generated server-side, shown once, stored encrypted, and rotatable.
 - Rate limits protect authentication and identity creation, and fail closed if
   the limiter is unavailable.
 

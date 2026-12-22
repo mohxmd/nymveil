@@ -25,7 +25,7 @@ export const createDestinationRoute = createRoute({
     body: jsonBody(DestinationModel.createBody),
   },
   responses: {
-    201: jsonContent(DestinationModel.destinationResponse, "Created destination"),
+    201: jsonContent(DestinationModel.createdDestinationResponse, "Created destination"),
     ...errorResponses(400, 401, 503),
   },
 });
@@ -42,6 +42,18 @@ export const updateDestinationRoute = createRoute({
   responses: {
     200: jsonContent(DestinationModel.destinationResponse, "Updated destination"),
     ...errorResponses(400, 401, 404),
+  },
+});
+
+export const rotateSigningSecretRoute = createRoute({
+  method: "post",
+  path: "/destinations/{destinationId}/signing-secret",
+  tags: ["Destinations"],
+  summary: "Rotate a webhook signing secret",
+  request: { params: DestinationModel.idParam },
+  responses: {
+    200: jsonContent(DestinationModel.signingSecretResponse, "New signing secret"),
+    ...errorResponses(400, 401, 404, 503),
   },
 });
 

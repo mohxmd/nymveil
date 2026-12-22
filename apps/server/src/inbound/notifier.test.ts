@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
 import type { DestinationRecord } from "@nymveil/core";
+import { generateWebhookSecret, verifyWebhook } from "@nymveil/notifications";
 
 import { classifyFailure, createDestinationNotifier, toNotificationPayload } from "./notifier";
 
 const event = {
+  eventId: "event-1",
+  identityId: "identity-1",
   identityAddress: "github-k7x2@example.com",
   identityLabel: "GitHub",
   receivedAt: new Date("2026-08-30T12:00:00.000Z"),
@@ -23,6 +26,8 @@ const discordDestination: DestinationRecord = {
   createdAt: event.receivedAt,
   updatedAt: event.receivedAt,
 };
+
+const delivery = { id: "attempt-1" };
 
 const discordConfig = { webhookUrl: "https://discord.com/api/webhooks/1/token" };
 
@@ -54,7 +59,7 @@ describe("destination notifier", () => {
     const requests = mockFetch();
     const notify = createDestinationNotifier({ get: async () => discordConfig });
 
-    await expect(notify(event, discordDestination)).resolves.toBeNull();
+    await expect(notify(event, discordDestination, delivery)).resolves.toBeNull();
     expect(requests).toHaveLength(1);
     expect(requests[0]?.url).toBe(discordConfig.webhookUrl);
   });
@@ -63,7 +68,7 @@ describe("destination notifier", () => {
     const requests = mockFetch();
     const notify = createDestinationNotifier({ get: async () => null });
 
-    await expect(notify(event, discordDestination)).resolves.toBe("configuration_error");
+    await expect(notify(event, discordDestination, delivery)).resolves.toBe("configuration_error");
     expect(requests).toHaveLength(0);
   });
 
@@ -73,7 +78,7 @@ describe("destination notifier", () => {
       get: async () => ({ webhookUrl: "https://attacker.example.test/api/webhooks/1" }),
     });
 
-    await expect(notify(event, discordDestination)).resolves.toBe("configuration_error");
+    await expect(notify(event, discordDestination, delivery)).resolves.toBe("configuration_error");
     expect(requests).toHaveLength(0);
   });
 
@@ -86,10 +91,10 @@ describe("destination notifier", () => {
       },
     });
 
-    await expect(notify(event, { ...discordDestination, provider: "pager" })).resolves.toBe(
-      "configuration_error",
-    );
-    await expect(notify(event, { ...discordDestination, targetRef: null })).resolves.toBe(
+    await expect(
+      notify(event, { ...discordDestination, provider: "pager" }, delivery),
+    ).resolves.toBe("configuration_error");
+    await expect(notify(event, { ...discordDestination, targetRef: null }, delivery)).resolves.toBe(
       "configuration_error",
     );
     expect(credentialReads).toBe(0);
@@ -99,7 +104,7 @@ describe("destination notifier", () => {
     mockFetch(() => new Response("Invalid Webhook Token", { status: 401 }));
     const notify = createDestinationNotifier({ get: async () => discordConfig });
 
-    await expect(notify(event, discordDestination)).resolves.toBe("provider_rejected");
+    await expect(notify(event, discordDestination, delivery)).resolves.toBe("provider_rejected");
   });
 
   test("passes Telegram options through and always sends plain text", async () => {
@@ -121,6 +126,7 @@ describe("destination notifier", () => {
         provider: "telegram",
         targetRef: "chat-1",
       },
+      delivery,
     );
 
     expect(result).toBeNull();
@@ -188,5 +194,86 @@ describe("toNotificationPayload", () => {
         receivedAt: "2026-08-30T12:00:00.000Z",
       },
     });
+  });
+});
+
+describe("webhook destinations", () => {
+  const webhookDestination: DestinationRecord = {
+    ...discordDestination,
+    id: "destination-webhook",
+    provider: "webhook",
+    targetRef: "hooks.example.com",
+  };
+
+  function captureRaw() {
+    const requests: { url: string; headers: Headers; body: string }[] = [];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      requests.push({
+        url: String(input),
+        headers: new Headers(init?.headers),
+        body: String(init?.body),
+      });
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+    return requests;
+  }
+
+  test("posts a signed message.received event keyed by the attempt id", async () => {
+    const requests = captureRaw();
+    const signingSecret = generateWebhookSecret();
+    const notify = createDestinationNotifier({
+      get: async () => ({ url: "https://hooks.example.com/nymveil", signingSecret }),
+    });
+
+    await expect(
+      notify({ ...event, verificationCode: "123456" }, webhookDestination, delivery),
+    ).resolves.toBeNull();
+
+    const [request] = requests;
+    if (!request) throw new Error("no request was sent");
+    expect(request.url).toBe("https://hooks.example.com/nymveil");
+    expect(request.headers.get("webhook-id")).toBe("attempt-1");
+    expect(await verifyWebhook(signingSecret, request.headers, request.body)).toBe(true);
+    expect(JSON.parse(request.body)).toEqual({
+      type: "message.received",
+      timestamp: "2026-08-30T12:00:00.000Z",
+      data: {
+        identity: { id: "identity-1", address: "github-k7x2@example.com", label: "GitHub" },
+        message: {
+          from: "noreply@example.test",
+          subject: "Welcome",
+          receivedAt: "2026-08-30T12:00:00.000Z",
+        },
+        // Not opted in, so the code stays out.
+        verificationCode: null,
+      },
+    });
+  });
+
+  test("includes the code only when the destination opts in", async () => {
+    const requests = captureRaw();
+    const notify = createDestinationNotifier({
+      get: async () => ({
+        url: "https://hooks.example.com/nymveil",
+        signingSecret: generateWebhookSecret(),
+      }),
+    });
+
+    await notify(
+      { ...event, verificationCode: "123456" },
+      { ...webhookDestination, includeVerificationCode: true },
+      delivery,
+    );
+    expect(JSON.parse(requests[0]?.body ?? "{}").data.verificationCode).toBe("123456");
+  });
+
+  test("a stored config pointing at a private host is a configuration error", async () => {
+    const requests = captureRaw();
+    const notify = createDestinationNotifier({
+      get: async () => ({ url: "https://10.0.0.1/x", signingSecret: generateWebhookSecret() }),
+    });
+
+    await expect(notify(event, webhookDestination, delivery)).resolves.toBe("configuration_error");
+    expect(requests).toHaveLength(0);
   });
 });

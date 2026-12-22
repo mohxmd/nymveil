@@ -2,6 +2,7 @@ import type { DestinationCredentialStore } from "#modules/destination/credential
 import {
   discordDestinationConfiguration,
   telegramDestinationConfiguration,
+  webhookDestinationConfiguration,
 } from "#modules/destination/provider-config";
 import type { NotificationFailureCode, DestinationRecord } from "@nymveil/core";
 import {
@@ -10,7 +11,7 @@ import {
   type NotificationResult,
 } from "@nymveil/notifications";
 
-import type { NotificationEvent, DestinationNotifier } from "./types";
+import type { DestinationNotifier, NotificationEvent, NotificationRequest } from "./types";
 
 const retryPolicy = {
   defaultRetries: 2,
@@ -21,13 +22,12 @@ const retryPolicy = {
 export function createDestinationNotifier(
   credentials: Pick<DestinationCredentialStore, "get">,
 ): DestinationNotifier {
-  return async (event, destination) => {
-    const client = await createClient(destination, credentials);
+  return async (event, destination, delivery) => {
+    const client = await createClient(event, destination, credentials);
     if (!client) return "configuration_error";
 
-    const [result] = await client.send(toNotificationPayload(event, destination), {
-      channels: [destination.provider],
-    });
+    const payload = { ...toNotificationPayload(event, destination), id: delivery.id };
+    const [result] = await client.send(payload, { channels: [destination.provider] });
     if (!result) return "provider_rejected";
     return result.success ? null : classifyFailure(result);
   };
@@ -38,6 +38,7 @@ export function createDestinationNotifier(
  * re-validated because they may predate the current schema; invalid ones resolve to `null`.
  */
 async function createClient(
+  event: NotificationRequest,
   destination: DestinationRecord,
   credentials: Pick<DestinationCredentialStore, "get">,
 ): Promise<NotificationClient | null> {
@@ -61,6 +62,17 @@ async function createClient(
         telegram: { ...parsed.data, chatId: destination.targetRef },
       });
     }
+    case "webhook": {
+      const parsed = webhookDestinationConfiguration.safeParse(
+        await credentials.get(destination.id),
+      );
+      if (!parsed.success) return null;
+      const body = toWebhookEvent(event, destination);
+      return new NotificationClient({
+        ...retryPolicy,
+        webhook: { ...parsed.data, transformPayloadAction: () => body },
+      });
+    }
     default:
       return null;
   }
@@ -70,7 +82,11 @@ async function createClient(
 export function classifyFailure(result: NotificationResult): NotificationFailureCode {
   const error = result.error?.toLowerCase() ?? "";
 
-  if (error.includes("not configured") || error.includes("configuration")) {
+  if (
+    error.includes("not configured") ||
+    error.includes("configuration") ||
+    error.includes("blocked")
+  ) {
     return "configuration_error";
   }
   if (error.includes("rate") || error.includes("429")) {
@@ -103,6 +119,36 @@ export function toNotificationPayload(
       ...(event.subject && { subject: event.subject }),
       ...(code && { code }),
       receivedAt: event.receivedAt.toISOString(),
+    },
+  };
+}
+
+/**
+ * The JSON body webhooks receive, in the Standard Webhooks `{ type, timestamp, data }`
+ * shape. Metadata only, like the other destinations: never the message body. `from`
+ * and `subject` are sender-controlled.
+ */
+export function toWebhookEvent(
+  event: NotificationRequest,
+  destination: Pick<DestinationRecord, "includeVerificationCode">,
+) {
+  return {
+    type: "message.received",
+    timestamp: event.receivedAt.toISOString(),
+    data: {
+      identity: {
+        id: event.identityId,
+        address: event.identityAddress,
+        label: event.identityLabel,
+      },
+      message: {
+        from: event.sender ?? null,
+        subject: event.subject ?? null,
+        receivedAt: event.receivedAt.toISOString(),
+      },
+      verificationCode: destination.includeVerificationCode
+        ? (event.verificationCode ?? null)
+        : null,
     },
   };
 }

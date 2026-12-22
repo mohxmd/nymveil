@@ -40,7 +40,7 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Verification code and link extraction, returned with each message
 - ✅ Verification codes in Telegram and Discord notifications, opt-in per
   destination
-- ⬜ Signed webhook destination (HMAC)
+- ✅ Signed webhook destination ([Standard Webhooks](./webhooks.md))
 
 ### Agents (MCP)
 

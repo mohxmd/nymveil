@@ -25,9 +25,13 @@ function createMockDestinationService(
 ): DestinationService {
   return {
     list: async () => [destinationRecord],
-    create: async () => ({ ...destinationRecord, id: "destination-created" }),
+    create: async () => ({
+      destination: { ...destinationRecord, id: "destination-created" },
+      signingSecret: null,
+    }),
     update: async () => ({ ...destinationRecord, enabled: false }),
     delete: async () => undefined,
+    rotateSigningSecret: async () => "whsec_rotated",
     listForIdentity: async () =>
       [{ destination: destinationRecord, selected: true }] satisfies IdentityDestinationOption[],
     attachToIdentity: async () => ({
@@ -108,7 +112,7 @@ describe("destination routes", () => {
     const app = createDestinationApp({
       create: async () => {
         called = true;
-        return destinationRecord;
+        return { destination: destinationRecord, signingSecret: null };
       },
     });
 
@@ -121,6 +125,41 @@ describe("destination routes", () => {
     expect(response.status).toBe(400);
     expect(called).toBe(false);
   });
+
+  test("returns a webhook's signing secret once, uncached", async () => {
+    const app = createDestinationApp({
+      create: async () => ({
+        destination: { ...destinationRecord, provider: "webhook" },
+        signingSecret: "whsec_new",
+      }),
+    });
+
+    const response = await app.request("/api/destinations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        provider: "webhook",
+        label: "Hooks",
+        config: { url: "https://hooks.example.com/nymveil" },
+      }),
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect((await response.json()) as unknown).toMatchObject({ signingSecret: "whsec_new" });
+  });
+
+  test.each(["http://hooks.example.com/x", "https://127.0.0.1/x", "https://localhost/x"])(
+    "refuses webhook URL %s",
+    async (url) => {
+      const response = await createDestinationApp().request("/api/destinations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider: "webhook", label: "Hooks", config: { url } }),
+      });
+      expect(response.status).toBe(400);
+    },
+  );
 
   test("deletes an owned destination through the authenticated boundary", async () => {
     let received: { userId: string; destinationId: string } | undefined;

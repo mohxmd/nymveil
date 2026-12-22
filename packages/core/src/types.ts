@@ -6,7 +6,7 @@ export type IdentityStatus = (typeof identityStatuses)[number];
 export const domainStatuses = ["pending", "verified", "revoked"] as const;
 export type DomainStatus = (typeof domainStatuses)[number];
 
-export const builtInDestinationProviders = ["inbox", "discord", "telegram"] as const;
+export const builtInDestinationProviders = ["inbox", "discord", "telegram", "webhook"] as const;
 export type BuiltInDestinationProvider = (typeof builtInDestinationProviders)[number];
 
 /** Open string union so future adapters do not require core type rewrites. */

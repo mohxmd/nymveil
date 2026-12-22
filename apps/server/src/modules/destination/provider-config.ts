@@ -1,5 +1,7 @@
 import { z } from "@hono/zod-openapi";
 
+import { validatePublicUrl } from "@nymveil/notifications";
+
 const DISCORD_WEBHOOK_HOSTS = new Set([
   "discord.com",
   "discordapp.com",
@@ -38,4 +40,24 @@ export const telegramDestinationConfiguration = z.object({
   disableNotification: z.boolean().optional(),
   messageThreadId: z.number().int().nonnegative().optional(),
   protectContent: z.boolean().optional(),
+});
+
+/** Public HTTPS only: payloads can carry codes, and private hosts would allow SSRF. */
+const webhookUrl = z
+  .url()
+  .max(2048)
+  .refine((value) => {
+    try {
+      const url = validatePublicUrl(value);
+      return url.protocol === "https:" && url.username === "" && url.password === "";
+    } catch {
+      return false;
+    }
+  }, "A public HTTPS URL is required.");
+
+/** What the user sends. The signing secret is generated server-side, never chosen. */
+export const webhookDestinationInput = z.object({ url: webhookUrl });
+
+export const webhookDestinationConfiguration = webhookDestinationInput.extend({
+  signingSecret: z.string().startsWith("whsec_"),
 });

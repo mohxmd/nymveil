@@ -154,7 +154,7 @@ export function createNotificationOrchestrator({
 
     let errorCode: NotificationFailureCode | null;
     try {
-      errorCode = await notify(event, destination);
+      errorCode = await notify(event, destination, { id: attempt.id });
     } catch {
       errorCode = "transport_error";
     }

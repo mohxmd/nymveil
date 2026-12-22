@@ -57,7 +57,8 @@ function isPrivateIp(hostname: string): boolean {
   );
 }
 
-function validateUrl(url: string): URL {
+/** Parses an outbound URL, throwing `UrlValidationError` for non-HTTP or private hosts. */
+export function validatePublicUrl(url: string): URL {
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -94,7 +95,7 @@ export async function safeFetch(url: string, init: SafeFetchInit = {}): Promise<
   let currentUrl = url;
 
   for (let redirect = 0; redirect <= maxRedirects; redirect += 1) {
-    const parsedCurrentUrl = validateUrl(currentUrl);
+    const parsedCurrentUrl = validatePublicUrl(currentUrl);
     const response = await fetch(currentUrl, {
       ...fetchInit,
       redirect: "manual",
@@ -110,7 +111,7 @@ export async function safeFetch(url: string, init: SafeFetchInit = {}): Promise<
       return response;
     }
 
-    const nextUrl = validateUrl(new URL(location, parsedCurrentUrl).toString());
+    const nextUrl = validatePublicUrl(new URL(location, parsedCurrentUrl).toString());
     if (nextUrl.origin !== parsedCurrentUrl.origin) {
       throw new UrlValidationError("Cross-origin redirects are not supported", nextUrl.hostname);
     }

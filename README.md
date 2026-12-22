@@ -34,10 +34,10 @@ and D1. When you self-host, everything stays in your own Cloudflare account.
 Nymveil is in early development and not production-ready. APIs and database
 schemas may change before the first stable release.
 
-| Phase | Focus                                                         | State       |
-| ----- | ------------------------------------------------------------- | ----------- |
-| 1     | Identities, receiving email (inbox, Telegram, Discord), MCP   | In progress |
-| 2     | Sending: reply from an identity, send through the API and MCP | Planned     |
+| Phase | Focus                                                                | State       |
+| ----- | -------------------------------------------------------------------- | ----------- |
+| 1     | Identities, receiving email (inbox, Telegram, Discord, webhook), MCP | In progress |
+| 2     | Sending: reply from an identity, send through the API and MCP        | Planned     |
 
 See the [roadmap](./docs/roadmap.md) for details.
 

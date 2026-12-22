@@ -92,8 +92,12 @@ export interface InboundNotificationPort {
   ): Promise<{ status: NotificationOverallStatus }>;
 }
 
-/** Sends one event to one destination. Resolves `null` on success, otherwise why it failed. */
+/**
+ * Sends one event to one destination. Resolves `null` on success, otherwise why it failed.
+ * `delivery.id` is the notification attempt id; webhooks send it as `webhook-id`.
+ */
 export type DestinationNotifier = (
-  event: NotificationEvent,
+  event: NotificationRequest,
   destination: DestinationRecord,
+  delivery: { id: string },
 ) => Promise<NotificationFailureCode | null>;

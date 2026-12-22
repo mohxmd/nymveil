@@ -5,6 +5,8 @@ export type NotificationChannel = BuiltInNotificationChannel | (string & {});
 export type NotificationPriority = "low" | "normal" | "high" | "urgent";
 
 export interface NotificationPayload {
+  /** Stable id for this notification. Webhooks send it as `webhook-id` so receivers can drop repeats. */
+  id?: string;
   message: string;
   metadata?: Record<string, unknown>;
   priority?: NotificationPriority;

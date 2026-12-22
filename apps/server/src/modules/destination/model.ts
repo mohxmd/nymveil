@@ -9,6 +9,7 @@ import {
 import {
   discordDestinationConfiguration,
   telegramDestinationConfiguration,
+  webhookDestinationInput,
 } from "./provider-config";
 
 const label = z.string().trim().min(1).max(MAX_LABEL_LENGTH);
@@ -28,6 +29,11 @@ const destination = z
 const includeVerificationCode = z.boolean().openapi({
   description:
     "Put the message's one-time code in notifications. Off by default: the code then passes through the provider.",
+});
+
+const signingSecret = z.string().openapi({
+  description:
+    "Webhook signing secret (Standard Webhooks `whsec_` format). Shown only once; store it now.",
 });
 
 const destinationIdParam = z.object({
@@ -67,6 +73,12 @@ export const DestinationModel = {
       includeVerificationCode: includeVerificationCode.optional(),
       config: telegramDestinationConfiguration,
     }),
+    z.object({
+      provider: z.literal("webhook"),
+      label,
+      includeVerificationCode: includeVerificationCode.optional(),
+      config: webhookDestinationInput,
+    }),
   ]),
   updateBody: z
     .object({
@@ -84,6 +96,11 @@ export const DestinationModel = {
       { message: "At least one destination field is required." },
     ),
   destinationResponse: z.object({ destination }),
+  createdDestinationResponse: z.object({
+    destination,
+    signingSecret: signingSecret.optional(),
+  }),
+  signingSecretResponse: z.object({ signingSecret }),
   destinationListResponse: z.object({ destinations: z.array(destination) }),
   identityDestinationListResponse: z.object({
     destinations: z.array(destination.extend({ selected: z.boolean() })),

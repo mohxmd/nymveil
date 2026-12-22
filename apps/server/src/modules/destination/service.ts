@@ -11,6 +11,7 @@ import {
   type IdentityRecord,
 } from "@nymveil/core";
 import { destination, identity, identityDestination, type Database } from "@nymveil/db";
+import { generateWebhookSecret } from "@nymveil/notifications";
 
 import {
   destinationConfigurationUnavailable,
@@ -18,6 +19,7 @@ import {
 } from "./credentials";
 import { ensureInbox } from "./inbox";
 import type { DestinationModel } from "./model";
+import { webhookDestinationConfiguration } from "./provider-config";
 
 export interface DestinationServiceOptions {
   credentials?: DestinationCredentialStore;
@@ -96,14 +98,22 @@ export function createDestinationService(db: Database, options: DestinationServi
         .orderBy(asc(destination.createdAt), asc(destination.id));
     },
 
+    /** `signingSecret` is set only for webhooks, and is never readable again. */
     async create(
       userId: string,
       input: DestinationModel["createBody"],
-    ): Promise<DestinationRecord> {
+    ): Promise<{ destination: DestinationRecord; signingSecret: string | null }> {
       const ownerId = normalizeRequiredId(userId, "userId");
 
       const { credentials } = options;
       if (!credentials) throw destinationConfigurationUnavailable();
+
+      const signingSecret = input.provider === "webhook" ? generateWebhookSecret() : null;
+      // A webhook's target is its host: shown nowhere, but marks it available like the others.
+      const targetRef =
+        input.provider === "webhook" ? new URL(input.config.url).host : input.targetRef;
+      const config =
+        input.provider === "webhook" ? { ...input.config, signingSecret } : input.config;
 
       const current = now();
       const [created] = await db
@@ -113,7 +123,7 @@ export function createDestinationService(db: Database, options: DestinationServi
           userId: ownerId,
           provider: input.provider,
           label: normalizeLabel(input.label),
-          targetRef: normalizeDestinationTargetRef(input.provider, input.targetRef),
+          targetRef: normalizeDestinationTargetRef(input.provider, targetRef),
           enabled: true,
           includeVerificationCode: input.includeVerificationCode ?? false,
           createdAt: current,
@@ -127,7 +137,7 @@ export function createDestinationService(db: Database, options: DestinationServi
 
       // Compensate instead of leaving a destination row without its encrypted credentials.
       try {
-        await credentials.save(created.id, input.config);
+        await credentials.save(created.id, config);
       } catch (error) {
         await db
           .delete(destination)
@@ -135,7 +145,25 @@ export function createDestinationService(db: Database, options: DestinationServi
         throw error;
       }
 
-      return created;
+      return { destination: created, signingSecret };
+    },
+
+    /** Replaces a webhook's secret at once; the old one stops verifying immediately. */
+    async rotateSigningSecret(userId: string, destinationId: string): Promise<string> {
+      const record = await getOwnedDestination(userId, destinationId);
+      if (record.provider !== "webhook") {
+        throw new NymveilError("invalid_input", "Only webhook destinations have a signing secret.");
+      }
+
+      const { credentials } = options;
+      if (!credentials) throw destinationConfigurationUnavailable();
+
+      const current = webhookDestinationConfiguration.safeParse(await credentials.get(record.id));
+      if (!current.success) throw destinationConfigurationUnavailable();
+
+      const signingSecret = generateWebhookSecret();
+      await credentials.save(record.id, { ...current.data, signingSecret });
+      return signingSecret;
     },
 
     async update(
@@ -144,6 +172,9 @@ export function createDestinationService(db: Database, options: DestinationServi
       input: DestinationModel["updateBody"],
     ): Promise<DestinationRecord> {
       const record = await getOwnedDestination(userId, destinationId);
+      if (record.provider === "webhook" && input.targetRef !== undefined) {
+        throw new NymveilError("invalid_input", "A webhook's target comes from its URL.");
+      }
 
       const [updated] = await db
         .update(destination)

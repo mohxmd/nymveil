@@ -72,3 +72,34 @@ describe("WebhookProvider", () => {
     expect(safeFetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("WebhookProvider signing", () => {
+  test("signs each request with Standard Webhooks headers and a stable id", async () => {
+    const { generateWebhookSecret, verifyWebhook } = await import("../signing");
+    const secret = generateWebhookSecret();
+    const provider = new WebhookProvider({
+      signingSecret: secret,
+      url: "https://example.com/hooks",
+    });
+
+    await provider.send({ id: "attempt-1", title: "Delivery", message: "Ready" });
+    const [, init] = safeFetchMock.mock.calls.at(-1) as [string, SafeFetchInit];
+    const headers = new Headers(init.headers);
+
+    expect(headers.get("webhook-id")).toBe("attempt-1");
+    expect(await verifyWebhook(secret, headers, init.body as string)).toBe(true);
+    expect(await verifyWebhook(secret, headers, `${init.body} `)).toBe(false);
+    expect(await verifyWebhook(generateWebhookSecret(), headers, init.body as string)).toBe(false);
+  });
+
+  test("custom headers cannot override the signature headers", async () => {
+    const provider = new WebhookProvider({
+      headers: { "webhook-signature": "v1,forged" },
+      url: "https://example.com/hooks",
+    });
+
+    await provider.send({ title: "Delivery", message: "Ready" });
+    const [, init] = safeFetchMock.mock.calls.at(-1) as [string, SafeFetchInit];
+    expect(new Headers(init.headers).get("webhook-signature")).toBeNull();
+  });
+});
