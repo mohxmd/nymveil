@@ -7,3 +7,4 @@ export * from "./identity";
 export * from "./identity-destination";
 export * from "./message";
 export * from "./notification-attempt";
+export * from "./usage-counter";

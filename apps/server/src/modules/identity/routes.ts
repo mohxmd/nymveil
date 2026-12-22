@@ -15,7 +15,7 @@ export const createIdentityRoute = createRoute({
   },
   responses: {
     201: jsonContent(IdentityModel.identityResponse, "Created identity"),
-    ...errorResponses(400, 401, 404, 409, 429),
+    ...errorResponses(400, 401, 403, 404, 409, 429),
   },
 });
 
@@ -46,14 +46,14 @@ export const updateIdentityRoute = createRoute({
   method: "patch",
   path: "/{id}",
   tags: ["Identities"],
-  summary: "Update identity label or expiration",
+  summary: "Update identity label, expiration, or retention",
   request: {
     params: IdentityModel.idParam,
     body: jsonBody(IdentityModel.updateBody),
   },
   responses: {
     200: jsonContent(IdentityModel.identityResponse, "Updated identity"),
-    ...errorResponses(400, 401, 404, 409),
+    ...errorResponses(400, 401, 403, 404, 409),
   },
 });
 

@@ -57,6 +57,13 @@ Routes are chained so their types build up into `AppType`, which the dashboard
 uses as a typed RPC client. The API serves its OpenAPI spec at `/openapi.json`
 and an interactive reference at `/docs`.
 
+A **shared domain** is an ordinary domain its owner (the operator) has verified,
+listed in `SHARED_MAIL_DOMAINS`. Every account may create identities on it.
+Core decides who may use a domain and which limits apply (`canUseDomain`,
+`isLimitedSharedUse`); the owner is never limited on their own domain. Daily
+limits use the `usage_counter` table, one atomic upsert per event, because
+Cloudflare's rate limiter only has short windows.
+
 Every `/api` request is made by a **caller**: a signed-in user (session cookie)
 or one of their API keys (`Authorization: Bearer nv_…`). The middleware resolves
 it once per request. Identity and message services take the caller, so an

@@ -71,7 +71,7 @@ describe("server services integration", () => {
     if (!inbox) throw new Error("inbox missing");
     await expect(destinations.delete("user-1", inbox.id)).rejects.toThrow("cannot be deleted");
 
-    const routing = createInboundRouting(db, () => current);
+    const routing = createInboundRouting(db, { now: () => current });
     const accepted = await routing.route({ recipient: "GitHubK7X2@example.com" });
     expect(accepted).toMatchObject({ accepted: true, destinations: [{ id: inbox.id }] });
 
@@ -105,6 +105,7 @@ describe("server services integration", () => {
       deletedNotificationAttemptCount: 1,
       deletedMessageCount: 0,
       deletedApiKeyCount: 0,
+      deletedUsageCounterCount: 0,
     });
     expect(await db.select().from(identity)).toHaveLength(1);
     expect(await db.select().from(destination)).toHaveLength(1);

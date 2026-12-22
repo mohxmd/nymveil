@@ -63,6 +63,25 @@ describe("Cloudflare email adapter", () => {
     expect(rawText).toBe("raw message");
   });
 
+  test("bounces only mail over a quota, never unknown recipients", async () => {
+    const rejections: string[] = [];
+    const message = (reason: "quota_exceeded" | "identity_not_found") => {
+      const email = createEmailMessage();
+      Object.assign(email, { setReject: (text: string) => rejections.push(`${reason}: ${text}`) });
+      return email;
+    };
+    const handlerFor = (reason: "quota_exceeded" | "identity_not_found") =>
+      createCloudflareEmailHandler({ process: async () => ({ status: "rejected", reason }) });
+
+    await handlerFor("identity_not_found")(message("identity_not_found"));
+    await handlerFor("quota_exceeded")(message("quota_exceeded"));
+
+    expect(rejections).toHaveLength(1);
+    expect(rejections[0]).toStartWith(
+      "quota_exceeded: This address has reached its daily mail limit",
+    );
+  });
+
   test("allows an empty envelope sender for bounce messages", () => {
     expect(normalizeCloudflareEmailMessage(createEmailMessage({ from: "" })).from).toBe("");
   });

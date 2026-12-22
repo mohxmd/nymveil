@@ -2,7 +2,13 @@ import { and, desc, eq, lte, sql } from "drizzle-orm";
 
 import { ensureInbox } from "#modules/destination/inbox";
 import {
+  canUseDomain,
+  checkSharedIdentityQuota,
   defaultMessageRetentionHours,
+  isLimitedSharedUse,
+  noSharedDomains,
+  resolveSharedRetentionHours,
+  type SharedDomainPolicy,
   generateLocalPart,
   hasExpired,
   MAX_ADDRESS_ALLOCATION_ATTEMPTS,
@@ -20,11 +26,13 @@ import { domain, identity, identityDestination, message, type Database } from "@
 
 import { identitiesVisibleTo } from "./access";
 import type { IdentityModel } from "./model";
+import { countActiveSharedIdentities } from "./quota";
 
 export interface IdentityServiceOptions {
   now?: () => Date;
   generateId?: () => string;
   generateLocalPart?: () => string;
+  sharedDomains?: SharedDomainPolicy;
 }
 
 /** `undefined` means "unchanged" and `null` means "clear", so both pass through untouched. */
@@ -36,6 +44,7 @@ const identityNotFound = () =>
   new NymveilError("not_found", "The requested identity was not found.");
 
 export function createIdentityService(db: Database, options: IdentityServiceOptions = {}) {
+  const sharedDomains = options.sharedDomains ?? noSharedDomains;
   const now = options.now ?? (() => new Date());
   const generateId = options.generateId ?? (() => crypto.randomUUID());
   const nextLocalPart = options.generateLocalPart ?? (() => generateLocalPart());
@@ -99,17 +108,30 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
       const label = normalizeLabel(input.label);
       const current = now();
       const expiresAt = normalizeExpiration(parseOptionalDate(input.expiresAt), current);
-      const messageRetentionHours = normalizeMessageRetentionHours(
-        input.messageRetentionHours ?? defaultMessageRetentionHours(caller),
-      );
 
       const [parentDomain] = await db.select().from(domain).where(eq(domain.id, domainId)).limit(1);
 
       if (!parentDomain) {
         throw new NymveilError("not_found", "The requested domain was not found.");
       }
-      if (parentDomain.userId !== ownerId || parentDomain.status !== "verified") {
+      if (!canUseDomain(parentDomain, ownerId, sharedDomains)) {
         throw new NymveilError("invalid_input", "The requested domain cannot be used.");
+      }
+
+      let messageRetentionHours = normalizeMessageRetentionHours(
+        input.messageRetentionHours ?? defaultMessageRetentionHours(caller),
+      );
+      // Not atomic: concurrent creates can pass together, which the creation rate limit bounds.
+      if (isLimitedSharedUse(parentDomain, ownerId, sharedDomains)) {
+        checkSharedIdentityQuota(
+          await countActiveSharedIdentities(db, ownerId, sharedDomains, current),
+          sharedDomains.limits,
+        );
+        messageRetentionHours = resolveSharedRetentionHours(
+          input.messageRetentionHours,
+          defaultMessageRetentionHours(caller),
+          sharedDomains.limits,
+        );
       }
 
       // Random local parts keep addresses unguessable; retry on the rare unique-index collision.
@@ -191,6 +213,21 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
       const { label, expiresAt, messageRetentionHours } = input;
       if (label === undefined && expiresAt === undefined && messageRetentionHours === undefined) {
         throw new NymveilError("invalid_input", "At least one identity field is required.");
+      }
+
+      if (messageRetentionHours !== undefined) {
+        const [parentDomain] = await db
+          .select()
+          .from(domain)
+          .where(eq(domain.id, record.domainId))
+          .limit(1);
+        if (parentDomain && isLimitedSharedUse(parentDomain, record.userId, sharedDomains)) {
+          resolveSharedRetentionHours(
+            messageRetentionHours,
+            messageRetentionHours,
+            sharedDomains.limits,
+          );
+        }
       }
 
       const current = now();

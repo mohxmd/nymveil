@@ -16,7 +16,7 @@ export function createDomainRouter(service: DomainService) {
       const result = await service.create(c.var.user.id, c.req.valid("json").hostname);
       return c.json(
         {
-          domain: serializeDomain(result.domain),
+          domain: serializeDomain(result.domain, c.var.user.id),
           verification: serializeVerificationRecord(
             result.domain.hostname,
             result.verificationToken,
@@ -27,13 +27,13 @@ export function createDomainRouter(service: DomainService) {
     })
     .openapi(routes.listDomainsRoute, async (c) => {
       const domains = await service.list(c.var.user.id);
-      return c.json({ domains: domains.map(serializeDomain) }, 200);
+      return c.json({ domains: domains.map((item) => serializeDomain(item, c.var.user.id)) }, 200);
     })
     .openapi(routes.rotateTokenRoute, async (c) => {
       const result = await service.rotateToken(c.var.user.id, c.req.valid("param").domainId);
       return c.json(
         {
-          domain: serializeDomain(result.domain),
+          domain: serializeDomain(result.domain, c.var.user.id),
           verification: serializeVerificationRecord(
             result.domain.hostname,
             result.verificationToken,
@@ -48,6 +48,6 @@ export function createDomainRouter(service: DomainService) {
         c.req.valid("param").domainId,
         c.req.valid("json").verificationToken,
       );
-      return c.json({ domain: serializeDomain(verified) }, 200);
+      return c.json({ domain: serializeDomain(verified, c.var.user.id) }, 200);
     });
 }

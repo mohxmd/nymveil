@@ -13,6 +13,7 @@ export const apiErrorCodes = [
   "conflict",
   "service_unavailable",
   "rate_limited",
+  "quota_exceeded",
   "internal_error",
 ] as const;
 
@@ -50,6 +51,8 @@ const domainErrorResponses: Record<
   conflict: { code: "conflict", status: 409 },
   invalid_state: { code: "conflict", status: 409 },
   unavailable: { code: "service_unavailable", status: 503 },
+  // 403, not 429: waiting a minute will not help; torching or upgrading will.
+  quota_exceeded: { code: "quota_exceeded", status: 403 },
 };
 
 const RETRY_AFTER_SECONDS = "60";
@@ -70,7 +73,7 @@ export function apiErrorResponse(
 const errorDescriptions = {
   400: "Invalid request input",
   401: "Authentication required",
-  403: "Not allowed for this API key",
+  403: "Not allowed: outside this API key's scope, or over a shared-domain quota",
   404: "Resource not found",
   409: "Conflict or invalid lifecycle state",
   429: "Rate limit exceeded",

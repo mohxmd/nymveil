@@ -60,6 +60,28 @@ Record the API and dashboard URLs from the output.
 3. Create a routing rule (or catch-all) that sends mail to the `server` Worker.
 4. Create an identity, add a destination, and send it a test message.
 
+## 4. Optional: offer a shared domain
+
+A shared domain lets every account on your instance create identities without
+setting up DNS. Use a domain of its own, not your main one: shared mail domains
+end up on disposable-email blocklists sooner or later.
+
+1. Add and verify the domain in your own account, as in step 3, and route its
+   mail to the Worker.
+2. Set `SHARED_MAIL_DOMAINS` to its hostname (comma-separate several) and
+   redeploy.
+3. Optionally set limits for everyone but you. Empty means unlimited:
+
+   | Variable                     | Limits                                         |
+   | ---------------------------- | ---------------------------------------------- |
+   | `SHARED_MAX_IDENTITIES`      | Active identities per account                  |
+   | `SHARED_MAX_INBOUND_PER_DAY` | Mail per account per UTC day; the rest bounces |
+   | `SHARED_MAX_RETENTION_HOURS` | How long mail is kept                          |
+
+4. Before the catch-all, add Email Routing rules that forward `postmaster@` and
+   `abuse@` to an inbox you read. Mail providers expect those addresses to reach
+   the operator.
+
 ## Check the deployment
 
 - Sign in to the dashboard and confirm the session persists.

@@ -1,4 +1,5 @@
 import type { DestinationCredentialStore } from "#modules/destination/credentials";
+import type { SharedDomainPolicy } from "@nymveil/core";
 import type { Database } from "@nymveil/db";
 
 import { createCloudflareEmailHandler, type CloudflareEmailHandler } from "./cloudflare-adapter";
@@ -13,6 +14,7 @@ export interface EmailHandlerDependencies {
   credentials: DestinationCredentialStore;
   messageBucket: MessageBucket;
   messageEncryptionKey: string | undefined;
+  sharedDomains?: SharedDomainPolicy;
 }
 
 export function createWorkerEmailHandler({
@@ -20,9 +22,10 @@ export function createWorkerEmailHandler({
   credentials,
   messageBucket,
   messageEncryptionKey,
+  sharedDomains,
 }: EmailHandlerDependencies): CloudflareEmailHandler {
   const processor = createInboundEmailProcessor({
-    routing: createInboundRouting(db),
+    routing: createInboundRouting(db, { sharedDomains }),
     messages: createInboundMessageStore({
       db,
       bucket: messageBucket,

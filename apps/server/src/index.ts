@@ -12,9 +12,11 @@ import { createApiKeyService } from "./modules/api-key/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
 import { createDestinationService } from "./modules/destination/service";
 import { createDomainService } from "./modules/domain/service";
+import { parseSharedDomainPolicy } from "./modules/domain/shared";
 import { createIdentityService } from "./modules/identity/service";
 import { createMessageService } from "./modules/message/service";
 import { createNotificationService } from "./modules/notification/service";
+import { createUsageService } from "./modules/usage/service";
 
 // Values and bindings are validated before deploy by varlock and Alchemy (packages/infra).
 initLogger({ env: { service: "nymveil-server" } });
@@ -27,6 +29,7 @@ const auth = createAuth({
   trustedOrigins: [env.CORS_ORIGIN],
 });
 const destinationCredentials = createDestinationCredentialStore(db, env.DESTINATION_ENCRYPTION_KEY);
+const sharedDomains = parseSharedDomainPolicy(env);
 
 const app = createApp({
   auth,
@@ -37,14 +40,15 @@ const app = createApp({
   identityCreationRateLimiter: env.IDENTITY_CREATION_RATE_LIMITER,
 
   apiKeys: createApiKeyService(db),
-  identities: createIdentityService(db),
-  domains: createDomainService(db, { verifier: createCloudflareDomainVerifier() }),
+  identities: createIdentityService(db, { sharedDomains }),
+  domains: createDomainService(db, { verifier: createCloudflareDomainVerifier(), sharedDomains }),
   destinations: createDestinationService(db, { credentials: destinationCredentials }),
   messages: createMessageService(db, {
     bucket: env.MESSAGES,
     encryptionKey: env.MESSAGE_ENCRYPTION_KEY,
   }),
   notifications: createNotificationService(db),
+  usage: createUsageService(db, { sharedDomains }),
 });
 
 const email = createWorkerEmailHandler({
@@ -52,6 +56,7 @@ const email = createWorkerEmailHandler({
   credentials: destinationCredentials,
   messageBucket: env.MESSAGES,
   messageEncryptionKey: env.MESSAGE_ENCRYPTION_KEY,
+  sharedDomains,
 });
 const scheduled = createScheduledCleanupHandler({ db, messageBucket: env.MESSAGES });
 

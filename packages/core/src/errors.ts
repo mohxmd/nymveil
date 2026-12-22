@@ -4,6 +4,7 @@ export const nymveilErrorCodes = [
   "conflict",
   "invalid_state",
   "unavailable",
+  "quota_exceeded",
 ] as const;
 
 export type NymveilErrorCode = (typeof nymveilErrorCodes)[number];

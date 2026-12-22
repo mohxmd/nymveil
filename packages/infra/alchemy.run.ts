@@ -35,6 +35,15 @@ export const server = Cloudflare.Worker("server", {
     BETTER_AUTH_URL: Cloudflare.Worker.URL,
     DESTINATION_ENCRYPTION_KEY: Config.redacted("DESTINATION_ENCRYPTION_KEY"),
     MESSAGE_ENCRYPTION_KEY: Config.redacted("MESSAGE_ENCRYPTION_KEY"),
+    // Shared mail domains and their limits. Empty means none, and no limits.
+    SHARED_MAIL_DOMAINS: Config.string("SHARED_MAIL_DOMAINS").pipe(Config.withDefault("")),
+    SHARED_MAX_IDENTITIES: Config.string("SHARED_MAX_IDENTITIES").pipe(Config.withDefault("")),
+    SHARED_MAX_INBOUND_PER_DAY: Config.string("SHARED_MAX_INBOUND_PER_DAY").pipe(
+      Config.withDefault(""),
+    ),
+    SHARED_MAX_RETENTION_HOURS: Config.string("SHARED_MAX_RETENTION_HOURS").pipe(
+      Config.withDefault(""),
+    ),
     API_RATE_LIMITER: Cloudflare.RateLimit("API_RATE_LIMITER", {
       namespaceId: 1001,
       simple: {

@@ -60,7 +60,7 @@ const KEY_MANAGEMENT = /^\/api\/api-keys(\/|$)/;
 
 /** What an `own`-scoped key may reach: its identities, their mail, and what it needs to create one. */
 const OWN_SCOPE_ROUTES: readonly (readonly [method: string | null, path: RegExp])[] = [
-  ["GET", /^\/api\/me\/?$/],
+  ["GET", /^\/api\/me(\/usage)?\/?$/],
   ["GET", /^\/api\/domains\/?$/],
   [null, /^\/api\/identities(\/[^/]+(\/torch)?)?\/?$/],
   [null, /^\/api\/messages(\/[^/]+)?\/?$/],

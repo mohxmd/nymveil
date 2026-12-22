@@ -78,6 +78,13 @@
       "when": 1797921352081,
       "tag": "0010_identity_message_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797929010970,
+      "tag": "0011_usage_counter",
+      "breakpoints": true
     }
   ]
 }

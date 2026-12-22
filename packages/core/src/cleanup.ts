@@ -1,8 +1,9 @@
-/** Default batch size and 30-day retention windows for expired identities, API keys, and notification attempts. */
+/** Default batch size and retention windows for cleanup. */
 export const defaultCleanupPolicy = {
   batchSize: 100,
   expiredIdentityRetentionMs: 30 * 24 * 60 * 60 * 1000,
   expiredApiKeyRetentionMs: 30 * 24 * 60 * 60 * 1000,
+  usageCounterRetentionMs: 35 * 24 * 60 * 60 * 1000,
   notificationRetentionMs: 30 * 24 * 60 * 60 * 1000,
 } as const;
 
@@ -16,6 +17,7 @@ export interface CleanupRunResult {
   deletedNotificationAttemptCount: number;
   deletedMessageCount: number;
   deletedApiKeyCount: number;
+  deletedUsageCounterCount: number;
 }
 
 export function resolveCleanupPolicy(overrides?: Partial<CleanupPolicy>): CleanupPolicy {

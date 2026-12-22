@@ -1,3 +1,4 @@
+import { canUseDomain, noSharedDomains, type SharedDomainPolicy } from "./quotas";
 import { hasExpired, isRoutable } from "./rules";
 import type {
   DestinationRecord,
@@ -13,7 +14,8 @@ export type InboundRoutingRejectionReason =
   | "domain_not_usable"
   | "identity_expired"
   | "identity_torched"
-  | "no_destinations";
+  | "no_destinations"
+  | "quota_exceeded";
 
 export type InboundRoutingDecision =
   | {
@@ -65,6 +67,7 @@ export interface EvaluateInboundRouteInput {
   readonly domain: DomainRecord | null;
   readonly routes: readonly IdentityDestinationRecord[];
   readonly destinations: readonly DestinationRecord[];
+  readonly sharedDomains?: SharedDomainPolicy;
   readonly now?: Date;
 }
 
@@ -77,6 +80,7 @@ export function decideInboundRoute({
   domain,
   routes,
   destinations,
+  sharedDomains = noSharedDomains,
   now = new Date(),
 }: EvaluateInboundRouteInput): InboundRoutingDecision {
   if (!identity) {
@@ -95,7 +99,7 @@ export function decideInboundRoute({
     return { accepted: false, reason: "domain_not_found" };
   }
 
-  if (domain.userId !== identity.userId || domain.status !== "verified") {
+  if (!canUseDomain(domain, identity.userId, sharedDomains)) {
     return { accepted: false, reason: "domain_not_usable" };
   }
 

@@ -1,14 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
 import { createTestApp } from "#tests/_helpers";
-import type { DomainRecord } from "@nymveil/core";
 
-import type { DomainService } from "./service";
+import type { DomainService, ListedDomain } from "./service";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
 
 function createMockDomainService(
-  domains: DomainRecord[],
+  domains: ListedDomain[],
   overrides: Partial<DomainService> = {},
 ): DomainService {
   return {
@@ -39,13 +38,14 @@ describe("domain routes", () => {
   });
 
   test("lists only domains belonging to the authenticated user", async () => {
-    const domains: DomainRecord[] = [
+    const domains: ListedDomain[] = [
       {
         id: "domain-1",
         userId: "user-1",
         hostname: "example.com",
         status: "verified",
         verificationTokenHash: null,
+        shared: false,
         verifiedAt: now,
         createdAt: now,
         updatedAt: now,
@@ -56,6 +56,7 @@ describe("domain routes", () => {
         hostname: "other.example.com",
         status: "verified",
         verificationTokenHash: null,
+        shared: false,
         verifiedAt: now,
         createdAt: now,
         updatedAt: now,
@@ -76,6 +77,7 @@ describe("domain routes", () => {
           hostname: "example.com",
           status: "verified",
           verifiedAt: now.toISOString(),
+          shared: false,
           createdAt: now.toISOString(),
           updatedAt: now.toISOString(),
         },
@@ -84,12 +86,13 @@ describe("domain routes", () => {
   });
 
   test("creates a domain and returns setup instructions without the stored hash", async () => {
-    const domainRecord: DomainRecord = {
+    const domainRecord: ListedDomain = {
       id: "domain-3",
       userId: "user-1",
       hostname: "example.com",
       status: "pending",
       verificationTokenHash: "private-hash",
+      shared: false,
       verifiedAt: null,
       createdAt: now,
       updatedAt: now,
@@ -119,6 +122,7 @@ describe("domain routes", () => {
         hostname: "example.com",
         status: "pending",
         verifiedAt: null,
+        shared: false,
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
       },
@@ -131,12 +135,13 @@ describe("domain routes", () => {
   });
 
   test("rotates a pending domain token for the authenticated owner", async () => {
-    const domainRecord: DomainRecord = {
+    const domainRecord: ListedDomain = {
       id: "domain-1",
       userId: "user-1",
       hostname: "example.com",
       status: "pending",
       verificationTokenHash: "private-hash",
+      shared: false,
       verifiedAt: null,
       createdAt: now,
       updatedAt: now,
@@ -162,12 +167,13 @@ describe("domain routes", () => {
   });
 
   test("verifies a domain through the authenticated owner", async () => {
-    const verifiedDomain: DomainRecord = {
+    const verifiedDomain: ListedDomain = {
       id: "domain-1",
       userId: "user-1",
       hostname: "example.com",
       status: "verified",
       verificationTokenHash: null,
+      shared: false,
       verifiedAt: now,
       createdAt: now,
       updatedAt: now,

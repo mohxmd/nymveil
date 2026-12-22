@@ -26,6 +26,8 @@ import { createMessageRouter } from "./modules/message";
 import type { MessageService } from "./modules/message/service";
 import { createNotificationRouter } from "./modules/notification";
 import type { NotificationService } from "./modules/notification/service";
+import { createUsageRouter } from "./modules/usage";
+import type { UsageService } from "./modules/usage/service";
 
 export interface AppDependencies {
   auth: AuthInstance;
@@ -39,6 +41,7 @@ export interface AppDependencies {
   destinations: DestinationService;
   messages: MessageService;
   notifications: NotificationService;
+  usage: UsageService;
 }
 
 export function createApp({
@@ -53,6 +56,7 @@ export function createApp({
   destinations,
   messages,
   notifications,
+  usage,
 }: AppDependencies) {
   const app = createRouter();
   const resolveCaller = createCallerResolver(auth, apiKeys);
@@ -94,7 +98,8 @@ export function createApp({
     .route("/api", createApiKeyRouter(apiKeys))
     .route("/api", createDestinationRouter(destinations))
     .route("/api", createMessageRouter(messages))
-    .route("/api", createNotificationRouter(notifications));
+    .route("/api", createNotificationRouter(notifications))
+    .route("/api", createUsageRouter(usage));
 
   configOpenApi(app);
 

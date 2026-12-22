@@ -1,12 +1,15 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, or } from "drizzle-orm";
 
 import type { DomainVerifier } from "#lib/dns";
 import {
   normalizeHostname,
   normalizeRequiredId,
+  isSharedDomain,
+  noSharedDomains,
   normalizeVerificationToken,
   NymveilError,
   type DomainRecord,
+  type SharedDomainPolicy,
 } from "@nymveil/core";
 import { domain, type Database } from "@nymveil/db";
 
@@ -16,10 +19,13 @@ export interface DomainServiceOptions {
   verifier: DomainVerifier;
   now?: () => Date;
   generateToken?: () => string;
+  sharedDomains?: SharedDomainPolicy;
 }
 
+export type ListedDomain = DomainRecord & { shared: boolean };
+
 export interface DomainProvisioningResult {
-  domain: DomainRecord;
+  domain: ListedDomain;
   verificationToken: string;
 }
 
@@ -28,6 +34,11 @@ const domainNotFound = () => new NymveilError("not_found", "The requested domain
 export function createDomainService(db: Database, options: DomainServiceOptions) {
   const now = options.now ?? (() => new Date());
   const nextToken = options.generateToken ?? generateDomainToken;
+  const sharedDomains = options.sharedDomains ?? noSharedDomains;
+  const withShared = (row: DomainRecord): ListedDomain => ({
+    ...row,
+    shared: isSharedDomain(row, sharedDomains),
+  });
 
   async function getOwnedDomain(userId: string, domainId: string): Promise<DomainRecord> {
     const [row] = await db
@@ -86,15 +97,26 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
         throw new NymveilError("conflict", "That domain is already registered.");
       }
 
-      return { domain: created, verificationToken };
+      return { domain: withShared(created), verificationToken };
     },
 
-    list(userId: string): Promise<DomainRecord[]> {
-      return db
+    /** The user's own domains plus every verified shared domain. */
+    async list(userId: string): Promise<ListedDomain[]> {
+      const ownerId = normalizeRequiredId(userId, "userId");
+      const shared = [...sharedDomains.hostnames];
+      const rows = await db
         .select()
         .from(domain)
-        .where(eq(domain.userId, normalizeRequiredId(userId, "userId")))
+        .where(
+          shared.length === 0
+            ? eq(domain.userId, ownerId)
+            : or(
+                eq(domain.userId, ownerId),
+                and(inArray(domain.hostname, shared), eq(domain.status, "verified")),
+              ),
+        )
         .orderBy(asc(domain.hostname), asc(domain.id));
+      return rows.map(withShared);
     },
 
     async rotateToken(userId: string, domainId: string): Promise<DomainProvisioningResult> {
@@ -113,13 +135,13 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
         updatedAt: now(),
       });
 
-      return { domain: updated, verificationToken };
+      return { domain: withShared(updated), verificationToken };
     },
 
-    async verify(userId: string, domainId: string, token: string): Promise<DomainRecord> {
+    async verify(userId: string, domainId: string, token: string): Promise<ListedDomain> {
       const record = await getOwnedDomain(userId, domainId);
 
-      if (record.status === "verified") return record;
+      if (record.status === "verified") return withShared(record);
       if (record.status === "revoked") {
         throw new NymveilError("invalid_state", "A revoked domain cannot be verified.");
       }
@@ -143,12 +165,14 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
       }
 
       const current = now();
-      return updateOwned(record, {
-        status: "verified",
-        verificationTokenHash: null,
-        verifiedAt: current,
-        updatedAt: current,
-      });
+      return withShared(
+        await updateOwned(record, {
+          status: "verified",
+          verificationTokenHash: null,
+          verifiedAt: current,
+          updatedAt: current,
+        }),
+      );
     },
   };
 }

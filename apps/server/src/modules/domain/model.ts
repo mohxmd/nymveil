@@ -8,8 +8,13 @@ const timestamp = z.iso.datetime({ offset: true });
 const domain = z
   .object({
     id: z.string(),
-    userId: z.string(),
+    userId: z.string().nullable().openapi({
+      description: "The owner. Null for a shared domain someone else owns.",
+    }),
     hostname: z.string(),
+    shared: z.boolean().openapi({
+      description: "Anyone can create identities on it, within the shared limits.",
+    }),
     status: z.enum(domainStatuses),
     verifiedAt: timestamp.nullable(),
     createdAt: timestamp,
@@ -49,11 +54,14 @@ export type DomainModel = {
   [K in keyof typeof DomainModel]: z.infer<(typeof DomainModel)[K]>;
 };
 
-export function serializeDomain(record: DomainRecord) {
+/** A shared domain the viewer does not own shows no owner or verification details. */
+export function serializeDomain(record: DomainRecord & { shared?: boolean }, viewerId: string) {
+  const owned = record.userId === viewerId;
   return {
     id: record.id,
-    userId: record.userId,
+    userId: owned ? record.userId : null,
     hostname: record.hostname,
+    shared: record.shared ?? false,
     status: record.status,
     verifiedAt: record.verifiedAt?.toISOString() ?? null,
     createdAt: record.createdAt.toISOString(),

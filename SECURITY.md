@@ -59,6 +59,10 @@ explicit discussion in the pull request.
 - Not-found and forbidden responses look the same, so identities cannot be
   enumerated.
 - Torched addresses are permanently invalid and never reused.
+- Shared domains are limited per account (active identities, daily inbound
+  mail, retention). Listing a shared domain never reveals its owner. Mail over
+  the daily limit is the only mail that bounces; other rejections are silent so
+  senders cannot probe which addresses exist.
 - Webhook destinations must use a public HTTPS URL, checked when created and
   again on every send. Each delivery is signed with a per-destination secret
   that is generated server-side, shown once, stored encrypted, and rotatable.

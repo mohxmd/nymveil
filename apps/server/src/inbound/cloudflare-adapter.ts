@@ -5,6 +5,8 @@ import { readableStreamToAsyncIterable } from "#lib/streams";
 
 import type { InboundEmail, InboundEmailProcessor } from "./types";
 
+const QUOTA_REJECTION = "This address has reached its daily mail limit. Try again tomorrow.";
+
 export type CloudflareEmailHandler = (message: ForwardableEmailMessage) => Promise<void>;
 
 export type CloudflareEmailAdapterErrorCode = "invalid_recipient" | "invalid_raw_size";
@@ -63,7 +65,13 @@ export function createCloudflareEmailHandler(
     // addresses or content.
     const log = createLogger({ handler: "email" });
     try {
-      log.set({ email: await processor.process(normalizeCloudflareEmailMessage(message)) });
+      const result = await processor.process(normalizeCloudflareEmailMessage(message));
+      log.set({ email: result });
+      // The only bounce: other rejections stay silent so senders cannot probe which
+      // addresses exist, but a sender who reached a full address should know.
+      if (result.status === "rejected" && result.reason === "quota_exceeded") {
+        message.setReject(QUOTA_REJECTION);
+      }
     } catch (error) {
       log.error(error instanceof Error ? error : String(error));
       throw error;

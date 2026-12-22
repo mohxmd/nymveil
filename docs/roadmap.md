@@ -15,8 +15,8 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Identities with labels, expiry, and permanent torch
 - ✅ Scheduled expiry and retention cleanup
 - ✅ Rate limits on auth and identity creation
-- ⬜ Shared Nymveil domain, so new users and agents get an identity without DNS
-  setup (with per-account quotas to prevent abuse)
+- ✅ Shared mail domains, so new users and agents get an identity without DNS
+  setup, with per-account quotas (identities, daily mail, retention)
 - ⬜ Agent-owned identities with short default lifetimes
 
 ### Receiving

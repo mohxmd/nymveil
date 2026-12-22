@@ -1,7 +1,13 @@
 import { and, asc, eq, inArray, lte, notExists } from "drizzle-orm";
 import { createLogger } from "evlog";
 
-import { resolveCleanupPolicy, type CleanupPolicy, type CleanupRunResult } from "@nymveil/core";
+import { deleteUsageBefore } from "#modules/usage/counter";
+import {
+  resolveCleanupPolicy,
+  usageDay,
+  type CleanupPolicy,
+  type CleanupRunResult,
+} from "@nymveil/core";
 import { apiKey, identity, message, notificationAttempt, type Database } from "@nymveil/db";
 
 // D1 accepts at most 100 bound parameters per query, and the expiry UPDATE binds
@@ -139,11 +145,18 @@ export async function runExpirationCleanup(
     await db.delete(apiKey).where(inArray(apiKey.id, apiKeyIds));
   }
 
+  // Daily counters only matter for today; a month of history is kept for support questions.
+  const deletedUsageCounterCount = await deleteUsageBefore(
+    db,
+    usageDay(new Date(current.getTime() - policy.usageCounterRetentionMs)),
+  );
+
   return {
     expiredIdentityCount: expired.length,
     deletedIdentityCount: expiredIds.length,
     deletedNotificationAttemptCount: attemptIds.length,
     deletedMessageCount: messageIds.length,
     deletedApiKeyCount: apiKeyIds.length,
+    deletedUsageCounterCount,
   };
 }
