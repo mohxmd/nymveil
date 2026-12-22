@@ -147,7 +147,8 @@ export function createMessageService(db: Database, options: MessageServiceOption
         text: email.text,
         html: email.html,
       }),
-      attachments: email.attachments.map((attachment) => ({
+      attachments: email.attachments.map((attachment, index) => ({
+        index,
         filename: attachment.filename,
         mimeType: attachment.mimeType,
         sizeBytes: attachmentBytes(attachment).byteLength,
@@ -195,6 +196,25 @@ export function createMessageService(db: Database, options: MessageServiceOption
     ): Promise<{ message: MessageRecord; content: MessageContent }> {
       const record = await getOwned(caller, messageId);
       return { message: record, content: await readContent(record) };
+    },
+
+    /** The attachment's decoded bytes. Its name and type are sender-controlled. */
+    async getAttachment(
+      caller: Caller,
+      messageId: string,
+      index: number,
+    ): Promise<{ filename: string | null; mimeType: string; bytes: Uint8Array }> {
+      const record = await getOwned(caller, messageId);
+      const email = await PostalMime.parse(await readRaw(record));
+      const attachment = email.attachments[index];
+      if (!attachment) {
+        throw new NymveilError("not_found", "The requested attachment was not found.");
+      }
+      return {
+        filename: attachment.filename,
+        mimeType: attachment.mimeType,
+        bytes: attachmentBytes(attachment),
+      };
     },
 
     async update(

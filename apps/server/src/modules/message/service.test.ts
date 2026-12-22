@@ -213,9 +213,34 @@ describe("message service", () => {
     expect(content.html).not.toContain("track.test");
     expect(content.blockedRemoteContent).toBe(1);
     expect(content.attachments).toEqual([
-      { filename: null, mimeType: "image/png", sizeBytes: 8, inline: true },
-      { filename: "invoice.pdf", mimeType: "application/pdf", sizeBytes: 5, inline: false },
+      { index: 0, filename: null, mimeType: "image/png", sizeBytes: 8, inline: true },
+      {
+        index: 1,
+        filename: "invoice.pdf",
+        mimeType: "application/pdf",
+        sizeBytes: 5,
+        inline: false,
+      },
     ]);
+  });
+
+  test("returns an attachment's bytes by index, only to callers who can see the message", async () => {
+    const context = await createContext();
+    await context.addMessage("m1");
+    await context.addMessage("foreign", { userId: "user-2", identityId: "identity-3" });
+    const caller = sessionCaller("user-1");
+
+    const attachment = await context.service.getAttachment(caller, "m1", 1);
+    expect(attachment.filename).toBe("invoice.pdf");
+    expect(attachment.mimeType).toBe("application/pdf");
+    expect(attachment.bytes.byteLength).toBe(5);
+
+    await expect(context.service.getAttachment(caller, "m1", 2)).rejects.toMatchObject({
+      code: "not_found",
+    });
+    await expect(context.service.getAttachment(caller, "foreign", 0)).rejects.toMatchObject({
+      code: "not_found",
+    });
   });
 
   test("hides other users' and expired messages behind the same not-found error", async () => {

@@ -27,4 +27,9 @@ export interface NymveilBackend {
     limit: number;
   }): Promise<{ messages: MessageRecord[]; nextCursor: string | null }>;
   getMessage(messageId: string): Promise<{ message: MessageRecord; content: MessageContent }>;
+  /** `index` is the attachment's position in `MessageContent.attachments`. */
+  getAttachment(
+    messageId: string,
+    index: number,
+  ): Promise<{ filename: string | null; mimeType: string; bytes: Uint8Array }>;
 }

@@ -48,5 +48,6 @@ export function createMcpBackend(
     torchIdentity: (identityId) => identities.torch(caller, identityId),
     listMessages: (input) => messages.list(caller, input),
     getMessage: (messageId) => messages.getWithContent(caller, messageId),
+    getAttachment: (messageId, index) => messages.getAttachment(caller, messageId, index),
   };
 }

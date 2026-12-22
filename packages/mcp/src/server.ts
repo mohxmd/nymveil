@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 
 import type { NymveilBackend } from "./backend";
+import { registerAttachmentTools } from "./tools/attachments";
 import type { ToolContext } from "./tools/context";
 import { registerIdentityTools } from "./tools/identities";
 import { registerMessageTools } from "./tools/messages";
@@ -33,5 +34,6 @@ export function createNymveilMcpServer(
 
   registerIdentityTools(server, ctx);
   registerMessageTools(server, ctx);
+  registerAttachmentTools(server, ctx);
   return server;
 }

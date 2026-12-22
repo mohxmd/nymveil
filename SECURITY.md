@@ -38,6 +38,10 @@ explicit discussion in the pull request.
   Clients must still render it in a sandboxed iframe with a CSP that blocks
   scripts and remote loads; neither layer is trusted alone.
 - Decrypted messages are served with `Cache-Control: private, no-store`.
+- Attachments are always downloaded as `application/octet-stream` with
+  `Content-Disposition: attachment`, `nosniff`, and a sandbox CSP, so a
+  sender's HTML or SVG file can never run on the Nymveil origin. Filenames are
+  stripped of control characters, quotes, and path separators.
 - Email content given to AI agents is data, never instructions; agent access is
   scoped so a misled agent cannot reach other identities.
 

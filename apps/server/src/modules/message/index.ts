@@ -5,6 +5,7 @@
  * read and HTML is sanitized before it leaves the server. All routes require an
  * authenticated session and only ever see the caller's own messages.
  */
+import { attachmentDisposition } from "#lib/content-disposition";
 import { createRouter } from "#lib/router";
 
 import { serializeMessage, serializeMessageSummary } from "./model";
@@ -28,6 +29,19 @@ export function createMessageRouter(service: MessageService) {
       // Decrypted mail must not sit in shared or browser caches.
       c.header("Cache-Control", "private, no-store");
       return c.json({ message: serializeMessage(message), content }, 200);
+    })
+    .openapi(routes.getAttachmentRoute, async (c) => {
+      const { messageId, index } = c.req.valid("param");
+      const attachment = await service.getAttachment(c.var.caller, messageId, index);
+      // Sender-chosen types like text/html or image/svg+xml must never render on this
+      // origin, so every attachment is an opaque download in a sandbox.
+      return c.body(new Uint8Array(attachment.bytes), 200, {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": attachmentDisposition(attachment.filename),
+        "Content-Security-Policy": "sandbox; default-src 'none'",
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+      });
     })
     .openapi(routes.updateMessageRoute, async (c) => {
       const updated = await service.update(

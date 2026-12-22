@@ -1,4 +1,4 @@
-import { createRoute } from "@hono/zod-openapi";
+import { createRoute, z } from "@hono/zod-openapi";
 
 import { errorResponses } from "#lib/errors";
 import { jsonBody, jsonContent } from "#lib/openapi";
@@ -25,6 +25,23 @@ export const getMessageRoute = createRoute({
   request: { params: MessageModel.idParam },
   responses: {
     200: jsonContent(MessageModel.messageWithContentResponse, "Message and content"),
+    ...errorResponses(401, 404, 503),
+  },
+});
+
+export const getAttachmentRoute = createRoute({
+  method: "get",
+  path: "/messages/{messageId}/attachments/{index}",
+  tags: ["Messages"],
+  summary: "Download an attachment",
+  description:
+    "Always served as an `application/octet-stream` download; the original type is in the message's attachment list.",
+  request: { params: MessageModel.attachmentParam },
+  responses: {
+    200: {
+      description: "The attachment's bytes",
+      content: { "application/octet-stream": { schema: z.string().openapi({ format: "binary" }) } },
+    },
     ...errorResponses(401, 404, 503),
   },
 });

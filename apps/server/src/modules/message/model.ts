@@ -58,6 +58,7 @@ const messageContent = z
       .openapi({ description: "One-time code and verification links found in the message." }),
     attachments: z.array(
       z.object({
+        index: z.number().int(),
         filename: z.string().nullable(),
         mimeType: z.string(),
         sizeBytes: z.number().int(),
@@ -69,6 +70,14 @@ const messageContent = z
 
 export const MessageModel = {
   idParam: messageIdParam,
+  attachmentParam: messageIdParam.extend({
+    index: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(999)
+      .openapi({ param: { name: "index", in: "path" } }),
+  }),
   listQuery: z.object({
     identityId: z
       .string()

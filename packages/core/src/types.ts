@@ -118,6 +118,8 @@ export interface MessageRecord {
 }
 
 export interface MessageAttachmentInfo {
+  /** Position in the message; downloads address the attachment by it. */
+  index: number;
   filename: string | null;
   mimeType: string;
   sizeBytes: number;

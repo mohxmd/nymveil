@@ -34,7 +34,8 @@ self-hosted release and the hosted service on Cloudflare.
   remote images and trackers blocked by default; inline images kept
 - 🔨 Unified inbox in the dashboard, rendering HTML in a sandboxed iframe with
   a strict CSP
-- ⬜ Attachment download and "load remote images" per message
+- ✅ Attachment download over the API and MCP
+- ⬜ "Load remote images" per message
 - ✅ Per-identity retention (1 hour to 30 days; 24 hours by default for
   identities created with an API key)
 - ✅ Verification code and link extraction, returned with each message
