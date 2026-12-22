@@ -60,6 +60,13 @@ message that is safe to show clients.
 cross-module tests go in `apps/server/tests`. Database tests use
 `createTestDb()` from `@nymveil/db/testing`, which applies the real migrations.
 
+**Migrations.** Generate them with `drizzle-kit generate` and read the SQL. D1
+always enforces foreign keys and ignores `PRAGMA foreign_keys=OFF`, so never
+rebuild (drop and recreate) a table that others reference: dropping it fails on
+`RESTRICT` and silently deletes child rows on `CASCADE`. Add columns with
+`ALTER TABLE ... ADD` instead, and change the design if a column must lose
+`NOT NULL`.
+
 **Comments explain why, not what.** Skip comments that restate the code.
 
 **Commits.** Conventional Commits, short and lowercase:
