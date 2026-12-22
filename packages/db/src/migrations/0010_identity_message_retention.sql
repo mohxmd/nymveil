@@ -1,0 +1,1 @@
+ALTER TABLE `identity` ADD `message_retention_hours` integer DEFAULT 720 NOT NULL;

@@ -1,9 +1,17 @@
 import { z } from "@hono/zod-openapi";
 
-import { identityStatuses, MAX_LABEL_LENGTH, type IdentityRecord } from "@nymveil/core";
+import {
+  identityStatuses,
+  MAX_LABEL_LENGTH,
+  MAX_MESSAGE_RETENTION_HOURS,
+  type IdentityRecord,
+} from "@nymveil/core";
 
 const timestamp = z.iso.datetime({ offset: true });
 const label = z.string().trim().min(1).max(MAX_LABEL_LENGTH);
+const messageRetentionHours = z.number().int().min(1).max(MAX_MESSAGE_RETENTION_HOURS).openapi({
+  description: "Hours received mail is kept. Defaults to 24 for API keys, 720 otherwise.",
+});
 
 const identity = z
   .object({
@@ -16,6 +24,7 @@ const identity = z
     status: z.enum(identityStatuses),
     expiresAt: timestamp.nullable(),
     torchedAt: timestamp.nullable(),
+    messageRetentionHours: z.number().int(),
     createdAt: timestamp,
     updatedAt: timestamp,
   })
@@ -34,13 +43,15 @@ export const IdentityModel = {
     domainId: z.string().trim().min(1).max(128),
     label,
     expiresAt: timestamp.nullable().optional(),
+    messageRetentionHours: messageRetentionHours.optional(),
   }),
   updateBody: z
     .object({
       label: label.optional(),
       expiresAt: timestamp.nullable().optional(),
+      messageRetentionHours: messageRetentionHours.optional(),
     })
-    .refine((input) => input.label !== undefined || input.expiresAt !== undefined, {
+    .refine((input) => Object.values(input).some((value) => value !== undefined), {
       message: "At least one identity field is required.",
     }),
   identityResponse: z.object({ identity }),
@@ -62,6 +73,7 @@ export function serializeIdentity(record: IdentityRecord) {
     status: record.status,
     expiresAt: record.expiresAt?.toISOString() ?? null,
     torchedAt: record.torchedAt?.toISOString() ?? null,
+    messageRetentionHours: record.messageRetentionHours,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };

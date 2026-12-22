@@ -52,6 +52,7 @@ const inboundMessage: InboundMessage = {
   eventId: "<order-1@shop.test>",
   userId: "user-1",
   identityId: "identity-1",
+  messageRetentionHours: 720,
   receivedAt,
   email: {
     raw,

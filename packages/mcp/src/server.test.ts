@@ -27,6 +27,7 @@ function identity(overrides: Partial<IdentityRecord> = {}): IdentityRecord {
     expiresAt: null,
     torchedAt: null,
     createdByApiKeyId: "key-1",
+    messageRetentionHours: 24,
     createdAt: start,
     updatedAt: start,
     ...overrides,

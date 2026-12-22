@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { encodeHex, lazyAesGcmKey, packSealedBox, seal, sha256 } from "#lib/crypto";
-import { messageExpiresAt, NymveilError } from "@nymveil/core";
+import { messageExpiresAt, messageRetentionMs, NymveilError } from "@nymveil/core";
 import { message, type Database } from "@nymveil/db";
 
 import type { InboundMessagePort } from "./types";
@@ -20,7 +20,6 @@ export interface InboundMessageStoreDependencies {
   bucket: MessageBucket;
   /** Base64 32-byte `MESSAGE_ENCRYPTION_KEY`. */
   encryptionKey: string | undefined;
-  retentionMs?: number;
   generateId?: () => string;
 }
 
@@ -40,13 +39,12 @@ export function createInboundMessageStore({
   db,
   bucket,
   encryptionKey,
-  retentionMs,
   generateId = () => crypto.randomUUID(),
 }: InboundMessageStoreDependencies): InboundMessagePort {
   const getKey = lazyAesGcmKey(encryptionKey, messageStorageUnavailable);
 
   return {
-    async save({ eventId, userId, identityId, receivedAt, email }) {
+    async save({ eventId, userId, identityId, messageRetentionHours, receivedAt, email }) {
       const dedupeKey = encodeHex(await sha256(`${eventId}\n${identityId}`));
 
       const [existing] = await db
@@ -79,7 +77,7 @@ export function createInboundMessageStore({
           attachmentCount: email.attachmentCount,
           storageKey,
           readAt: null,
-          expiresAt: messageExpiresAt(receivedAt, retentionMs),
+          expiresAt: messageExpiresAt(receivedAt, messageRetentionMs(messageRetentionHours)),
           createdAt: receivedAt,
           updatedAt: receivedAt,
         })

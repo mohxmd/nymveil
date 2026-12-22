@@ -35,7 +35,8 @@ self-hosted release and the hosted service on Cloudflare.
 - 🔨 Unified inbox in the dashboard, rendering HTML in a sandboxed iframe with
   a strict CSP
 - ⬜ Attachment download and "load remote images" per message
-- ⬜ Per-identity retention (default 30 days; 24 hours for agent identities)
+- ✅ Per-identity retention (1 hour to 30 days; 24 hours by default for
+  identities created with an API key)
 - ✅ Verification code and link extraction, returned with each message
 - ✅ Verification codes in Telegram and Discord notifications, opt-in per
   destination

@@ -71,6 +71,13 @@
       "when": 1797918050949,
       "tag": "0009_api_key",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797921352081,
+      "tag": "0010_identity_message_retention",
+      "breakpoints": true
     }
   ]
 }

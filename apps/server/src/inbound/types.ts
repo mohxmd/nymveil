@@ -54,6 +54,7 @@ export interface InboundMessage {
   eventId: string;
   userId: string;
   identityId: string;
+  messageRetentionHours: number;
   receivedAt: Date;
   email: ParsedInboundEmail;
 }

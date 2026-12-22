@@ -36,6 +36,7 @@ export function formatIdentity(record: IdentityRecord) {
     label: record.label,
     status: record.status,
     expiresAt: record.expiresAt?.toISOString() ?? null,
+    messageRetentionHours: record.messageRetentionHours,
     createdAt: record.createdAt.toISOString(),
   };
 }

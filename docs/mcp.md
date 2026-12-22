@@ -20,16 +20,19 @@ session cookies, so a key is always required.
 
 ## Tools
 
-| Tool                    | What it does                                                              |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `list_domains`          | Verified domains that can receive mail                                    |
-| `create_identity`       | New address; picks the domain when there is only one; optional expiry     |
-| `list_identities`       | Identities this key can see                                               |
-| `torch_identity`        | Permanently disables an address                                           |
-| `list_messages`         | Newest first, optionally for one identity                                 |
-| `get_message`           | Headers, text body, extracted codes and links; HTML on request            |
-| `wait_for_message`      | Waits up to 60 seconds for new mail                                       |
-| `get_verification_code` | The latest code or verification link, optionally waiting for it to arrive |
+| Tool                    | What it does                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `list_domains`          | Verified domains that can receive mail                                                   |
+| `create_identity`       | New address; picks the domain when there is only one; optional expiry and mail retention |
+| `list_identities`       | Identities this key can see                                                              |
+| `torch_identity`        | Permanently disables an address                                                          |
+| `list_messages`         | Newest first, optionally for one identity                                                |
+| `get_message`           | Headers, text body, extracted codes and links; HTML on request                           |
+| `wait_for_message`      | Waits up to 60 seconds for new mail                                                      |
+| `get_verification_code` | The latest code or verification link, optionally waiting for it to arrive                |
+
+Mail to identities an agent creates is deleted after 24 hours unless
+`messageRetentionHours` says otherwise (up to 720).
 
 A typical sign-up: `create_identity`, fill the form with the address, then
 `get_verification_code` with a timeout.

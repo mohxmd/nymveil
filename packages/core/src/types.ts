@@ -49,6 +49,8 @@ export interface IdentityRecord {
   torchedAt: Date | null;
   /** The API key that created it, if any; `own`-scoped keys only see these. */
   createdByApiKeyId: string | null;
+  /** How long received mail is kept before cleanup deletes it. */
+  messageRetentionHours: number;
   createdAt: Date;
   updatedAt: Date;
 }

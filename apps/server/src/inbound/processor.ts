@@ -61,6 +61,7 @@ export function createInboundEmailProcessor({
             eventId: id,
             userId: identity.userId,
             identityId: identity.id,
+            messageRetentionHours: identity.messageRetentionHours,
             receivedAt,
             email: parsed,
           })

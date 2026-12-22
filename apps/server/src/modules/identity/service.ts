@@ -1,19 +1,22 @@
-import { and, desc, eq, lte } from "drizzle-orm";
+import { and, desc, eq, lte, sql } from "drizzle-orm";
 
 import { ensureInbox } from "#modules/destination/inbox";
 import {
+  defaultMessageRetentionHours,
   generateLocalPart,
   hasExpired,
   MAX_ADDRESS_ALLOCATION_ATTEMPTS,
   normalizeAddress,
   normalizeExpiration,
   normalizeLabel,
+  messageRetentionMs,
+  normalizeMessageRetentionHours,
   normalizeRequiredId,
   NymveilError,
   type Caller,
   type IdentityRecord,
 } from "@nymveil/core";
-import { domain, identity, identityDestination, type Database } from "@nymveil/db";
+import { domain, identity, identityDestination, message, type Database } from "@nymveil/db";
 
 import { identitiesVisibleTo } from "./access";
 import type { IdentityModel } from "./model";
@@ -96,6 +99,9 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
       const label = normalizeLabel(input.label);
       const current = now();
       const expiresAt = normalizeExpiration(parseOptionalDate(input.expiresAt), current);
+      const messageRetentionHours = normalizeMessageRetentionHours(
+        input.messageRetentionHours ?? defaultMessageRetentionHours(caller),
+      );
 
       const [parentDomain] = await db.select().from(domain).where(eq(domain.id, domainId)).limit(1);
 
@@ -124,6 +130,7 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
             expiresAt,
             torchedAt: null,
             createdByApiKeyId: caller.apiKeyId,
+            messageRetentionHours,
             createdAt: current,
             updatedAt: current,
           })
@@ -181,18 +188,33 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
       if (record.status !== "active") {
         throw new NymveilError("invalid_state", "Only an active identity can be updated.");
       }
-      if (input.label === undefined && input.expiresAt === undefined) {
+      const { label, expiresAt, messageRetentionHours } = input;
+      if (label === undefined && expiresAt === undefined && messageRetentionHours === undefined) {
         throw new NymveilError("invalid_input", "At least one identity field is required.");
       }
 
       const current = now();
-      return updateOwned(record, {
-        ...(input.label !== undefined && { label: normalizeLabel(input.label) }),
-        ...(input.expiresAt !== undefined && {
-          expiresAt: normalizeExpiration(parseOptionalDate(input.expiresAt), current),
+      const updated = await updateOwned(record, {
+        ...(label !== undefined && { label: normalizeLabel(label) }),
+        ...(expiresAt !== undefined && {
+          expiresAt: normalizeExpiration(parseOptionalDate(expiresAt), current),
+        }),
+        ...(messageRetentionHours !== undefined && {
+          messageRetentionHours: normalizeMessageRetentionHours(messageRetentionHours),
         }),
         updatedAt: current,
       });
+
+      // Mail already stored follows the new setting, so shortening it actually removes old mail.
+      if (messageRetentionHours !== undefined) {
+        await db
+          .update(message)
+          .set({
+            expiresAt: sql`${message.createdAt} + ${messageRetentionMs(messageRetentionHours)}`,
+          })
+          .where(eq(message.identityId, updated.id));
+      }
+      return updated;
     },
 
     async torch(caller: Caller, identityId: string): Promise<IdentityRecord> {

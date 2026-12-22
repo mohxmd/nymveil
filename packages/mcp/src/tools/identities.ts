@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod";
 
-import { MAX_LABEL_LENGTH, NymveilError } from "@nymveil/core";
+import { MAX_LABEL_LENGTH, MAX_MESSAGE_RETENTION_HOURS, NymveilError } from "@nymveil/core";
 
 import { formatIdentity, json } from "../format";
 import { run, type ToolContext } from "./context";
@@ -43,10 +43,17 @@ export function registerIdentityTools(server: McpServer, ctx: ToolContext): void
           .max(MAX_EXPIRY_MINUTES)
           .optional()
           .describe("Stop accepting mail after this many minutes. Omit to keep it until torched."),
+        messageRetentionHours: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_MESSAGE_RETENTION_HOURS)
+          .optional()
+          .describe("Delete received mail after this many hours. Defaults to 24."),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
-    ({ label, domainId, expiresInMinutes }) =>
+    ({ label, domainId, expiresInMinutes, messageRetentionHours }) =>
       run(async () => {
         let chosen = domainId;
         if (!chosen) {
@@ -69,6 +76,7 @@ export function registerIdentityTools(server: McpServer, ctx: ToolContext): void
           domainId: chosen ?? "",
           label,
           expiresAt,
+          messageRetentionHours,
         });
         return json({ identity: formatIdentity(created) });
       }),

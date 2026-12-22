@@ -30,6 +30,7 @@ export const identity = sqliteTable(
     torchedAt: integer({ mode: "timestamp_ms" }),
     // Cleared when the key is deleted; the identity stays in the user's account.
     createdByApiKeyId: text().references(() => apiKey.id, { onDelete: "set null" }),
+    messageRetentionHours: integer().notNull().default(720),
     ...timestamps(),
   },
   (table) => [

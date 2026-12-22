@@ -67,9 +67,10 @@ explicit discussion in the pull request.
   written to R2; the database keeps metadata and a short preview.
 - Logs never contain message bodies, raw MIME, credentials, tokens, or
   decrypted configuration.
-- Data is kept only as long as needed: messages, expired identities, and
-  completed notification records are deleted after 30 days by the scheduled
-  cleanup. Torched identities are kept as tombstones so their addresses stay
+- Data is kept only as long as needed: messages are deleted when their
+  identity's retention runs out (24 hours by default for identities created with
+  an API key, 30 days otherwise), and expired identities and completed
+  notification records after 30 days, by the scheduled cleanup. Torched identities are kept as tombstones so their addresses stay
   retired.
 
 When convenience conflicts with privacy, Nymveil keeps less data, exposes less

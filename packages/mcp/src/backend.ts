@@ -16,6 +16,8 @@ export interface NymveilBackend {
     domainId: string;
     label: string;
     expiresAt: string | null;
+    /** Omitted means the server default for the caller (24 hours for API keys). */
+    messageRetentionHours?: number;
   }): Promise<IdentityRecord>;
   listIdentities(): Promise<IdentityRecord[]>;
   torchIdentity(identityId: string): Promise<IdentityRecord>;
