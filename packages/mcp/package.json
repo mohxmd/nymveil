@@ -1,0 +1,26 @@
+{
+  "name": "@nymveil/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Nymveil's MCP tools, defined against a backend interface so any transport can serve them.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "bun test ./src"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "catalog:",
+    "@nymveil/core": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "catalog:",
+    "@nymveil/config": "workspace:*",
+    "@types/bun": "^1.4.0",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

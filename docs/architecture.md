@@ -12,6 +12,7 @@ apps/web ──HTTP──> apps/server ──────> @nymveil/core
                       ├── @nymveil/db ─────┘ (record types)
                       ├── @nymveil/auth
                       ├── @nymveil/notifications
+                      ├── @nymveil/mcp ────> @nymveil/core
                       └── Cloudflare Worker runtime
 ```
 
@@ -27,6 +28,7 @@ standalone and publishable on its own; it knows nothing about identities.
 | `@nymveil/db`            | Drizzle schema, D1 migrations, test database helper                                    |
 | `@nymveil/notifications` | Discord, Telegram, Slack, email, and webhook transports with retries and timeouts      |
 | `@nymveil/auth`          | Better Auth configuration                                                              |
+| `@nymveil/mcp`           | MCP tools for agents, written against a small backend interface                        |
 | `apps/server`            | HTTP API, Worker entry points, inbound pipeline, composition                           |
 | `apps/web`               | SvelteKit dashboard; calls the API and holds no domain logic                           |
 | `packages/infra`         | Alchemy stack that deploys the server, the dashboard, and bindings                     |
@@ -60,7 +62,13 @@ or one of their API keys (`Authorization: Bearer nv_…`). The middleware resolv
 it once per request. Identity and message services take the caller, so an
 `own`-scoped key only ever sees identities it created and their mail. API keys
 cannot reach key management, and `own` keys are limited to identities,
-messages, and the domain list.
+messages, the domain list, and MCP.
+
+`@nymveil/mcp` defines the agent tools against a `NymveilBackend` interface and
+knows nothing about HTTP or the database. `apps/server/src/mcp` binds that
+interface to the services for the current caller and serves it at `/mcp` over
+stateless streamable HTTP. The same package could later run as a local stdio
+server backed by an HTTP client.
 
 ### Inbound email
 

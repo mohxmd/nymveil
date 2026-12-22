@@ -64,6 +64,7 @@ const OWN_SCOPE_ROUTES: readonly (readonly [method: string | null, path: RegExp]
   ["GET", /^\/api\/domains\/?$/],
   [null, /^\/api\/identities(\/[^/]+(\/torch)?)?\/?$/],
   [null, /^\/api\/messages(\/[^/]+)?\/?$/],
+  [null, /^\/mcp\/?$/],
 ];
 
 export function isAllowedForApiKey(method: string, path: string, ownIdentitiesOnly: boolean) {

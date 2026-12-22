@@ -24,6 +24,7 @@ describe("API key route policy", () => {
     ["GET", "/api/domains", true, true],
     ["POST", "/api/domains", true, false],
     ["GET", "/api/notification-attempts", true, false],
+    ["POST", "/mcp", true, true],
   ] as const)("%s %s (own scope: %p) → allowed %p", (method, path, own, expected) => {
     expect(isAllowedForApiKey(method, path, own)).toBe(expected);
   });

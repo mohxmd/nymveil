@@ -1,0 +1,28 @@
+import type { IdentityRecord, MessageContent, MessageRecord } from "@nymveil/core";
+
+export interface DomainOption {
+  id: string;
+  hostname: string;
+}
+
+/**
+ * Everything the tools need, already bound to one caller. The Worker implements it
+ * with its services; a local CLI could implement it over the HTTP API. Methods throw
+ * `NymveilError` for expected failures, whose messages are safe to show the agent.
+ */
+export interface NymveilBackend {
+  listDomains(): Promise<DomainOption[]>;
+  createIdentity(input: {
+    domainId: string;
+    label: string;
+    expiresAt: string | null;
+  }): Promise<IdentityRecord>;
+  listIdentities(): Promise<IdentityRecord[]>;
+  torchIdentity(identityId: string): Promise<IdentityRecord>;
+  listMessages(input: {
+    identityId?: string;
+    cursor?: string;
+    limit: number;
+  }): Promise<{ messages: MessageRecord[]; nextCursor: string | null }>;
+  getMessage(messageId: string): Promise<{ message: MessageRecord; content: MessageContent }>;
+}

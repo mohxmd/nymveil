@@ -4,6 +4,7 @@
   "imports": {
     "#middleware": "./src/middleware/index.ts",
     "#inbound": "./src/inbound/index.ts",
+    "#mcp": "./src/mcp/index.ts",
     "#tests/*": "./tests/*.ts",
     "#*": "./src/*.ts"
   },
@@ -18,9 +19,11 @@
   },
   "dependencies": {
     "@hono/zod-openapi": "^1.6.4",
+    "@modelcontextprotocol/server": "catalog:",
     "@nymveil/auth": "workspace:*",
     "@nymveil/core": "workspace:*",
     "@nymveil/db": "workspace:*",
+    "@nymveil/mcp": "workspace:*",
     "@nymveil/notifications": "workspace:*",
     "@scalar/hono-api-reference": "^0.12.33",
     "better-auth": "catalog:",
@@ -32,6 +35,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
+    "@modelcontextprotocol/client": "catalog:",
     "@nymveil/config": "workspace:*",
     "@nymveil/infra": "workspace:*",
     "@types/bun": "^1.4.0",

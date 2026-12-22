@@ -49,6 +49,9 @@ explicit discussion in the pull request.
   `own` reaches only the identities it created and their mail; no key can
   create, list, or revoke API keys. A request that presents a key never falls
   back to the session cookie.
+- `/mcp` accepts only API keys, never the session cookie, so no web page can
+  call tools as a signed-in user. MCP calls go through the same services,
+  ownership checks, and rate limits as the HTTP API.
 - Not-found and forbidden responses look the same, so identities cannot be
   enumerated.
 - Torched addresses are permanently invalid and never reused.

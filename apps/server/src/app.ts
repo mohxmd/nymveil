@@ -5,6 +5,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { apiErrorHandler, apiNotFoundHandler } from "./lib/errors";
 import { configOpenApi } from "./lib/openapi";
 import { createRouter, type AuthInstance } from "./lib/router";
+import { createMcpRoute, MCP_PATH } from "./mcp";
 import {
   AUTH_BASE_PATH,
   createApiRateLimitMiddleware,
@@ -68,7 +69,9 @@ export function createApp({
   app.use(secureHeaders());
 
   if (apiRateLimiter) {
-    app.use("/api/*", createApiRateLimitMiddleware(resolveCaller, apiRateLimiter));
+    const apiRateLimit = createApiRateLimitMiddleware(resolveCaller, apiRateLimiter);
+    app.use("/api/*", apiRateLimit);
+    app.use(MCP_PATH, apiRateLimit);
   }
   if (authRateLimiter) {
     app.use(`${AUTH_BASE_PATH}/*`, createAuthRateLimitMiddleware(authRateLimiter));
@@ -77,6 +80,8 @@ export function createApp({
   // Must run before requireCaller so public auth endpoints aren't blocked.
   app.all(`${AUTH_BASE_PATH}/*`, (c) => auth.handler(c.req.raw));
   app.use("/api/*", requireCaller(resolveCaller));
+  app.use(MCP_PATH, requireCaller(resolveCaller));
+  app.all(MCP_PATH, createMcpRoute({ domains, identities, messages, identityCreationRateLimiter }));
 
   // Routes are chained so their types accumulate into AppType for the web RPC client.
   const routes = app

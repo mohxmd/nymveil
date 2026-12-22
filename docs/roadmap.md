@@ -45,10 +45,12 @@ self-hosted release and the hosted service on Cloudflare.
 
 - ✅ API keys scoped per agent: an `own` key sees only the identities it
   created and their mail; revocable, optional expiry, last-used tracking
-- ⬜ MCP server on the same Worker (`/mcp`), calling the same services as the
-  HTTP API
-- ⬜ Tools: `create_identity`, `list_identities`, `torch_identity`,
-  `list_messages`, `get_message`, `wait_for_message`, `get_verification_code`
+- ✅ MCP server on the same Worker (`/mcp`), calling the same services as the
+  HTTP API ([guide](./mcp.md))
+- ✅ Tools: `list_domains`, `create_identity`, `list_identities`,
+  `torch_identity`, `list_messages`, `get_message`, `wait_for_message`,
+  `get_verification_code`
+- ⬜ OAuth sign-in for MCP clients, so no key has to be pasted
 
 ### Project
 
