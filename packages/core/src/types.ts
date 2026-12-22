@@ -1,3 +1,5 @@
+import type { VerificationDetails } from "./verification";
+
 export const identityStatuses = ["active", "expired", "torched"] as const;
 export type IdentityStatus = (typeof identityStatuses)[number];
 
@@ -111,6 +113,23 @@ export interface MessageRecord {
   expiresAt: Date;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface MessageAttachmentInfo {
+  filename: string | null;
+  mimeType: string;
+  sizeBytes: number;
+  inline: boolean;
+}
+
+/** A message's readable content, produced on read from the encrypted original. */
+export interface MessageContent {
+  text: string | null;
+  /** Sanitized HTML; clients must still render it sandboxed. */
+  html: string | null;
+  blockedRemoteContent: number;
+  verification: VerificationDetails;
+  attachments: MessageAttachmentInfo[];
 }
 
 /** `all`: everything the user can reach. `own`: only identities (and their mail) the key created. */

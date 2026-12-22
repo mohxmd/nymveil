@@ -3,7 +3,7 @@ import type { Address, Email, Mailbox, PostalMimeOptions } from "postal-mime";
 
 import { collectBytes, StreamLimitError } from "#lib/streams";
 import { normalizeText } from "#lib/text";
-import { extractVerificationDetails, toMessagePreview } from "@nymveil/core";
+import { extractVerificationDetails, htmlToPlainText, toMessagePreview } from "@nymveil/core";
 
 import type { InboundEmail, InboundEmailParseErrorCode, ParsedInboundEmail } from "./types";
 
@@ -68,29 +68,14 @@ function mailboxAddresses(addresses: readonly Address[] | undefined): string[] {
   return [...result];
 }
 
-const HTML_ENTITIES: Record<string, string> = {
-  "&nbsp;": " ",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&quot;": '"',
-  "&#39;": "'",
-  "&amp;": "&",
-};
-
-// Preview text only; it is shown escaped, so this needs readability, not safety.
-function htmlToText(html: string | undefined): string | undefined {
-  return html
-    ?.replace(/<(head|style|script)\b[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&(nbsp|lt|gt|quot|#39|amp);/g, (entity) => HTML_ENTITIES[entity] ?? entity);
-}
-
 function normalizeParsedEmail(
   message: InboundEmail,
   raw: Uint8Array<ArrayBuffer>,
   email: Email,
 ): ParsedInboundEmail {
-  const preview = toMessagePreview(email.text ?? htmlToText(email.html));
+  const preview = toMessagePreview(
+    email.text ?? (email.html ? htmlToPlainText(email.html) : undefined),
+  );
   return {
     raw,
     from: mailboxAddress(email.from) ?? message.from,

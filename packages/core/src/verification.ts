@@ -4,6 +4,8 @@
  * nothing over returning an order number.
  */
 
+import { htmlToPlainText } from "./messages";
+
 export interface VerificationInput {
   subject?: string | null;
   text?: string | null;
@@ -40,13 +42,6 @@ const LINK_EXCLUDED = /(unsubscribe|optout|opt-out|preferences|privacy|terms)/i;
 
 function decodeBasicEntities(value: string): string {
   return value.replaceAll("&amp;", "&").replaceAll("&nbsp;", " ");
-}
-
-// Readable text only, for matching; never used as sanitized output.
-function htmlToText(html: string): string {
-  return decodeBasicEntities(
-    html.replace(/<(head|style|script)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " "),
-  );
 }
 
 function scoreCode(source: string, start: number, match: string): number | null {
@@ -106,7 +101,7 @@ export function extractVerificationLinks(text: string, html: string): string[] {
 
 export function extractVerificationDetails(input: VerificationInput): VerificationDetails {
   const html = input.html ?? "";
-  const text = input.text ?? (html ? htmlToText(html) : "");
+  const text = input.text ?? (html ? htmlToPlainText(html) : "");
   const sources = [input.subject ?? "", text].filter(Boolean);
 
   return {

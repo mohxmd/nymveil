@@ -16,8 +16,8 @@ import {
   normalizeRequiredId,
   NymveilError,
   type Caller,
+  type MessageContent,
   type MessageRecord,
-  type VerificationDetails,
 } from "@nymveil/core";
 import { identity, message, type Database } from "@nymveil/db";
 
@@ -35,14 +35,6 @@ export interface MessageServiceOptions {
   /** Base64 32-byte `MESSAGE_ENCRYPTION_KEY`, the same key the inbound pipeline seals with. */
   encryptionKey: string | undefined;
   now?: () => Date;
-}
-
-export interface MessageContent {
-  text: string | null;
-  html: string | null;
-  blockedRemoteContent: number;
-  verification: VerificationDetails;
-  attachments: { filename: string | null; mimeType: string; sizeBytes: number; inline: boolean }[];
 }
 
 const INLINE_IMAGE_TYPE = /^image\/(png|gif|jpe?g|webp|bmp)$/i;
