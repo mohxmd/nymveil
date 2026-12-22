@@ -1,4 +1,5 @@
 import { NotificationHttpError } from "../errors";
+import { toNotificationFailure } from "../failures";
 import type {
   NotificationDeliveryOptions,
   NotificationPayload,
@@ -135,6 +136,7 @@ export class SlackProvider extends BaseProvider {
         success: false,
         channel: "slack",
         error: "Slack webhook URL not configured",
+        failure: { kind: "configuration" },
       };
     }
 
@@ -175,6 +177,7 @@ export class SlackProvider extends BaseProvider {
         success: false,
         channel: "slack",
         error: error instanceof Error ? error.message : String(error),
+        failure: toNotificationFailure(error),
       };
     }
   }

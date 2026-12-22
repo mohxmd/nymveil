@@ -1,4 +1,5 @@
 import { NotificationHttpError } from "../errors";
+import { toNotificationFailure } from "../failures";
 import { type SafeFetchInit, UrlValidationError } from "../http";
 import { signWebhook } from "../signing";
 import type {
@@ -82,6 +83,7 @@ export class WebhookProvider extends BaseProvider {
         success: false,
         channel: "webhook",
         error: "Webhook URL not configured",
+        failure: { kind: "configuration" },
       };
     }
 
@@ -143,6 +145,7 @@ export class WebhookProvider extends BaseProvider {
         success: false,
         channel: "webhook",
         error: message,
+        failure: toNotificationFailure(error),
       };
     }
   }

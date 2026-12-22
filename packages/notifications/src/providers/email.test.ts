@@ -45,6 +45,7 @@ describe("EmailProvider", () => {
       success: false,
       channel: "email",
       error: "Email delivery failed: provider unavailable",
+      failure: { kind: "unknown" },
     });
   });
 });

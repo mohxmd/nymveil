@@ -65,6 +65,7 @@ describe("TelegramProvider", () => {
     expect(result).toEqual({
       channel: "telegram",
       error: "Telegram bot token not configured",
+      failure: { kind: "configuration" },
       success: false,
     });
     expect(safeFetchMock).not.toHaveBeenCalled();

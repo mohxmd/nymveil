@@ -7,6 +7,7 @@ import {
 import type { NotificationFailureCode, DestinationRecord } from "@nymveil/core";
 import {
   NotificationClient,
+  type NotificationFailureKind,
   type NotificationPayload,
   type NotificationResult,
 } from "@nymveil/notifications";
@@ -78,30 +79,18 @@ async function createClient(
   }
 }
 
-/** Best-effort classification of provider error text into a stable, storable code. */
-export function classifyFailure(result: NotificationResult): NotificationFailureCode {
-  const error = result.error?.toLowerCase() ?? "";
+const failureCodes = {
+  configuration: "configuration_error",
+  rejected: "provider_rejected",
+  rate_limited: "provider_rate_limited",
+  timeout: "provider_timeout",
+  unavailable: "provider_unavailable",
+  network: "transport_error",
+  unknown: "unknown",
+} as const satisfies Record<NotificationFailureKind, NotificationFailureCode>;
 
-  if (
-    error.includes("not configured") ||
-    error.includes("configuration") ||
-    error.includes("blocked")
-  ) {
-    return "configuration_error";
-  }
-  if (error.includes("rate") || error.includes("429")) {
-    return "provider_rate_limited";
-  }
-  if (error.includes("timeout")) {
-    return "provider_timeout";
-  }
-  if (error.includes("unavailable") || error.includes("503")) {
-    return "provider_unavailable";
-  }
-  if (error.includes("reject") || error.includes("invalid")) {
-    return "provider_rejected";
-  }
-  return "transport_error";
+export function classifyFailure(result: NotificationResult): NotificationFailureCode {
+  return failureCodes[result.failure?.kind ?? "unknown"];
 }
 
 /** Metadata only: never includes the message body. */

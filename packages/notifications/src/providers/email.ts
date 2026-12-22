@@ -1,3 +1,4 @@
+import { toNotificationFailure } from "../failures";
 import type {
   EmailPayload,
   NotificationDeliveryOptions,
@@ -62,6 +63,7 @@ export class EmailProvider extends BaseProvider {
         success: false,
         channel: "email",
         error: "Email send function not configured",
+        failure: { kind: "configuration" },
       };
     }
 
@@ -75,6 +77,7 @@ export class EmailProvider extends BaseProvider {
         success: false,
         channel: "email",
         error: error instanceof Error ? error.message : String(error),
+        failure: toNotificationFailure(error),
       };
     }
   }

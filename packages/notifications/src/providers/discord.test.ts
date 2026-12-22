@@ -126,6 +126,7 @@ describe("DiscordProvider", () => {
       success: false,
       channel: "discord",
       error: "Discord webhook URL not configured",
+      failure: { kind: "configuration" },
     });
     expect(safeFetchMock).not.toHaveBeenCalled();
   });

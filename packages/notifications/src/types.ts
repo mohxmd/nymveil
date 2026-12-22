@@ -13,9 +13,27 @@ export interface NotificationPayload {
   title: string;
 }
 
+export type NotificationFailureKind =
+  | "configuration"
+  | "rejected"
+  | "rate_limited"
+  | "timeout"
+  | "unavailable"
+  | "network"
+  | "unknown";
+
+export interface NotificationFailure {
+  kind: NotificationFailureKind;
+  /** The provider's HTTP status, when it answered. */
+  status?: number;
+}
+
 export interface NotificationResult {
   channel: NotificationChannel;
+  /** Human-readable; may contain provider response text. Use `failure` for decisions. */
   error?: string;
+  /** Set on every failed result. */
+  failure?: NotificationFailure;
   response?: unknown;
   success: boolean;
 }

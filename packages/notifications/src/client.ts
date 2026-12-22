@@ -1,4 +1,5 @@
 import { NoNotificationChannelsError, NotificationConfigurationError } from "./errors";
+import { toNotificationFailure } from "./failures";
 import type { NotificationProvider } from "./providers/base";
 import type { DiscordProviderConfig } from "./providers/discord";
 import { DiscordProvider } from "./providers/discord";
@@ -116,6 +117,7 @@ export class NotificationClient {
             success: false,
             channel,
             error: `Provider for channel '${channel}' not configured`,
+            failure: { kind: "configuration" },
           } satisfies NotificationResult);
         }
 
@@ -130,6 +132,7 @@ export class NotificationClient {
           success: false,
           channel,
           error: "Notification provider returned no result",
+          failure: { kind: "unknown" },
         } satisfies NotificationResult;
       }
       if (result.status === "fulfilled") {
@@ -139,6 +142,7 @@ export class NotificationClient {
         success: false,
         channel,
         error: result.reason instanceof Error ? result.reason.message : String(result.reason),
+        failure: toNotificationFailure(result.reason),
       } satisfies NotificationResult;
     });
   }
@@ -154,6 +158,7 @@ export class NotificationClient {
         success: false,
         channel,
         error: `Provider for channel '${channel}' not configured`,
+        failure: { kind: "configuration" },
       });
     }
 

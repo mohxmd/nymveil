@@ -100,8 +100,15 @@ describe("destination notifier", () => {
     expect(credentialReads).toBe(0);
   });
 
-  test("classifies a provider rejection", async () => {
+  test("a revoked webhook is a configuration error the user must fix", async () => {
     mockFetch(() => new Response("Invalid Webhook Token", { status: 401 }));
+    const notify = createDestinationNotifier({ get: async () => discordConfig });
+
+    await expect(notify(event, discordDestination, delivery)).resolves.toBe("configuration_error");
+  });
+
+  test("a 400 is a provider rejection whatever its text says", async () => {
+    mockFetch(() => new Response("rate limited, timeout", { status: 400 }));
     const notify = createDestinationNotifier({ get: async () => discordConfig });
 
     await expect(notify(event, discordDestination, delivery)).resolves.toBe("provider_rejected");
@@ -142,14 +149,22 @@ describe("destination notifier", () => {
 
 describe("classifyFailure", () => {
   test.each([
-    ["Provider for channel 'discord' is not configured", "configuration_error"],
-    ["Discord API error: 429 Too Many Requests", "provider_rate_limited"],
-    ["The operation timed out: timeout", "provider_timeout"],
-    ["Telegram API error: 503 Service Unavailable", "provider_unavailable"],
-    ["Invalid Webhook Token", "provider_rejected"],
-    ["socket hang up", "transport_error"],
-  ] as const)("%s → %s", (error, expected) => {
-    expect(classifyFailure({ channel: "discord", success: false, error })).toBe(expected);
+    ["configuration", "configuration_error"],
+    ["rejected", "provider_rejected"],
+    ["rate_limited", "provider_rate_limited"],
+    ["timeout", "provider_timeout"],
+    ["unavailable", "provider_unavailable"],
+    ["network", "transport_error"],
+  ] as const)("%s → %s", (kind, expected) => {
+    expect(classifyFailure({ channel: "discord", success: false, failure: { kind } })).toBe(
+      expected,
+    );
+  });
+
+  test("ignores provider text, which the remote server controls", () => {
+    expect(
+      classifyFailure({ channel: "webhook", success: false, error: "429 rate limited timeout" }),
+    ).toBe("unknown");
   });
 });
 

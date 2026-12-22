@@ -95,7 +95,11 @@ cloudflare-adapter ──> processor ──> routing        (identity active? ow
 6. Each provider gets two bounded retries with a five-second timeout for
    transient failures. After that the attempt is recorded as `failed` with a
    provider-neutral error code and is not retried automatically; a durable
-   queue is required before cross-event retries are safe.
+   queue is required before cross-event retries are safe. The code comes from
+   the provider's HTTP status or error type, never from response text, which
+   the remote server controls: 401, 403, 404 and 410 mean the user must fix the
+   destination (`configuration_error`), 429 is `provider_rate_limited`, 5xx is
+   `provider_unavailable`.
 
 The raw email is passed only to the message store. Only the outcome is logged,
 never addresses or content.

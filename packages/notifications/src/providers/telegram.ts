@@ -1,4 +1,5 @@
 import { NotificationHttpError } from "../errors";
+import { toNotificationFailure } from "../failures";
 import type {
   NotificationDeliveryOptions,
   NotificationPayload,
@@ -73,6 +74,7 @@ export class TelegramProvider extends BaseProvider {
         success: false,
         channel: "telegram",
         error: "Telegram bot token not configured",
+        failure: { kind: "configuration" },
       };
     }
 
@@ -112,6 +114,7 @@ export class TelegramProvider extends BaseProvider {
         success: false,
         channel: "telegram",
         error: error instanceof Error ? error.message : String(error),
+        failure: toNotificationFailure(error),
       };
     }
   }

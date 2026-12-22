@@ -1,4 +1,5 @@
 import { NotificationHttpError } from "../errors";
+import { toNotificationFailure } from "../failures";
 import type {
   DiscordEmbed,
   DiscordEmbedField,
@@ -124,6 +125,7 @@ export class DiscordProvider extends BaseProvider {
         success: false,
         channel: "discord",
         error: "Discord webhook URL not configured",
+        failure: { kind: "configuration" },
       };
     }
 
@@ -164,6 +166,7 @@ export class DiscordProvider extends BaseProvider {
         success: false,
         channel: "discord",
         error: error instanceof Error ? error.message : String(error),
+        failure: toNotificationFailure(error),
       };
     }
   }
