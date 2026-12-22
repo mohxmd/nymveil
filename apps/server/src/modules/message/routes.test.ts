@@ -45,8 +45,8 @@ describe("message routes", () => {
   test("lists the session user's messages without internal fields", async () => {
     let received: unknown;
     const app = createMessageApp({
-      list: async (userId, query) => {
-        received = { userId, query };
+      list: async (caller, query) => {
+        received = { userId: caller.userId, query };
         return { messages: [record], nextCursor: "next" };
       },
     });
@@ -110,8 +110,8 @@ describe("message routes", () => {
   test("marks a message read", async () => {
     let received: unknown;
     const app = createMessageApp({
-      update: async (userId, messageId, input) => {
-        received = { userId, messageId, input };
+      update: async (caller, messageId, input) => {
+        received = { userId: caller.userId, messageId, input };
         return { ...record, readAt: now };
       },
     });
@@ -132,8 +132,8 @@ describe("message routes", () => {
   test("deletes a message", async () => {
     let received: unknown;
     const app = createMessageApp({
-      delete: async (userId, messageId) => {
-        received = { userId, messageId };
+      delete: async (caller, messageId) => {
+        received = { userId: caller.userId, messageId };
       },
     });
 

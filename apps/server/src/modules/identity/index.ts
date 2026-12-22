@@ -27,27 +27,27 @@ export function createIdentityRouter({
 
   return createRouter()
     .openapi({ ...routes.createIdentityRoute, middleware: createRateLimit }, async (c) => {
-      const created = await service.create(c.var.user.id, c.req.valid("json"));
+      const created = await service.create(c.var.caller, c.req.valid("json"));
       return c.json({ identity: serializeIdentity(created) }, 201);
     })
     .openapi(routes.listIdentitiesRoute, async (c) => {
-      const identities = await service.list(c.var.user.id);
+      const identities = await service.list(c.var.caller);
       return c.json({ identities: identities.map(serializeIdentity) }, 200);
     })
     .openapi(routes.getIdentityRoute, async (c) => {
-      const record = await service.get(c.var.user.id, c.req.valid("param").id);
+      const record = await service.get(c.var.caller, c.req.valid("param").id);
       return c.json({ identity: serializeIdentity(record) }, 200);
     })
     .openapi(routes.updateIdentityRoute, async (c) => {
       const updated = await service.update(
-        c.var.user.id,
+        c.var.caller,
         c.req.valid("param").id,
         c.req.valid("json"),
       );
       return c.json({ identity: serializeIdentity(updated) }, 200);
     })
     .openapi(routes.torchIdentityRoute, async (c) => {
-      const torched = await service.torch(c.var.user.id, c.req.valid("param").id);
+      const torched = await service.torch(c.var.caller, c.req.valid("param").id);
       return c.json({ identity: serializeIdentity(torched) }, 200);
     });
 }

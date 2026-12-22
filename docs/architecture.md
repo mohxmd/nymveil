@@ -55,6 +55,13 @@ Routes are chained so their types build up into `AppType`, which the dashboard
 uses as a typed RPC client. The API serves its OpenAPI spec at `/openapi.json`
 and an interactive reference at `/docs`.
 
+Every `/api` request is made by a **caller**: a signed-in user (session cookie)
+or one of their API keys (`Authorization: Bearer nv_…`). The middleware resolves
+it once per request. Identity and message services take the caller, so an
+`own`-scoped key only ever sees identities it created and their mail. API keys
+cannot reach key management, and `own` keys are limited to identities,
+messages, and the domain list.
+
 ### Inbound email
 
 ```text
@@ -113,6 +120,7 @@ user ─┬─< domain ──< identity ──< identity_destination >── des
 | `identity_destination`      | Which destinations each identity uses                  |
 | `notification_attempt`      | Notification outcome per message and destination       |
 | `message`                   | Inbox metadata; `direction` is ready for sent mail     |
+| `api_key`                   | Agent and script keys: SHA-256 hash, scope, expiry     |
 
 The schema in `packages/db/src/schema` is the source of truth.
 

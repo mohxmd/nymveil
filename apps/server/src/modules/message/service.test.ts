@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
+import { eq } from "drizzle-orm";
+
 import { encodeUtf8, importAesGcmKey, packSealedBox, seal } from "#lib/crypto";
-import { NymveilError } from "@nymveil/core";
-import { domain, identity, message, user } from "@nymveil/db";
+import { NymveilError, sessionCaller } from "@nymveil/core";
+import { apiKey, domain, identity, message, user } from "@nymveil/db";
 import { createTestDb } from "@nymveil/db/testing";
 
 import { createMessageService, type MessageBucket } from "./service";
@@ -131,11 +133,11 @@ describe("message service", () => {
     await context.addMessage("expired", { expiresAt: new Date(now.getTime() - 1) });
     await context.addMessage("foreign", { userId: "user-2", identityId: "identity-3" });
 
-    const first = await context.service.list("user-1", { limit: 2 });
+    const first = await context.service.list(sessionCaller("user-1"), { limit: 2 });
     expect(first.messages.map((row) => row.id)).toEqual(["m0", "m1"]);
     expect(first.nextCursor).not.toBeNull();
 
-    const second = await context.service.list("user-1", {
+    const second = await context.service.list(sessionCaller("user-1"), {
       limit: 2,
       cursor: first.nextCursor ?? undefined,
     });
@@ -149,17 +151,48 @@ describe("message service", () => {
     await context.addMessage("b", { identityId: "identity-2" });
     await context.addMessage("c", { userId: "user-2", identityId: "identity-3" });
 
-    const own = await context.service.list("user-1", { identityId: "identity-2", limit: 10 });
+    const own = await context.service.list(sessionCaller("user-1"), {
+      identityId: "identity-2",
+      limit: 10,
+    });
     expect(own.messages.map((row) => row.id)).toEqual(["b"]);
 
-    const foreign = await context.service.list("user-1", { identityId: "identity-3", limit: 10 });
+    const foreign = await context.service.list(sessionCaller("user-1"), {
+      identityId: "identity-3",
+      limit: 10,
+    });
     expect(foreign.messages).toEqual([]);
+  });
+
+  test("an own-scoped key sees only mail for identities it created", async () => {
+    const context = await createContext();
+    await context.db.insert(apiKey).values({
+      id: "key-1",
+      userId: "user-1",
+      name: "Agent",
+      start: "nv_abcdef",
+      keyHash: "hash-1",
+      scope: "own",
+    });
+    await context.db
+      .update(identity)
+      .set({ createdByApiKeyId: "key-1" })
+      .where(eq(identity.id, "identity-2"));
+    await context.addMessage("human", { identityId: "identity-1" });
+    await context.addMessage("agent", { identityId: "identity-2" });
+    const agent = { userId: "user-1", apiKeyId: "key-1", ownIdentitiesOnly: true };
+
+    const page = await context.service.list(agent, { limit: 10 });
+    expect(page.messages.map((row) => row.id)).toEqual(["agent"]);
+    await expect(context.service.getWithContent(agent, "human")).rejects.toMatchObject({
+      code: "not_found",
+    });
   });
 
   test("rejects a tampered cursor", async () => {
     const context = await createContext();
     await expect(
-      context.service.list("user-1", { limit: 10, cursor: "not-a-cursor" }),
+      context.service.list(sessionCaller("user-1"), { limit: 10, cursor: "not-a-cursor" }),
     ).rejects.toBeInstanceOf(NymveilError);
   });
 
@@ -167,7 +200,10 @@ describe("message service", () => {
     const context = await createContext();
     await context.addMessage("m1");
 
-    const { message: record, content } = await context.service.getWithContent("user-1", "m1");
+    const { message: record, content } = await context.service.getWithContent(
+      sessionCaller("user-1"),
+      "m1",
+    );
 
     expect(record.id).toBe("m1");
     expect(content.text?.trim()).toBe("Your order shipped. Your verification code is 482913.");
@@ -188,7 +224,9 @@ describe("message service", () => {
     await context.addMessage("expired", { expiresAt: new Date(now.getTime() - 1) });
 
     for (const id of ["foreign", "expired", "missing"]) {
-      await expect(context.service.getWithContent("user-1", id)).rejects.toMatchObject({
+      await expect(
+        context.service.getWithContent(sessionCaller("user-1"), id),
+      ).rejects.toMatchObject({
         code: "not_found",
       });
     }
@@ -199,7 +237,9 @@ describe("message service", () => {
     await context.addMessage("m1");
     context.objects.clear();
 
-    await expect(context.service.getWithContent("user-1", "m1")).rejects.toMatchObject({
+    await expect(
+      context.service.getWithContent(sessionCaller("user-1"), "m1"),
+    ).rejects.toMatchObject({
       code: "unavailable",
     });
   });
@@ -208,13 +248,15 @@ describe("message service", () => {
     const context = await createContext();
     await context.addMessage("m1");
 
-    const read = await context.service.update("user-1", "m1", { read: true });
+    const read = await context.service.update(sessionCaller("user-1"), "m1", { read: true });
     expect(read.readAt).toEqual(now);
 
-    const unread = await context.service.update("user-1", "m1", { read: false });
+    const unread = await context.service.update(sessionCaller("user-1"), "m1", { read: false });
     expect(unread.readAt).toBeNull();
 
-    await expect(context.service.update("user-2", "m1", { read: true })).rejects.toMatchObject({
+    await expect(
+      context.service.update(sessionCaller("user-2"), "m1", { read: true }),
+    ).rejects.toMatchObject({
       code: "not_found",
     });
   });
@@ -223,10 +265,10 @@ describe("message service", () => {
     const context = await createContext();
     await context.addMessage("m1");
 
-    await expect(context.service.delete("user-2", "m1")).rejects.toMatchObject({
+    await expect(context.service.delete(sessionCaller("user-2"), "m1")).rejects.toMatchObject({
       code: "not_found",
     });
-    await context.service.delete("user-1", "m1");
+    await context.service.delete(sessionCaller("user-1"), "m1");
 
     expect(context.objects.size).toBe(0);
     expect(await context.db.select().from(message)).toHaveLength(0);

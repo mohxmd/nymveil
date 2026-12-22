@@ -23,6 +23,7 @@ const identity: IdentityRecord = {
   status: "active",
   expiresAt: null,
   torchedAt: null,
+  createdByApiKeyId: null,
   createdAt: now,
   updatedAt: now,
 };
@@ -34,6 +35,7 @@ const destination: DestinationRecord = {
   label: "Discord",
   targetRef: "discord-target-1",
   enabled: true,
+  includeVerificationCode: false,
   createdAt: now,
   updatedAt: now,
 };
@@ -119,6 +121,7 @@ describe("inbound email processor", () => {
           receivedAt: now,
           sender: "sender@example.test",
           subject: "Welcome",
+          verificationCode: null,
         },
         [destination],
       ],

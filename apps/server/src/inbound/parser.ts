@@ -3,7 +3,7 @@ import type { Address, Email, Mailbox, PostalMimeOptions } from "postal-mime";
 
 import { collectBytes, StreamLimitError } from "#lib/streams";
 import { normalizeText } from "#lib/text";
-import { toMessagePreview } from "@nymveil/core";
+import { extractVerificationDetails, toMessagePreview } from "@nymveil/core";
 
 import type { InboundEmail, InboundEmailParseErrorCode, ParsedInboundEmail } from "./types";
 
@@ -99,6 +99,11 @@ function normalizeParsedEmail(
     messageId: normalizeText(email.messageId) ?? message.messageId,
     inReplyTo: normalizeText(email.inReplyTo),
     preview: preview && normalizeText(preview),
+    verificationCode: extractVerificationDetails({
+      subject: email.subject,
+      text: email.text,
+      html: email.html,
+    }).code,
     attachmentCount: email.attachments.length,
   };
 }

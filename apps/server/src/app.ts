@@ -9,9 +9,12 @@ import {
   AUTH_BASE_PATH,
   createApiRateLimitMiddleware,
   createAuthRateLimitMiddleware,
-  requireSession,
+  createCallerResolver,
+  requireCaller,
   type RateLimiter,
 } from "./middleware";
+import { createApiKeyRouter } from "./modules/api-key";
+import type { ApiKeyService } from "./modules/api-key/service";
 import { createDestinationRouter } from "./modules/destination";
 import type { DestinationService } from "./modules/destination/service";
 import { createDomainRouter } from "./modules/domain";
@@ -29,6 +32,7 @@ export interface AppDependencies {
   apiRateLimiter?: RateLimiter;
   authRateLimiter?: RateLimiter;
   identityCreationRateLimiter?: RateLimiter;
+  apiKeys: ApiKeyService;
   identities: IdentityService;
   domains: DomainService;
   destinations: DestinationService;
@@ -42,6 +46,7 @@ export function createApp({
   apiRateLimiter,
   authRateLimiter,
   identityCreationRateLimiter,
+  apiKeys,
   identities,
   domains,
   destinations,
@@ -49,6 +54,7 @@ export function createApp({
   notifications,
 }: AppDependencies) {
   const app = createRouter();
+  const resolveCaller = createCallerResolver(auth, apiKeys);
 
   app.use(evlog());
   app.use(
@@ -62,15 +68,15 @@ export function createApp({
   app.use(secureHeaders());
 
   if (apiRateLimiter) {
-    app.use("/api/*", createApiRateLimitMiddleware(auth, apiRateLimiter));
+    app.use("/api/*", createApiRateLimitMiddleware(resolveCaller, apiRateLimiter));
   }
   if (authRateLimiter) {
     app.use(`${AUTH_BASE_PATH}/*`, createAuthRateLimitMiddleware(authRateLimiter));
   }
 
-  // Must run before requireSession so public auth endpoints aren't blocked.
+  // Must run before requireCaller so public auth endpoints aren't blocked.
   app.all(`${AUTH_BASE_PATH}/*`, (c) => auth.handler(c.req.raw));
-  app.use("/api/*", requireSession(auth));
+  app.use("/api/*", requireCaller(resolveCaller));
 
   // Routes are chained so their types accumulate into AppType for the web RPC client.
   const routes = app
@@ -80,6 +86,7 @@ export function createApp({
       createIdentityRouter({ service: identities, identityCreationRateLimiter }),
     )
     .route("/api/domains", createDomainRouter(domains))
+    .route("/api", createApiKeyRouter(apiKeys))
     .route("/api", createDestinationRouter(destinations))
     .route("/api", createMessageRouter(messages))
     .route("/api", createNotificationRouter(notifications));

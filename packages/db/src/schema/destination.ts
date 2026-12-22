@@ -21,6 +21,7 @@ export const destination = sqliteTable(
     targetRef: text(),
 
     enabled: integer({ mode: "boolean" }).notNull().default(true),
+    includeVerificationCode: integer({ mode: "boolean" }).notNull().default(false),
     ...timestamps(),
   },
   (table) => [

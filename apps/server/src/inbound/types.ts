@@ -22,6 +22,8 @@ export interface ParsedInboundEmail {
   readonly messageId: string | null;
   readonly inReplyTo: string | null;
   readonly preview: string | null;
+  /** Only sent to destinations that opted in. Never log. */
+  readonly verificationCode: string | null;
   readonly attachmentCount: number;
 }
 
@@ -68,6 +70,7 @@ export interface NotificationEvent {
   receivedAt: Date;
   sender?: string | null;
   subject?: string | null;
+  verificationCode?: string | null;
 }
 
 export interface NotificationRequest extends NotificationEvent {

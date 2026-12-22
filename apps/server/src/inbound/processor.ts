@@ -78,6 +78,7 @@ export function createInboundEmailProcessor({
                 receivedAt,
                 sender: parsed.from || null,
                 subject: parsed.subject,
+                verificationCode: parsed.verificationCode,
               },
               notificationTargets,
             );

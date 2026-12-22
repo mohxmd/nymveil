@@ -4,6 +4,7 @@ import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-o
 import { identityStatuses, type IdentityStatus } from "@nymveil/core";
 
 import { id, inList, timestamps } from "./_helpers";
+import { apiKey } from "./api-key";
 import { user } from "./auth";
 import { domain } from "./domain";
 import { identityDestination } from "./identity-destination";
@@ -27,6 +28,8 @@ export const identity = sqliteTable(
     status: text().$type<IdentityStatus>().notNull().default("active"),
     expiresAt: integer({ mode: "timestamp_ms" }),
     torchedAt: integer({ mode: "timestamp_ms" }),
+    // Cleared when the key is deleted; the identity stays in the user's account.
+    createdByApiKeyId: text().references(() => apiKey.id, { onDelete: "set null" }),
     ...timestamps(),
   },
   (table) => [
@@ -35,6 +38,7 @@ export const identity = sqliteTable(
     index("idx_identity_user_id_created_at").on(table.userId, table.createdAt, table.id),
     index("idx_identity_domain_id").on(table.domainId),
     index("idx_identity_status_expires_at").on(table.status, table.expiresAt),
+    index("idx_identity_created_by_api_key_id").on(table.createdByApiKeyId),
     check("chk_identity_status", inList(table.status, identityStatuses)),
     check(
       "chk_identity_torched_at",

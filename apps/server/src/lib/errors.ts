@@ -70,6 +70,7 @@ export function apiErrorResponse(
 const errorDescriptions = {
   400: "Invalid request input",
   401: "Authentication required",
+  403: "Not allowed for this API key",
   404: "Resource not found",
   409: "Conflict or invalid lifecycle state",
   429: "Rate limit exceeded",

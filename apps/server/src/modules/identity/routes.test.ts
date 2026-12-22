@@ -17,6 +17,7 @@ const identity: IdentityRecord = {
   status: "active",
   expiresAt: null,
   torchedAt: null,
+  createdByApiKeyId: null,
   createdAt: new Date("2026-08-30T12:00:00.000Z"),
   updatedAt: new Date("2026-08-30T12:00:00.000Z"),
 };
@@ -34,12 +35,12 @@ function createIdentityApp(
     torch: [] as string[],
   };
   const service: IdentityService = {
-    create: async (userId, input) => {
-      calls.create.push({ userId, ...input });
+    create: async (caller, input) => {
+      calls.create.push({ userId: caller.userId, ...input });
       return identity;
     },
-    list: async (userId) => {
-      calls.list.push(userId);
+    list: async (caller) => {
+      calls.list.push(caller.userId);
       return [identity];
     },
     get: async (_userId, identityId) => {

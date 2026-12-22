@@ -29,6 +29,9 @@ explicit discussion in the pull request.
   is read.
 - Sender-controlled text is escaped for each destination's format (plain text
   on Telegram, escaped markdown on Discord and Slack).
+- Notifications carry metadata only: sender, subject, and the identity. A
+  message's one-time code is added only for destinations that opt in, because
+  it then passes through that provider.
 - HTML email is never executed. The API sanitizes it before returning it:
   scripts, frames, forms, event handlers, and unsafe URLs are removed, and
   remote images and stylesheet URLs (including tracking pixels) are blocked.
@@ -42,6 +45,10 @@ explicit discussion in the pull request.
 
 - Every API operation checks ownership server-side. The web dashboard is not an
   authorization boundary.
+- API keys are stored only as SHA-256 hashes and shown once. A key scoped to
+  `own` reaches only the identities it created and their mail; no key can
+  create, list, or revoke API keys. A request that presents a key never falls
+  back to the session cookie.
 - Not-found and forbidden responses look the same, so identities cannot be
   enumerated.
 - Torched addresses are permanently invalid and never reused.

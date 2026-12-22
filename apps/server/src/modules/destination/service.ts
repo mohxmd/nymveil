@@ -115,6 +115,7 @@ export function createDestinationService(db: Database, options: DestinationServi
           label: normalizeLabel(input.label),
           targetRef: normalizeDestinationTargetRef(input.provider, input.targetRef),
           enabled: true,
+          includeVerificationCode: input.includeVerificationCode ?? false,
           createdAt: current,
           updatedAt: current,
         })
@@ -152,6 +153,9 @@ export function createDestinationService(db: Database, options: DestinationServi
           ...(input.targetRef === undefined
             ? {}
             : { targetRef: normalizeDestinationTargetRef(record.provider, input.targetRef) }),
+          ...(input.includeVerificationCode === undefined
+            ? {}
+            : { includeVerificationCode: input.includeVerificationCode }),
           updatedAt: now(),
         })
         .where(and(eq(destination.id, record.id), eq(destination.userId, record.userId)))

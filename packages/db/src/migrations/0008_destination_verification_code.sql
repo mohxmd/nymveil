@@ -1,0 +1,1 @@
+ALTER TABLE `destination` ADD `include_verification_code` integer DEFAULT false NOT NULL;

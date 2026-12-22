@@ -21,8 +21,14 @@ const destination = z
     label: z.string(),
     enabled: z.boolean(),
     available: z.boolean(),
+    includeVerificationCode: z.boolean(),
   })
   .openapi("Destination");
+
+const includeVerificationCode = z.boolean().openapi({
+  description:
+    "Put the message's one-time code in notifications. Off by default: the code then passes through the provider.",
+});
 
 const destinationIdParam = z.object({
   destinationId: z
@@ -51,12 +57,14 @@ export const DestinationModel = {
       provider: z.literal("discord"),
       label,
       targetRef,
+      includeVerificationCode: includeVerificationCode.optional(),
       config: discordDestinationConfiguration,
     }),
     z.object({
       provider: z.literal("telegram"),
       label,
       targetRef,
+      includeVerificationCode: includeVerificationCode.optional(),
       config: telegramDestinationConfiguration,
     }),
   ]),
@@ -65,10 +73,14 @@ export const DestinationModel = {
       enabled: z.boolean().optional(),
       label: label.optional(),
       targetRef: targetRef.nullable().optional(),
+      includeVerificationCode: includeVerificationCode.optional(),
     })
     .refine(
       (input) =>
-        input.enabled !== undefined || input.label !== undefined || input.targetRef !== undefined,
+        input.enabled !== undefined ||
+        input.label !== undefined ||
+        input.targetRef !== undefined ||
+        input.includeVerificationCode !== undefined,
       { message: "At least one destination field is required." },
     ),
   destinationResponse: z.object({ destination }),
@@ -89,6 +101,7 @@ export function serializeDestination(record: {
   label: string;
   enabled: boolean;
   targetRef: string | null;
+  includeVerificationCode: boolean;
 }) {
   return {
     id: record.id,
@@ -97,5 +110,6 @@ export function serializeDestination(record: {
     enabled: record.enabled,
     // External destinations need a targetRef; the raw targetRef stays server-side.
     available: record.provider === "inbox" || record.targetRef !== null,
+    includeVerificationCode: record.includeVerificationCode,
   };
 }

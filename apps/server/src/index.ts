@@ -8,6 +8,7 @@ import { createApp } from "./app";
 import { createWorkerEmailHandler } from "./inbound";
 import { createScheduledCleanupHandler } from "./jobs/cleanup";
 import { createCloudflareDomainVerifier } from "./lib/dns";
+import { createApiKeyService } from "./modules/api-key/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
 import { createDestinationService } from "./modules/destination/service";
 import { createDomainService } from "./modules/domain/service";
@@ -35,6 +36,7 @@ const app = createApp({
   authRateLimiter: env.AUTH_RATE_LIMITER,
   identityCreationRateLimiter: env.IDENTITY_CREATION_RATE_LIMITER,
 
+  apiKeys: createApiKeyService(db),
   identities: createIdentityService(db),
   domains: createDomainService(db, { verifier: createCloudflareDomainVerifier() }),
   destinations: createDestinationService(db, { credentials: destinationCredentials }),

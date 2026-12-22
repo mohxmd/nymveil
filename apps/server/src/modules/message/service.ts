@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, lt, or } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lt, or } from "drizzle-orm";
 import PostalMime, { type Attachment } from "postal-mime";
 
 import {
@@ -10,14 +10,16 @@ import {
   open,
   unpackSealedBox,
 } from "#lib/crypto";
+import { identitiesVisibleTo } from "#modules/identity/access";
 import {
   extractVerificationDetails,
   normalizeRequiredId,
   NymveilError,
+  type Caller,
   type MessageRecord,
   type VerificationDetails,
 } from "@nymveil/core";
-import { message, type Database } from "@nymveil/db";
+import { identity, message, type Database } from "@nymveil/db";
 
 import type { MessageModel } from "./model";
 import { sanitizeEmailHtml } from "./sanitize";
@@ -82,18 +84,30 @@ export function createMessageService(db: Database, options: MessageServiceOption
   const getKey = lazyAesGcmKey(options.encryptionKey, messageContentUnavailable);
 
   // Expired rows wait for the hourly cleanup; they must already be invisible.
-  function visibleTo(userId: string) {
-    return [
-      eq(message.userId, normalizeRequiredId(userId, "userId")),
+  function visibleTo(caller: Caller) {
+    const conditions = [
+      eq(message.userId, normalizeRequiredId(caller.userId, "userId")),
       gt(message.expiresAt, now()),
     ];
+    if (caller.ownIdentitiesOnly) {
+      conditions.push(
+        inArray(
+          message.identityId,
+          db
+            .select({ id: identity.id })
+            .from(identity)
+            .where(and(...identitiesVisibleTo(caller))),
+        ),
+      );
+    }
+    return conditions;
   }
 
-  async function getOwned(userId: string, messageId: string): Promise<MessageRecord> {
+  async function getOwned(caller: Caller, messageId: string): Promise<MessageRecord> {
     const [row] = await db
       .select()
       .from(message)
-      .where(and(...visibleTo(userId), eq(message.id, normalizeRequiredId(messageId, "messageId"))))
+      .where(and(...visibleTo(caller), eq(message.id, normalizeRequiredId(messageId, "messageId"))))
       .limit(1);
 
     if (!row) throw messageNotFound();
@@ -152,7 +166,7 @@ export function createMessageService(db: Database, options: MessageServiceOption
 
   return {
     async list(
-      userId: string,
+      caller: Caller,
       query: Pick<MessageModel["listQuery"], "identityId" | "cursor" | "limit">,
     ): Promise<{ messages: MessageRecord[]; nextCursor: string | null }> {
       const after = query.cursor ? decodeCursor(query.cursor) : null;
@@ -162,7 +176,7 @@ export function createMessageService(db: Database, options: MessageServiceOption
         .from(message)
         .where(
           and(
-            ...visibleTo(userId),
+            ...visibleTo(caller),
             query.identityId ? eq(message.identityId, query.identityId) : undefined,
             after
               ? or(
@@ -184,19 +198,19 @@ export function createMessageService(db: Database, options: MessageServiceOption
     },
 
     async getWithContent(
-      userId: string,
+      caller: Caller,
       messageId: string,
     ): Promise<{ message: MessageRecord; content: MessageContent }> {
-      const record = await getOwned(userId, messageId);
+      const record = await getOwned(caller, messageId);
       return { message: record, content: await readContent(record) };
     },
 
     async update(
-      userId: string,
+      caller: Caller,
       messageId: string,
       input: MessageModel["updateBody"],
     ): Promise<MessageRecord> {
-      const record = await getOwned(userId, messageId);
+      const record = await getOwned(caller, messageId);
       const current = now();
 
       const [updated] = await db
@@ -212,8 +226,8 @@ export function createMessageService(db: Database, options: MessageServiceOption
       return updated;
     },
 
-    async delete(userId: string, messageId: string): Promise<void> {
-      const record = await getOwned(userId, messageId);
+    async delete(caller: Caller, messageId: string): Promise<void> {
+      const record = await getOwned(caller, messageId);
 
       // Object first: a failed row delete leaves a row the user can delete again, never
       // an unreachable object.

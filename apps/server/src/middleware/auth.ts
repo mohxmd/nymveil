@@ -2,7 +2,8 @@ import { identifyUser } from "evlog/better-auth";
 import { createMiddleware } from "hono/factory";
 
 import { ApiError } from "#lib/errors";
-import type { AppContext, AppEnv, AuthInstance, AuthSession } from "#lib/router";
+import type { AppContext, AppEnv, AuthInstance, AuthUser } from "#lib/router";
+import { sessionCaller, type Caller } from "@nymveil/core";
 
 export const AUTH_BASE_PATH = "/api/auth";
 
@@ -10,35 +11,86 @@ export function isAuthPath(path: string): boolean {
   return path === AUTH_BASE_PATH || path.startsWith(`${AUTH_BASE_PATH}/`);
 }
 
-/**
- * Resolves the caller's session at most once per request and tags the request
- * log with the (email-masked) user. Later callers reuse the same promise.
- */
-export function getRequestSession(c: AppContext, auth: AuthInstance): Promise<AuthSession | null> {
-  const cached = c.get("sessionLookup");
-  if (cached) return cached;
-
-  const lookup = auth.api.getSession({ headers: c.req.raw.headers }).then((session) => {
-    if (session) {
-      identifyUser(c.get("log"), session, { maskEmail: true });
-    }
-    return session;
-  });
-
-  c.set("sessionLookup", lookup);
-  return lookup;
+export interface RequestCaller {
+  user: AuthUser;
+  caller: Caller;
 }
 
-export function requireSession(auth: AuthInstance) {
-  return createMiddleware<AppEnv>(async (c, next) => {
-    const session = await getRequestSession(c, auth);
+export interface ApiKeyAuthenticator {
+  authenticate(key: string): Promise<RequestCaller | null>;
+}
 
-    if (!session) {
-      throw new ApiError("unauthenticated", 401, "Authentication is required.");
+export type CallerResolver = (c: AppContext) => Promise<RequestCaller | null>;
+
+/**
+ * Resolves who is calling at most once per request: an API key from
+ * `Authorization: Bearer`, otherwise the session cookie. A request that presents a key
+ * never falls back to the cookie, so a bad key is always a 401.
+ */
+export function createCallerResolver(
+  auth: AuthInstance,
+  apiKeys?: ApiKeyAuthenticator,
+): CallerResolver {
+  async function resolve(c: AppContext): Promise<RequestCaller | null> {
+    const authorization = c.req.header("authorization");
+    if (authorization?.startsWith("Bearer ")) {
+      const result = (await apiKeys?.authenticate(authorization.slice(7).trim())) ?? null;
+      if (result)
+        c.get("log")?.set({ auth: { method: "api_key", apiKeyId: result.caller.apiKeyId } });
+      return result;
     }
 
-    c.set("session", session);
-    c.set("user", session.user);
+    const session = await auth.api.getSession({ headers: c.req.raw.headers });
+    if (!session) return null;
+    identifyUser(c.get("log"), session, { maskEmail: true });
+    return { user: session.user, caller: sessionCaller(session.user.id) };
+  }
+
+  return (c) => {
+    const cached = c.get("callerLookup");
+    if (cached) return cached;
+    const lookup = resolve(c);
+    c.set("callerLookup", lookup);
+    return lookup;
+  };
+}
+
+// API keys never manage API keys, so a leaked key cannot mint more.
+const KEY_MANAGEMENT = /^\/api\/api-keys(\/|$)/;
+
+/** What an `own`-scoped key may reach: its identities, their mail, and what it needs to create one. */
+const OWN_SCOPE_ROUTES: readonly (readonly [method: string | null, path: RegExp])[] = [
+  ["GET", /^\/api\/me\/?$/],
+  ["GET", /^\/api\/domains\/?$/],
+  [null, /^\/api\/identities(\/[^/]+(\/torch)?)?\/?$/],
+  [null, /^\/api\/messages(\/[^/]+)?\/?$/],
+];
+
+export function isAllowedForApiKey(method: string, path: string, ownIdentitiesOnly: boolean) {
+  if (KEY_MANAGEMENT.test(path)) return false;
+  if (!ownIdentitiesOnly) return true;
+  return OWN_SCOPE_ROUTES.some(
+    ([allowedMethod, pattern]) =>
+      (allowedMethod === null || allowedMethod === method) && pattern.test(path),
+  );
+}
+
+export function requireCaller(resolveCaller: CallerResolver) {
+  return createMiddleware<AppEnv>(async (c, next) => {
+    const result = await resolveCaller(c);
+
+    if (!result) {
+      throw new ApiError("unauthenticated", 401, "Authentication is required.");
+    }
+    if (
+      result.caller.apiKeyId &&
+      !isAllowedForApiKey(c.req.method, c.req.path, result.caller.ownIdentitiesOnly)
+    ) {
+      throw new ApiError("forbidden", 403, "This API key cannot use this endpoint.");
+    }
+
+    c.set("user", result.user);
+    c.set("caller", result.caller);
     await next();
   });
 }

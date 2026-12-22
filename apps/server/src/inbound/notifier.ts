@@ -25,7 +25,7 @@ export function createDestinationNotifier(
     const client = await createClient(destination, credentials);
     if (!client) return "configuration_error";
 
-    const [result] = await client.send(toNotificationPayload(event), {
+    const [result] = await client.send(toNotificationPayload(event, destination), {
       channels: [destination.provider],
     });
     if (!result) return "provider_rejected";
@@ -89,7 +89,11 @@ export function classifyFailure(result: NotificationResult): NotificationFailure
 }
 
 /** Metadata only: never includes the message body. */
-export function toNotificationPayload(event: NotificationEvent): NotificationPayload {
+export function toNotificationPayload(
+  event: NotificationEvent,
+  destination: Pick<DestinationRecord, "includeVerificationCode">,
+): NotificationPayload {
+  const code = destination.includeVerificationCode ? event.verificationCode : null;
   return {
     title: "New email received",
     message: `A message was received for ${event.identityLabel} (${event.identityAddress}).`,
@@ -97,6 +101,7 @@ export function toNotificationPayload(event: NotificationEvent): NotificationPay
       address: event.identityAddress,
       ...(event.sender && { sender: event.sender }),
       ...(event.subject && { subject: event.subject }),
+      ...(code && { code }),
       receivedAt: event.receivedAt.toISOString(),
     },
   };

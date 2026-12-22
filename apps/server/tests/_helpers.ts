@@ -34,6 +34,7 @@ type TestAppOptions = Partial<AppDependencies> & { session?: AuthSession | null 
 /** The whole app with auth mocked. Modules a test doesn't pass are empty stubs. */
 export function createTestApp({ session = testSession, ...dependencies }: TestAppOptions = {}) {
   return createApp({
+    apiKeys: { authenticate: async () => null } as unknown as AppDependencies["apiKeys"],
     identities: {} as AppDependencies["identities"],
     domains: {} as AppDependencies["domains"],
     destinations: {} as AppDependencies["destinations"],

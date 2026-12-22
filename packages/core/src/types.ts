@@ -45,6 +45,8 @@ export interface IdentityRecord {
   status: IdentityStatus;
   expiresAt: Date | null;
   torchedAt: Date | null;
+  /** The API key that created it, if any; `own`-scoped keys only see these. */
+  createdByApiKeyId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -57,6 +59,8 @@ export interface DestinationRecord {
   /** Non-secret target identifier (for example a Telegram chat id); never credentials. */
   targetRef: string | null;
   enabled: boolean;
+  /** Opt-in: puts the one-time code in the notification, which sends it to the provider. */
+  includeVerificationCode: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -107,4 +111,35 @@ export interface MessageRecord {
   expiresAt: Date;
   createdAt: Date;
   updatedAt: Date;
+}
+
+/** `all`: everything the user can reach. `own`: only identities (and their mail) the key created. */
+export const apiKeyScopes = ["all", "own"] as const;
+export type ApiKeyScope = (typeof apiKeyScopes)[number];
+
+export interface ApiKeyRecord {
+  id: string;
+  userId: string;
+  name: string;
+  /** The first characters of the key, kept so users can tell keys apart. Not secret. */
+  start: string;
+  /** SHA-256 of the full key. The key itself is shown once and never stored. */
+  keyHash: string;
+  scope: ApiKeyScope;
+  expiresAt: Date | null;
+  lastUsedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/** Who is making a request: a signed-in user, or one of their API keys. */
+export interface Caller {
+  userId: string;
+  apiKeyId: string | null;
+  /** True for `own`-scoped keys: only identities this key created are visible. */
+  ownIdentitiesOnly: boolean;
+}
+
+export function sessionCaller(userId: string): Caller {
+  return { userId, apiKeyId: null, ownIdentitiesOnly: false };
 }

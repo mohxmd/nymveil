@@ -37,13 +37,14 @@ self-hosted release and the hosted service on Cloudflare.
 - ⬜ Attachment download and "load remote images" per message
 - ⬜ Per-identity retention (default 30 days; 24 hours for agent identities)
 - ✅ Verification code and link extraction, returned with each message
-- ⬜ Verification codes in Telegram and Discord notifications (opt-in)
+- ✅ Verification codes in Telegram and Discord notifications, opt-in per
+  destination
 - ⬜ Signed webhook destination (HMAC)
 
 ### Agents (MCP)
 
-- ⬜ API keys scoped per agent: an agent sees only its own identities;
-  revocable, with last-used tracking
+- ✅ API keys scoped per agent: an `own` key sees only the identities it
+  created and their mail; revocable, optional expiry, last-used tracking
 - ⬜ MCP server on the same Worker (`/mcp`), calling the same services as the
   HTTP API
 - ⬜ Tools: `create_identity`, `list_identities`, `torch_identity`,

@@ -3,6 +3,7 @@ import type { EvlogVariables } from "evlog/hono";
 import type { Context } from "hono";
 
 import type { Auth, AuthSession, AuthUser } from "@nymveil/auth";
+import type { Caller } from "@nymveil/core";
 
 import { apiErrorResponse } from "./errors";
 
@@ -11,11 +12,11 @@ export type { AuthSession, AuthUser };
 
 export type AppEnv = EvlogVariables & {
   Variables: {
-    /** Memoized session lookup so every middleware shares one database round trip. */
-    sessionLookup?: Promise<AuthSession | null>;
-    /** Set by `requireSession`; only read these on routes behind it. */
-    session: AuthSession;
+    /** Memoized caller lookup so every middleware shares one database round trip. */
+    callerLookup?: Promise<{ user: AuthUser; caller: Caller } | null>;
+    /** Set by `requireCaller`; only read these on routes behind it. */
     user: AuthUser;
+    caller: Caller;
   };
 };
 

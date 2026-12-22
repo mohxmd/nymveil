@@ -19,6 +19,7 @@ const discordDestination: DestinationRecord = {
   label: "Discord",
   targetRef: "discord-target-1",
   enabled: true,
+  includeVerificationCode: false,
   createdAt: event.receivedAt,
   updatedAt: event.receivedAt,
 };
@@ -147,8 +148,21 @@ describe("classifyFailure", () => {
 });
 
 describe("toNotificationPayload", () => {
+  test("adds the verification code only when the destination opted in", () => {
+    const withCode = { ...event, verificationCode: "482913" };
+
+    expect(
+      toNotificationPayload(withCode, { includeVerificationCode: true }).metadata,
+    ).toMatchObject({
+      code: "482913",
+    });
+    expect(
+      toNotificationPayload(withCode, { includeVerificationCode: false }).metadata,
+    ).not.toHaveProperty("code");
+  });
+
   test("includes sender and subject metadata when present", () => {
-    expect(toNotificationPayload(event)).toEqual({
+    expect(toNotificationPayload(event, { includeVerificationCode: false })).toEqual({
       title: "New email received",
       message: "A message was received for GitHub (github-k7x2@example.com).",
       metadata: {
@@ -161,7 +175,12 @@ describe("toNotificationPayload", () => {
   });
 
   test("omits missing sender and subject", () => {
-    expect(toNotificationPayload({ ...event, subject: null, sender: null })).toEqual({
+    expect(
+      toNotificationPayload(
+        { ...event, subject: null, sender: null },
+        { includeVerificationCode: false },
+      ),
+    ).toEqual({
       title: "New email received",
       message: "A message was received for GitHub (github-k7x2@example.com).",
       metadata: {

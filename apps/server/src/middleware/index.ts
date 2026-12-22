@@ -1,4 +1,13 @@
-export { AUTH_BASE_PATH, getRequestSession, isAuthPath, requireSession } from "./auth";
+export {
+  AUTH_BASE_PATH,
+  createCallerResolver,
+  isAllowedForApiKey,
+  isAuthPath,
+  requireCaller,
+  type ApiKeyAuthenticator,
+  type CallerResolver,
+  type RequestCaller,
+} from "./auth";
 export {
   createApiRateLimitMiddleware,
   createAuthRateLimitMiddleware,

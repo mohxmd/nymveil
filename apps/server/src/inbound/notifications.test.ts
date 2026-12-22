@@ -36,6 +36,7 @@ function destination(
     label: provider,
     targetRef: `${provider}-target-1`,
     enabled: true,
+    includeVerificationCode: false,
     createdAt: now,
     updatedAt: now,
   };

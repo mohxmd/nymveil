@@ -15,6 +15,7 @@ const destinationRecord: DestinationRecord = {
   label: "Discord",
   targetRef: "provider-account-1",
   enabled: true,
+  includeVerificationCode: false,
   createdAt: now,
   updatedAt: now,
 };
@@ -68,6 +69,7 @@ describe("destination routes", () => {
           provider: "discord",
           label: "Discord",
           enabled: true,
+          includeVerificationCode: false,
           available: true,
         },
       ],

@@ -7,6 +7,7 @@ import { createDestinationService } from "#modules/destination/service";
 import { createDomainService } from "#modules/domain/service";
 import { createIdentityService } from "#modules/identity/service";
 import { createNotificationService } from "#modules/notification/service";
+import { sessionCaller } from "@nymveil/core";
 import { notificationAttempt, destination, identity, user } from "@nymveil/db";
 import { createTestDb } from "@nymveil/db/testing";
 
@@ -50,14 +51,14 @@ describe("server services integration", () => {
     const verified = await domains.verify("user-1", provisioned.domain.id, "verify-token-123456");
     expect(verified.status).toBe("verified");
 
-    const createdIdentity = await identities.create("user-1", {
+    const createdIdentity = await identities.create(sessionCaller("user-1"), {
       domainId: verified.id,
       label: "GitHub",
       expiresAt: "2026-08-30T13:00:00.000Z",
     });
     expect(createdIdentity.address).toBe("githubk7x2@example.com");
 
-    const permanentIdentity = await identities.create("user-1", {
+    const permanentIdentity = await identities.create(sessionCaller("user-1"), {
       domainId: verified.id,
       label: "Permanent",
       expiresAt: null,
@@ -103,6 +104,7 @@ describe("server services integration", () => {
       deletedIdentityCount: 1,
       deletedNotificationAttemptCount: 1,
       deletedMessageCount: 0,
+      deletedApiKeyCount: 0,
     });
     expect(await db.select().from(identity)).toHaveLength(1);
     expect(await db.select().from(destination)).toHaveLength(1);

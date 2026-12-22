@@ -10,10 +10,12 @@ import {
   normalizeLabel,
   normalizeRequiredId,
   NymveilError,
+  type Caller,
   type IdentityRecord,
 } from "@nymveil/core";
 import { domain, identity, identityDestination, type Database } from "@nymveil/db";
 
+import { identitiesVisibleTo } from "./access";
 import type { IdentityModel } from "./model";
 
 export interface IdentityServiceOptions {
@@ -35,14 +37,14 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
   const generateId = options.generateId ?? (() => crypto.randomUUID());
   const nextLocalPart = options.generateLocalPart ?? (() => generateLocalPart());
 
-  async function getOwnedIdentity(userId: string, identityId: string): Promise<IdentityRecord> {
+  async function getOwnedIdentity(caller: Caller, identityId: string): Promise<IdentityRecord> {
     const [row] = await db
       .select()
       .from(identity)
       .where(
         and(
           eq(identity.id, normalizeRequiredId(identityId, "identityId")),
-          eq(identity.userId, normalizeRequiredId(userId, "userId")),
+          ...identitiesVisibleTo(caller),
         ),
       )
       .limit(1);
@@ -88,8 +90,8 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
   }
 
   return {
-    async create(userId: string, input: IdentityModel["createBody"]): Promise<IdentityRecord> {
-      const ownerId = normalizeRequiredId(userId, "userId");
+    async create(caller: Caller, input: IdentityModel["createBody"]): Promise<IdentityRecord> {
+      const ownerId = normalizeRequiredId(caller.userId, "userId");
       const domainId = normalizeRequiredId(input.domainId, "domainId");
       const label = normalizeLabel(input.label);
       const current = now();
@@ -121,6 +123,7 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
             status: "active",
             expiresAt,
             torchedAt: null,
+            createdByApiKeyId: caller.apiKeyId,
             createdAt: current,
             updatedAt: current,
           })
@@ -141,8 +144,8 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
       throw new NymveilError("conflict", "The identity address could not be allocated.");
     },
 
-    async list(userId: string): Promise<IdentityRecord[]> {
-      const ownerId = normalizeRequiredId(userId, "userId");
+    async list(caller: Caller): Promise<IdentityRecord[]> {
+      const ownerId = normalizeRequiredId(caller.userId, "userId");
       const current = now();
 
       // One set-based update instead of a write per overdue row.
@@ -160,20 +163,20 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
       return db
         .select()
         .from(identity)
-        .where(eq(identity.userId, ownerId))
+        .where(and(...identitiesVisibleTo(caller)))
         .orderBy(desc(identity.createdAt), desc(identity.id));
     },
 
-    async get(userId: string, identityId: string): Promise<IdentityRecord> {
-      return materializeExpiration(await getOwnedIdentity(userId, identityId));
+    async get(caller: Caller, identityId: string): Promise<IdentityRecord> {
+      return materializeExpiration(await getOwnedIdentity(caller, identityId));
     },
 
     async update(
-      userId: string,
+      caller: Caller,
       identityId: string,
       input: IdentityModel["updateBody"],
     ): Promise<IdentityRecord> {
-      const record = await materializeExpiration(await getOwnedIdentity(userId, identityId));
+      const record = await materializeExpiration(await getOwnedIdentity(caller, identityId));
 
       if (record.status !== "active") {
         throw new NymveilError("invalid_state", "Only an active identity can be updated.");
@@ -192,8 +195,8 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
       });
     },
 
-    async torch(userId: string, identityId: string): Promise<IdentityRecord> {
-      const record = await getOwnedIdentity(userId, identityId);
+    async torch(caller: Caller, identityId: string): Promise<IdentityRecord> {
+      const record = await getOwnedIdentity(caller, identityId);
 
       if (record.status === "torched") {
         throw new NymveilError("invalid_state", "A torched identity cannot be changed.");

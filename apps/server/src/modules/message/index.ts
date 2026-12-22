@@ -14,7 +14,7 @@ import type { MessageService } from "./service";
 export function createMessageRouter(service: MessageService) {
   return createRouter()
     .openapi(routes.listMessagesRoute, async (c) => {
-      const page = await service.list(c.var.user.id, c.req.valid("query"));
+      const page = await service.list(c.var.caller, c.req.valid("query"));
       return c.json(
         { messages: page.messages.map(serializeMessageSummary), nextCursor: page.nextCursor },
         200,
@@ -22,7 +22,7 @@ export function createMessageRouter(service: MessageService) {
     })
     .openapi(routes.getMessageRoute, async (c) => {
       const { message, content } = await service.getWithContent(
-        c.var.user.id,
+        c.var.caller,
         c.req.valid("param").messageId,
       );
       // Decrypted mail must not sit in shared or browser caches.
@@ -31,14 +31,14 @@ export function createMessageRouter(service: MessageService) {
     })
     .openapi(routes.updateMessageRoute, async (c) => {
       const updated = await service.update(
-        c.var.user.id,
+        c.var.caller,
         c.req.valid("param").messageId,
         c.req.valid("json"),
       );
       return c.json({ message: serializeMessage(updated) }, 200);
     })
     .openapi(routes.deleteMessageRoute, async (c) => {
-      await service.delete(c.var.user.id, c.req.valid("param").messageId);
+      await service.delete(c.var.caller, c.req.valid("param").messageId);
       return c.json({ ok: true as const }, 200);
     });
 }

@@ -59,8 +59,16 @@ describe("inbound email parser", () => {
       messageId: "<parsed-1@example.test>",
       inReplyTo: "<earlier@example.test>",
       preview: "Hello World",
+      verificationCode: null,
       attachmentCount: 0,
     });
+  });
+
+  test("finds the verification code", async () => {
+    const parsed = await parseInboundEmail(
+      createInboundEmail("Subject: Sign in\r\n\r\nYour login code is 482913."),
+    );
+    expect(parsed.verificationCode).toBe("482913");
   });
 
   test("builds the preview from HTML when there is no text part", async () => {

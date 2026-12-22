@@ -1,9 +1,9 @@
 import { createMiddleware } from "hono/factory";
 
 import { ApiError } from "#lib/errors";
-import type { AppContext, AppEnv, AuthInstance } from "#lib/router";
+import type { AppContext, AppEnv } from "#lib/router";
 
-import { AUTH_BASE_PATH, getRequestSession, isAuthPath } from "./auth";
+import { AUTH_BASE_PATH, isAuthPath, type CallerResolver } from "./auth";
 
 /** Structural subset of Cloudflare's Rate Limiting binding, so tests can supply fakes. */
 export interface RateLimiter {
@@ -49,21 +49,22 @@ async function enforceRateLimit(c: AppContext, limiter: RateLimiter, key: string
 }
 
 /** Limits by user when a session exists, otherwise by client IP. Auth routes are always IP-keyed. */
-export function createApiRateLimitMiddleware(auth: AuthInstance, limiter: RateLimiter) {
+export function createApiRateLimitMiddleware(resolveCaller: CallerResolver, limiter: RateLimiter) {
   return createMiddleware<AppEnv>(async (c, next) => {
     if (c.req.method === "OPTIONS") {
       return next();
     }
 
-    const session = isAuthPath(c.req.path) ? null : await getRequestSession(c, auth);
-    const key = session ? `api:user:${session.user.id}` : `api:ip:${clientIp(c)}`;
+    // API keys share their owner's budget, so extra keys buy no extra requests.
+    const caller = isAuthPath(c.req.path) ? null : await resolveCaller(c);
+    const key = caller ? `api:user:${caller.user.id}` : `api:ip:${clientIp(c)}`;
 
     await enforceRateLimit(c, limiter, key);
     await next();
   });
 }
 
-/** Per-user limit for a specific expensive action; must run after `requireSession`. */
+/** Per-user limit for a specific expensive action; must run after `requireCaller`. */
 export function createUserRateLimitMiddleware(limiter: RateLimiter, scope: string) {
   return createMiddleware<AppEnv>(async (c, next) => {
     await enforceRateLimit(c, limiter, `${scope}:user:${c.var.user.id}`);

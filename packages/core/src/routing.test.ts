@@ -21,6 +21,7 @@ const identity: IdentityRecord = {
   status: "active",
   expiresAt: null,
   torchedAt: null,
+  createdByApiKeyId: null,
   createdAt: now,
   updatedAt: now,
 };
@@ -48,6 +49,7 @@ function makeDestination(
     label: provider,
     targetRef: provider === "inbox" ? null : `${provider}-target-1`,
     enabled: true,
+    includeVerificationCode: false,
     createdAt: now,
     updatedAt: now,
     ...overrides,

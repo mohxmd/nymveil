@@ -2,7 +2,7 @@ import { and, asc, eq, inArray, lte, notExists } from "drizzle-orm";
 import { createLogger } from "evlog";
 
 import { resolveCleanupPolicy, type CleanupPolicy, type CleanupRunResult } from "@nymveil/core";
-import { identity, message, notificationAttempt, type Database } from "@nymveil/db";
+import { apiKey, identity, message, notificationAttempt, type Database } from "@nymveil/db";
 
 // D1 accepts at most 100 bound parameters per query, and the expiry UPDATE binds
 // a few values beyond its id list.
@@ -125,10 +125,25 @@ export async function runExpirationCleanup(
     await db.delete(notificationAttempt).where(inArray(notificationAttempt.id, attemptIds));
   }
 
+  // Expired keys already fail authentication; they stay listed for a while so users see why.
+  const apiKeyCutoff = new Date(current.getTime() - policy.expiredApiKeyRetentionMs);
+  const expiredKeys = await db
+    .select({ id: apiKey.id })
+    .from(apiKey)
+    .where(lte(apiKey.expiresAt, apiKeyCutoff))
+    .orderBy(asc(apiKey.expiresAt), asc(apiKey.id))
+    .limit(policy.batchSize);
+
+  const apiKeyIds = expiredKeys.map((row) => row.id);
+  if (apiKeyIds.length > 0) {
+    await db.delete(apiKey).where(inArray(apiKey.id, apiKeyIds));
+  }
+
   return {
     expiredIdentityCount: expired.length,
     deletedIdentityCount: expiredIds.length,
     deletedNotificationAttemptCount: attemptIds.length,
     deletedMessageCount: messageIds.length,
+    deletedApiKeyCount: apiKeyIds.length,
   };
 }

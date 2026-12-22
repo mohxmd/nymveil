@@ -61,6 +61,7 @@ const inboundMessage: InboundMessage = {
     messageId: "<order-1@shop.test>",
     inReplyTo: null,
     preview: "Your order shipped.",
+    verificationCode: null,
     attachmentCount: 0,
   },
 };
