@@ -10,7 +10,13 @@ import {
   open,
   unpackSealedBox,
 } from "#lib/crypto";
-import { normalizeRequiredId, NymveilError, type MessageRecord } from "@nymveil/core";
+import {
+  extractVerificationDetails,
+  normalizeRequiredId,
+  NymveilError,
+  type MessageRecord,
+  type VerificationDetails,
+} from "@nymveil/core";
 import { message, type Database } from "@nymveil/db";
 
 import type { MessageModel } from "./model";
@@ -33,6 +39,7 @@ export interface MessageContent {
   text: string | null;
   html: string | null;
   blockedRemoteContent: number;
+  verification: VerificationDetails;
   attachments: { filename: string | null; mimeType: string; sizeBytes: number; inline: boolean }[];
 }
 
@@ -128,6 +135,12 @@ export function createMessageService(db: Database, options: MessageServiceOption
       text: email.text ?? null,
       html: sanitized?.html ?? null,
       blockedRemoteContent: sanitized?.blockedRemoteContent ?? 0,
+      // Worked out on every read, never stored: codes are secrets.
+      verification: extractVerificationDetails({
+        subject: email.subject,
+        text: email.text,
+        html: email.html,
+      }),
       attachments: email.attachments.map((attachment) => ({
         filename: attachment.filename,
         mimeType: attachment.mimeType,

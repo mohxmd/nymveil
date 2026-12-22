@@ -36,8 +36,8 @@ self-hosted release and the hosted service on Cloudflare.
   a strict CSP
 - ⬜ Attachment download and "load remote images" per message
 - ⬜ Per-identity retention (default 30 days; 24 hours for agent identities)
-- ⬜ Verification code and link extraction, shown in notifications and
-  available to agents
+- ✅ Verification code and link extraction, returned with each message
+- ⬜ Verification codes in Telegram and Discord notifications (opt-in)
 - ⬜ Signed webhook destination (HMAC)
 
 ### Agents (MCP)

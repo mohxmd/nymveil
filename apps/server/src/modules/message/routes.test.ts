@@ -77,7 +77,13 @@ describe("message routes", () => {
     const app = createMessageApp({
       getWithContent: async () => ({
         message: record,
-        content: { text: "Hi", html: "<p>Hi</p>", blockedRemoteContent: 0, attachments: [] },
+        content: {
+          text: "Hi",
+          html: "<p>Hi</p>",
+          blockedRemoteContent: 0,
+          verification: { code: null, links: [] },
+          attachments: [],
+        },
       }),
     });
 

@@ -50,6 +50,12 @@ const messageContent = z
     blockedRemoteContent: z.number().int().openapi({
       description: "Remote images and stylesheet URLs removed from the HTML.",
     }),
+    verification: z
+      .object({
+        code: z.string().nullable(),
+        links: z.array(z.string()),
+      })
+      .openapi({ description: "One-time code and verification links found in the message." }),
     attachments: z.array(
       z.object({
         filename: z.string().nullable(),

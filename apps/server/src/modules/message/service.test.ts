@@ -22,7 +22,7 @@ const rawEmail = [
   "--alt",
   "Content-Type: text/plain; charset=utf-8",
   "",
-  "Your order shipped.",
+  "Your order shipped. Your verification code is 482913.",
   "--alt",
   "Content-Type: text/html; charset=utf-8",
   "",
@@ -170,7 +170,8 @@ describe("message service", () => {
     const { message: record, content } = await context.service.getWithContent("user-1", "m1");
 
     expect(record.id).toBe("m1");
-    expect(content.text?.trim()).toBe("Your order shipped.");
+    expect(content.text?.trim()).toBe("Your order shipped. Your verification code is 482913.");
+    expect(content.verification).toEqual({ code: "482913", links: [] });
     expect(content.html).toContain("<p>Your order shipped.</p>");
     expect(content.html).toContain('src="data:image/png;base64,iVBORw0KGgo="');
     expect(content.html).not.toContain("track.test");
