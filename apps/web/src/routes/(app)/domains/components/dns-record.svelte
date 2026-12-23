@@ -1,9 +1,6 @@
 <script lang="ts">
-  import CopyIcon from "@lucide/svelte/icons/copy";
-  import { toast } from "svelte-sonner";
-
   import type { VerificationRecord } from "#lib/api/types.ts";
-  import { Button } from "#lib/components/ui/button/index.ts";
+  import CopyButton from "#lib/components/copy-button.svelte";
 
   let { record }: { record: VerificationRecord } = $props();
 
@@ -12,15 +9,6 @@
     { label: "Name", value: record.name },
     { label: "Value", value: record.value },
   ]);
-
-  async function copy(label: string, value: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      toast.success(`${label} copied.`);
-    } catch {
-      toast.error("Could not copy. Select the text instead.");
-    }
-  }
 </script>
 
 <div class="grid gap-3 rounded-lg bg-muted/50 p-4 text-sm">
@@ -32,16 +20,8 @@
     {#each rows as { label, value } (label)}
       <div class="flex items-center gap-3">
         <dt class="w-12 shrink-0 text-muted-foreground">{label}</dt>
-        <dd class="min-w-0 font-mono text-xs break-all">{value}</dd>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          class="ml-auto"
-          aria-label={`Copy ${label.toLowerCase()}`}
-          onclick={() => copy(label, value)}
-        >
-          <CopyIcon />
-        </Button>
+        <dd class="min-w-0 flex-1 font-mono text-xs break-all">{value}</dd>
+        <CopyButton {label} {value} />
       </div>
     {/each}
   </dl>

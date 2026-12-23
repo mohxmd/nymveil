@@ -1,0 +1,16 @@
+import { z } from "zod";
+
+/** Hours until an identity expires, as form values. */
+export const lifetimes = [
+  { value: "never", label: "Never" },
+  { value: "1", label: "In 1 hour" },
+  { value: "24", label: "In 1 day" },
+  { value: "168", label: "In 7 days" },
+  { value: "720", label: "In 30 days" },
+] as const;
+
+export const identitySchema = z.object({
+  label: z.string().trim().min(1, "Enter a label.").max(120, "Use 120 characters or fewer."),
+  domainId: z.string().min(1, "Choose a domain."),
+  lifetime: z.enum(lifetimes.map(({ value }) => value)).default("never"),
+});
