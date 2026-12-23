@@ -22,7 +22,8 @@ apps/web/src/
 
 A new screen is protected by putting it in `(app)`. Keep its form schemas and
 components in the route's folder, and move them to `lib/` when a second route
-needs them.
+needs them. Up to three components sit beside the page; from four on, put them in
+a `components/` folder there.
 
 ## Data
 
