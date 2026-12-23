@@ -1,11 +1,34 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import { safeFetch, UrlValidationError } from "./http";
+import { safeFetch, UrlValidationError, validatePublicUrl } from "./http";
 
 const originalFetch = globalThis.fetch;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
+});
+
+describe("validatePublicUrl", () => {
+  test.each([
+    "http://localhost./",
+    "http://0.0.0.0/",
+    "http://2130706433/",
+    "http://100.64.0.1/",
+    "http://[::1]/",
+    "http://[::ffff:127.0.0.1]/",
+    "http://[fd00::1]/",
+    "http://[fe80::1]/",
+    "ftp://example.com/",
+  ])("blocks %s", (url) => {
+    expect(() => validatePublicUrl(url)).toThrow(UrlValidationError);
+  });
+
+  test.each(["https://fd.example/", "https://fcdn.example/", "https://[2606:4700::1111]/"])(
+    "allows %s",
+    (url) => {
+      expect(validatePublicUrl(url).href).toBe(url);
+    },
+  );
 });
 
 describe("safeFetch", () => {

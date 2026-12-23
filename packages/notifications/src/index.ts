@@ -6,7 +6,7 @@ export {
   NotificationHttpError,
 } from "./errors";
 export { toNotificationFailure } from "./failures";
-export { UrlValidationError, validatePublicUrl } from "./http";
+export { safeFetch, UrlValidationError, validatePublicUrl } from "./http";
 export * from "./providers";
 export * from "./signing";
 export * from "./types";

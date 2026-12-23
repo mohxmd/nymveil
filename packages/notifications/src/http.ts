@@ -10,6 +10,8 @@ const DEFAULT_MAX_REDIRECTS = 3;
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 export interface SafeFetchInit extends Omit<RequestInit, "redirect" | "signal"> {
+  /** Lets a followed redirect leave the origin. Headers go along, so never send secrets with it. */
+  crossOriginRedirects?: boolean;
   followRedirects?: boolean;
   maxRedirects?: number;
   signal?: AbortSignal | null;
@@ -37,7 +39,9 @@ function isPrivateIpv4(hostname: string): boolean {
   }
 
   return (
+    first === 0 ||
     first === 10 ||
+    (first === 100 && second !== undefined && second >= 64 && second <= 127) ||
     first === 127 ||
     (first === 169 && second === 254) ||
     (first === 172 && second !== undefined && second >= 16 && second <= 31) ||
@@ -47,14 +51,10 @@ function isPrivateIpv4(hostname: string): boolean {
 
 function isPrivateIp(hostname: string): boolean {
   const normalized = hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  return (
-    isPrivateIpv4(normalized) ||
-    normalized === "::1" ||
-    normalized === "::" ||
-    normalized.startsWith("fc") ||
-    normalized.startsWith("fd") ||
-    normalized.startsWith("fe80:")
-  );
+  // Only IPv6 addresses contain colons; without one, "fd" may start an ordinary hostname.
+  if (!normalized.includes(":")) return isPrivateIpv4(normalized);
+  // Includes loopback, IPv4-mapped (::ffff:127.0.0.1), unique local, and link-local addresses.
+  return normalized.startsWith("::") || /^(f[cd]|fe[89ab])/.test(normalized);
 }
 
 /** Parses an outbound URL, throwing `UrlValidationError` for non-HTTP or private hosts. */
@@ -70,7 +70,7 @@ export function validatePublicUrl(url: string): URL {
     throw new UrlValidationError("Only HTTP and HTTPS URLs are supported", parsed.hostname);
   }
 
-  const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$|\.$/g, "");
   if (
     BLOCKED_HOSTNAMES.has(hostname) ||
     BLOCKED_SUFFIXES.some((suffix) => hostname.endsWith(suffix)) ||
@@ -84,6 +84,7 @@ export function validatePublicUrl(url: string): URL {
 
 export async function safeFetch(url: string, init: SafeFetchInit = {}): Promise<Response> {
   const {
+    crossOriginRedirects = false,
     followRedirects = false,
     maxRedirects = DEFAULT_MAX_REDIRECTS,
     timeoutMs = DEFAULT_TIMEOUT_MS,
@@ -112,7 +113,7 @@ export async function safeFetch(url: string, init: SafeFetchInit = {}): Promise<
     }
 
     const nextUrl = validatePublicUrl(new URL(location, parsedCurrentUrl).toString());
-    if (nextUrl.origin !== parsedCurrentUrl.origin) {
+    if (!crossOriginRedirects && nextUrl.origin !== parsedCurrentUrl.origin) {
       throw new UrlValidationError("Cross-origin redirects are not supported", nextUrl.hostname);
     }
 
