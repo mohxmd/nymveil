@@ -2,6 +2,8 @@ import { evlog } from "evlog/hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 
+import type { SocialProvider } from "@nymveil/auth";
+
 import { apiErrorHandler, apiNotFoundHandler } from "./lib/errors";
 import { configOpenApi } from "./lib/openapi";
 import { createRouter, type AuthInstance } from "./lib/router";
@@ -31,6 +33,7 @@ import type { UsageService } from "./modules/usage/service";
 
 export interface AppDependencies {
   auth: AuthInstance;
+  signInProviders?: SocialProvider[];
   corsOrigin: string;
   apiRateLimiter?: RateLimiter;
   authRateLimiter?: RateLimiter;
@@ -48,6 +51,7 @@ export interface AppDependencies {
 
 export function createApp({
   auth,
+  signInProviders = [],
   corsOrigin,
   apiRateLimiter,
   authRateLimiter,
@@ -85,14 +89,17 @@ export function createApp({
     app.use(`${AUTH_BASE_PATH}/*`, createAuthRateLimitMiddleware(authRateLimiter));
   }
 
-  // Must run before requireCaller so public auth endpoints aren't blocked.
+  // Public routes must be registered before requireCaller.
   app.all(`${AUTH_BASE_PATH}/*`, (c) => auth.handler(c.req.raw));
+  const publicRoutes = app.get("/api/sign-in-providers", (c) =>
+    c.json({ providers: signInProviders }, 200),
+  );
   app.use("/api/*", requireCaller(resolveCaller));
   app.use(MCP_PATH, requireCaller(resolveCaller));
   app.all(MCP_PATH, createMcpRoute({ domains, identities, messages, identityCreationRateLimiter }));
 
   // Routes are chained so their types accumulate into AppType for the web RPC client.
-  const routes = app
+  const routes = publicRoutes
     .get("/api/me", (c) => c.json({ user: c.var.user }, 200))
     .route(
       "/api/identities",

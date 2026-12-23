@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { initLogger } from "evlog";
 
-import { createAuth } from "@nymveil/auth";
+import { createAuth, socialProviders } from "@nymveil/auth";
 import { createDb } from "@nymveil/db";
 
 import { createApp } from "./app";
@@ -9,6 +9,7 @@ import { createTestNotifier, createWorkerEmailHandler } from "./inbound";
 import { createScheduledCleanupHandler } from "./jobs/cleanup";
 import { createCloudflareTxtResolver } from "./lib/dns";
 import { createAccountDeletion } from "./modules/account/deletion";
+import { parseSocialProviders } from "./modules/account/social";
 import { createApiKeyService } from "./modules/api-key/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
 import { createDestinationService } from "./modules/destination/service";
@@ -23,11 +24,12 @@ import { createUsageService } from "./modules/usage/service";
 initLogger({ env: { service: "nymveil-server" } });
 
 const db = createDb(env.DB);
+const social = parseSocialProviders(env);
 const auth = createAuth({
   db,
   secret: env.BETTER_AUTH_SECRET,
-  baseURL: env.BETTER_AUTH_URL,
-  trustedOrigins: [env.CORS_ORIGIN],
+  webOrigin: env.CORS_ORIGIN,
+  social,
   beforeDeleteUser: createAccountDeletion({ db, messageBucket: env.MESSAGES }),
 });
 const destinationCredentials = createDestinationCredentialStore(db, env.DESTINATION_ENCRYPTION_KEY);
@@ -35,6 +37,7 @@ const sharedDomains = parseSharedDomainPolicy(env);
 
 const app = createApp({
   auth,
+  signInProviders: socialProviders.filter((provider) => social[provider]),
   corsOrigin: env.CORS_ORIGIN,
 
   apiRateLimiter: env.API_RATE_LIMITER,

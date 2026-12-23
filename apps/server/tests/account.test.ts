@@ -25,8 +25,7 @@ async function createContext() {
   const auth = createAuth({
     db,
     secret: "a-test-secret-with-at-least-32-characters",
-    baseURL: "http://localhost:3000",
-    trustedOrigins: [origin],
+    webOrigin: origin,
     beforeDeleteUser: createAccountDeletion({
       db,
       messageBucket: { delete: async (keys) => void deletedKeys.push(...keys) },

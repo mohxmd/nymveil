@@ -3,10 +3,14 @@ import * as Alchemy from "alchemy";
 import * as Cloudflare from "alchemy/Cloudflare";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
+import * as Redacted from "effect/Redacted";
 
 // Child processes (the web build) would otherwise reuse this resolved env and
 // ignore the deployed PUBLIC_SERVER_URL that Alchemy passes them.
 delete process.env.__VARLOCK_ENV;
+
+const optionalSecret = (name: string) =>
+  Config.redacted(name).pipe(Config.withDefault(Redacted.make("")));
 
 export const server = Cloudflare.Worker("server", {
   main: "../../apps/server/src/index.ts",
@@ -31,9 +35,13 @@ export const server = Cloudflare.Worker("server", {
     }),
     CORS_ORIGIN: Config.string("CORS_ORIGIN"),
     BETTER_AUTH_SECRET: Config.redacted("BETTER_AUTH_SECRET"),
-    BETTER_AUTH_URL: Cloudflare.Worker.URL,
     DESTINATION_ENCRYPTION_KEY: Config.redacted("DESTINATION_ENCRYPTION_KEY"),
     MESSAGE_ENCRYPTION_KEY: Config.redacted("MESSAGE_ENCRYPTION_KEY"),
+    // OAuth apps for social sign-in. Empty means the provider is not offered.
+    GITHUB_CLIENT_ID: Config.string("GITHUB_CLIENT_ID").pipe(Config.withDefault("")),
+    GITHUB_CLIENT_SECRET: optionalSecret("GITHUB_CLIENT_SECRET"),
+    DISCORD_CLIENT_ID: Config.string("DISCORD_CLIENT_ID").pipe(Config.withDefault("")),
+    DISCORD_CLIENT_SECRET: optionalSecret("DISCORD_CLIENT_SECRET"),
     // Shared mail domains and their limits. Empty means none, and no limits.
     SHARED_MAIL_DOMAINS: Config.string("SHARED_MAIL_DOMAINS").pipe(Config.withDefault("")),
     SHARED_MAX_IDENTITIES: Config.string("SHARED_MAX_IDENTITIES").pipe(Config.withDefault("")),

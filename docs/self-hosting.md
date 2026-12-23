@@ -29,8 +29,8 @@ plugin). Values in `.env.local` also apply unless this file overrides them.
 | `CLOUDFLARE_ACCOUNT_ID`      | Cloudflare account to deploy to                       |
 
 `apps/server/.env.schema` shows how to generate each secret.
-`BETTER_AUTH_URL` and the dashboard's `PUBLIC_SERVER_URL` are derived from the
-deployed Worker, so do not set them by hand.
+The dashboard's `PUBLIC_SERVER_URL` is derived from the deployed Worker, so do
+not set it by hand.
 
 Store both encryption keys somewhere safe. Losing `DESTINATION_ENCRYPTION_KEY`
 makes every saved Discord and Telegram credential unreadable; losing
@@ -66,6 +66,16 @@ The deploy creates:
   so rate limits see each visitor's real IP
 
 Record the API and dashboard URLs from the output.
+
+### Optional: sign in with GitHub or Discord
+
+Create an OAuth app with the provider, using this callback URL:
+
+- [GitHub](https://github.com/settings/developers): `<CORS_ORIGIN>/api/auth/callback/github`
+- [Discord](https://discord.com/developers/applications): `<CORS_ORIGIN>/api/auth/callback/discord`
+
+Set its `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (or `DISCORD_…`) and deploy
+again. The button appears once both are set.
 
 ## 3. Route email to Nymveil
 

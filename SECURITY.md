@@ -60,6 +60,8 @@ explicit discussion in the pull request.
 - `/mcp` accepts only API keys, never the session cookie, so no web page can
   call tools as a signed-in user. MCP calls go through the same services,
   ownership checks, and rate limits as the HTTP API.
+- Signing in with GitHub or Discord joins an existing account only when both
+  sides verified the same email. Provider access tokens are never stored.
 - Not-found and forbidden responses look the same, so identities cannot be
   enumerated.
 - Torched addresses are permanently invalid and never reused.
@@ -87,7 +89,8 @@ explicit discussion in the pull request.
   an API key, 30 days otherwise), and expired identities and completed
   notification records after 30 days, by the scheduled cleanup. Torched identities are kept as tombstones so their addresses stay
   retired.
-- Deleting an account needs the password. It erases the user's stored mail,
+- Deleting an account needs the password or, for accounts without one, a sign-in
+  within the last 10 minutes. It erases the user's stored mail,
   identities, domains, credentials, and API keys, tombstones included. It is
   refused while other accounts have identities on a domain the user owns.
 
