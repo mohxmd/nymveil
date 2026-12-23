@@ -20,12 +20,14 @@ const proxy: RequestHandler = async (event) => {
   headers.delete("host");
 
   const url = createApiUrl(event);
-  const init: RequestInit = {
+  const init = {
     method: event.request.method,
     headers,
     body: ["GET", "HEAD"].includes(event.request.method) ? undefined : event.request.body,
     redirect: "manual",
-  };
+    // Node (`vite dev`) refuses to send a streamed body without this.
+    duplex: "half",
+  } as RequestInit;
 
   // Deployed: the service binding keeps the request inside Cloudflare, so the API
   // sees the caller's cf-connecting-ip instead of this Worker's. `vite dev` has no
