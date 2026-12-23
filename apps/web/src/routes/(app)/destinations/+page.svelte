@@ -1,9 +1,10 @@
 <script lang="ts">
+  import SecretDialog from "#lib/components/secret-dialog.svelte";
+
   import type { PageProps } from "./$types";
 
   import CreateDestinationDialog from "./components/create-destination-dialog.svelte";
   import DestinationItem from "./components/destination-item.svelte";
-  import SigningSecretDialog from "./components/signing-secret-dialog.svelte";
 
   let { data }: PageProps = $props();
 
@@ -29,4 +30,9 @@
   </ul>
 </div>
 
-<SigningSecretDialog bind:secret={signingSecret} />
+<SecretDialog
+  bind:secret={signingSecret}
+  label="Secret"
+  title="Copy your signing secret"
+  description="Your server uses it to check that requests come from Nymveil. It's shown only once."
+/>

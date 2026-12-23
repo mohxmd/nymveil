@@ -6,8 +6,8 @@ mail, and read verification codes.
 
 ## Connect
 
-1. Create an API key with `POST /api/api-keys` (the dashboard page comes later).
-   Use the default `own` scope so the agent sees only identities it created.
+1. Create an API key on the dashboard's **API keys** page. Keep the default
+   access, "Only its own addresses", so the agent sees only identities it created.
 2. Add the server to your MCP client. For Claude Code:
 
 ```bash

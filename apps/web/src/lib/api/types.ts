@@ -17,6 +17,8 @@ export type VerificationRecord = Body<ApiClient["domains"]["$post"], 201>["verif
 export type MessageSummary = Body<ApiClient["messages"]["$get"]>["messages"][number];
 export type MessageContent = Body<ApiClient["messages"][":messageId"]["$get"]>["content"];
 
+export type ApiKey = Body<ApiClient["api-keys"]["$get"]>["apiKeys"][number];
+
 export type Destination = Body<ApiClient["destinations"]["$get"]>["destinations"][number];
 export type IdentityDestinationOption = Body<
   ApiClient["identities"][":identityId"]["destinations"]["$get"]

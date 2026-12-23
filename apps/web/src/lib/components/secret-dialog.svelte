@@ -1,9 +1,24 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
+
   import CopyButton from "#lib/components/copy-button.svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
   import * as Dialog from "#lib/components/ui/dialog/index.ts";
 
-  let { secret = $bindable() }: { secret: string | undefined } = $props();
+  let {
+    secret = $bindable(),
+    label,
+    title,
+    description,
+    children,
+  }: {
+    /** Open while set. */
+    secret: string | undefined;
+    label: string;
+    title: string;
+    description: string;
+    children?: Snippet;
+  } = $props();
 
   const close = () => (secret = undefined);
 </script>
@@ -16,15 +31,14 @@
     escapeKeydownBehavior="ignore"
   >
     <Dialog.Header>
-      <Dialog.Title>Copy your signing secret</Dialog.Title>
-      <Dialog.Description>
-        Your server uses it to check that requests come from Nymveil. It's shown only once.
-      </Dialog.Description>
+      <Dialog.Title>{title}</Dialog.Title>
+      <Dialog.Description>{description}</Dialog.Description>
     </Dialog.Header>
     <div class="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
       <code class="min-w-0 flex-1 font-mono text-xs break-all">{secret}</code>
-      <CopyButton label="Secret" value={secret ?? ""} />
+      <CopyButton {label} value={secret ?? ""} />
     </div>
+    {@render children?.()}
     <Dialog.Footer>
       <Button onclick={close}>Done</Button>
     </Dialog.Footer>
