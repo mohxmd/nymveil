@@ -4,6 +4,7 @@ import { messageDirections, type MessageRecord } from "@nymveil/core";
 
 export const DEFAULT_MESSAGE_LIMIT = 50;
 export const MAX_MESSAGE_LIMIT = 100;
+const MAX_SEARCH_LENGTH = 100;
 
 const timestamp = z.iso.datetime({ offset: true });
 
@@ -93,6 +94,16 @@ export const MessageModel = {
       .openapi({
         param: { name: "unread", in: "query" },
         description: "`true` returns only unread messages.",
+      }),
+    q: z
+      .string()
+      .trim()
+      .max(MAX_SEARCH_LENGTH)
+      .optional()
+      .openapi({
+        param: { name: "q", in: "query" },
+        description:
+          "Returns messages whose sender, subject, and preview contain every word. Bodies are encrypted and not searched.",
       }),
     cursor: z
       .string()

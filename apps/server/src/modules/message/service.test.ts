@@ -180,6 +180,28 @@ describe("message service", () => {
     expect(await context.service.countUnread(caller, "identity-3")).toBe(0);
   });
 
+  test("searches sender, subject and preview for every word", async () => {
+    const context = await createContext();
+    const caller = sessionCaller("user-1");
+    await context.addMessage("order");
+    await context.addMessage("sale");
+    await context.addMessage("foreign", { userId: "user-2", identityId: "identity-3" });
+    await context.db
+      .update(message)
+      .set({ subject: "50% off", preview: "Ends Friday" })
+      .where(eq(message.id, "sale"));
+    const search = async (q: string) =>
+      (await context.service.list(caller, { q, limit: 10 })).messages.map((row) => row.id);
+
+    expect(await search("YOUR shop.test")).toEqual(["order"]);
+    expect(await search("friday 50%")).toEqual(["sale"]);
+    expect(await search("your friday")).toEqual([]);
+    expect(await search("%")).toEqual(["sale"]);
+    expect(await search("_")).toEqual([]);
+    expect(await search("x".repeat(60))).toEqual([]);
+    expect(await search(" ")).toHaveLength(2);
+  });
+
   test("an own-scoped key sees only mail for identities it created", async () => {
     const context = await createContext();
     await context.db.insert(apiKey).values({
