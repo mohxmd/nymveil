@@ -27,21 +27,20 @@ test("auth routes are for signed-out visitors", async () => {
   expect(await visit("/(auth)/login", false)).toBe("page");
 });
 
-test("api requests carry the visitor's ip, other hosts don't get it", async () => {
+test("api requests carry the visitor's ip and browser, other hosts don't get them", async () => {
+  const visitor = { "cf-connecting-ip": "203.0.113.7", "user-agent": "Test Browser" };
   const event = {
     url: new URL("https://web.test/login"),
-    request: new Request("https://web.test/login", {
-      headers: { "cf-connecting-ip": "203.0.113.7" },
-    }),
+    request: new Request("https://web.test/login", { headers: visitor }),
   };
-  const sentIp = async (url: string) => {
-    const fetch = mock(
-      async (request: Request) => new Response(request.headers.get("cf-connecting-ip")),
+  const sentHeaders = async (url: string) => {
+    const fetch = mock(async (request: Request) =>
+      Response.json(Object.fromEntries(request.headers)),
     );
     const response = await handleFetch({ event, request: new Request(url), fetch } as never);
-    return response.text();
+    return response.json();
   };
 
-  expect(await sentIp("https://web.test/api/auth/sign-in/email")).toBe("203.0.113.7");
-  expect(await sentIp("https://other.test/")).toBe("");
+  expect(await sentHeaders("https://web.test/api/auth/sign-in/email")).toEqual(visitor);
+  expect(await sentHeaders("https://other.test/")).toEqual({});
 });

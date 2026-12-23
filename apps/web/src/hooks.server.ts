@@ -19,11 +19,16 @@ export const authenticationHandle: Handle = async ({ event, resolve }) => {
   return resolve(event);
 };
 
-// Forward the visitor's IP to the API. Without it, all visitors share one rate limit.
+// Without the visitor's IP, all visitors share one rate limit. The user agent names their
+// devices in Settings.
+const forwardedHeaders = ["cf-connecting-ip", "user-agent"];
+
 export const handleFetch: HandleFetch = ({ event, request, fetch }) => {
-  const ip = event.request.headers.get("cf-connecting-ip");
-  if (ip && new URL(request.url).origin === event.url.origin) {
-    request.headers.set("cf-connecting-ip", ip);
+  if (new URL(request.url).origin === event.url.origin) {
+    for (const name of forwardedHeaders) {
+      const value = event.request.headers.get(name);
+      if (value) request.headers.set(name, value);
+    }
   }
   return fetch(request);
 };

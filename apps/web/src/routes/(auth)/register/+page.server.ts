@@ -2,7 +2,7 @@ import { redirect } from "@sveltejs/kit";
 import { fail, message, superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 
-import { submitCredentials } from "#lib/server/auth/credentials.ts";
+import { submitToAuth } from "#lib/server/auth/account.ts";
 
 import { registerSchema } from "../schema";
 import type { Actions, PageServerLoad } from "./$types";
@@ -18,7 +18,7 @@ export const actions: Actions = {
     form.data.password = "";
     if (!form.valid) return fail(400, { form });
 
-    const error = await submitCredentials(event, "sign-up", credentials);
+    const error = await submitToAuth(event, "sign-up/email", credentials);
     if (error) return message(form, error, { status: 400 });
 
     redirect(303, "/inbox");

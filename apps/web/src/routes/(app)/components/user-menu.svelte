@@ -11,6 +11,8 @@
   import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.ts";
   import * as Sidebar from "#lib/components/ui/sidebar/index.ts";
 
+  import { settings } from "../navigation";
+
   let { user }: { user: { name: string; email: string } } = $props();
 
   const sidebar = Sidebar.useSidebar();
@@ -71,6 +73,14 @@
           </DropdownMenu.RadioGroup>
         </div>
         <DropdownMenu.Separator />
+        <DropdownMenu.Item>
+          {#snippet child({ props })}
+            <a href={settings.href} {...props}>
+              <settings.icon aria-hidden="true" />
+              {settings.title}
+            </a>
+          {/snippet}
+        </DropdownMenu.Item>
         <DropdownMenu.Item onSelect={() => logoutForm.requestSubmit()}>
           <LogOutIcon aria-hidden="true" />
           Sign out

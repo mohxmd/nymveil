@@ -3,6 +3,7 @@
   import { superForm } from "sveltekit-superforms";
   import { zod4Client } from "sveltekit-superforms/adapters";
 
+  import PasswordInput from "#lib/components/password-input.svelte";
   import * as Alert from "#lib/components/ui/alert/index.ts";
   import * as Form from "#lib/components/ui/form/index.ts";
   import { Input } from "#lib/components/ui/input/index.ts";
@@ -10,7 +11,6 @@
 
   import type { PageProps } from "./$types";
 
-  import PasswordInput from "../components/password-input.svelte";
   import { loginSchema } from "../schema";
 
   let { data }: PageProps = $props();

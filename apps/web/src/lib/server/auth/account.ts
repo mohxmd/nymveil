@@ -9,20 +9,31 @@ const errorSchema = z.union([
 
 const messages: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "Wrong email or password.",
+  INVALID_PASSWORD: "Wrong password.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "An account with this email already exists.",
+  DOMAIN_IN_USE: "Other people have addresses on a domain you own, so it can't be deleted yet.",
   rate_limited: "Too many attempts. Wait a minute and try again.",
 };
 
-/** Signs in or up and sets the session cookie. Returns a message to show when it fails. */
-export async function submitCredentials(
+/**
+ * Calls a Better Auth endpoint that changes the account or session, and passes on any
+ * cookie it sets. Returns a message to show when it fails.
+ */
+export async function submitToAuth(
   event: Pick<RequestEvent, "fetch">,
-  action: "sign-in" | "sign-up",
-  credentials: { email: string; password: string; name?: string },
+  path:
+    | "sign-in/email"
+    | "sign-up/email"
+    | "update-user"
+    | "change-password"
+    | "revoke-session"
+    | "delete-user",
+  body: Record<string, unknown>,
 ): Promise<string | null> {
-  const response = await event.fetch(`/api/auth/${action}/email`, {
+  const response = await event.fetch(`/api/auth/${path}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(credentials),
+    body: JSON.stringify(body),
   });
   if (response.ok) return null;
 
