@@ -77,7 +77,7 @@ export default Alchemy.Stack(
   "nymveil",
   {
     providers: Cloudflare.providers(),
-    state: Cloudflare.state(),
+    state: process.env.ALCHEMY_PROFILE === "local" ? Alchemy.localState() : Cloudflare.state(),
   },
   Effect.gen(function* () {
     const serverWorker = yield* server;
