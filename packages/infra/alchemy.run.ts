@@ -81,14 +81,14 @@ export default Alchemy.Stack(
   },
   Effect.gen(function* () {
     const serverWorker = yield* server;
-    // _worker.js is a shim importing outside its directory, so it must be bundled
     const webWorker = yield* Cloudflare.Website.StaticSite("web", {
       cwd: "../../apps/web",
       command: "bun run build",
       // Rebuild shared workspace dependencies until Alchemy has a workspace-aware default memo.
       memo: false,
-      outdir: ".svelte-kit/cloudflare",
-      main: "../../apps/web/.svelte-kit/cloudflare/_worker.js",
+      // Where @sveltejs/adapter-cloudflare writes the client assets and the Worker.
+      outdir: ".cloudflare/output/v1/workers/default/assets",
+      main: "../../apps/web/.cloudflare/output/v1/workers/default/bundle/index.js",
       compatibility: {
         flags: ["nodejs_compat"],
       },

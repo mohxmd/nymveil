@@ -1,14 +1,14 @@
 /// <reference types="bun" />
-import { describe, expect, mock, test } from "bun:test";
+import { beforeEach, describe, expect, mock, test } from "bun:test";
 
-mock.module("$env/static/public", () => ({ PUBLIC_SERVER_URL: "https://api.test" }));
+const env: { SERVER?: { fetch(url: URL, init: RequestInit): Promise<Response> } } = {};
+
+mock.module("$app/env/public", () => ({ PUBLIC_SERVER_URL: "https://api.test" }));
+mock.module("cloudflare:workers", () => ({ env }));
 
 const { GET, POST } = await import("../src/routes/api/[...path]/+server");
 
-function createEvent(
-  platform: App.Platform | undefined,
-  fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>,
-) {
+function createEvent(fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>) {
   const request = new Request("https://web.test/api/auth/sign-in/email?redirect=1", {
     method: "POST",
     headers: {
@@ -23,24 +23,26 @@ function createEvent(
     request,
     url: new URL(request.url),
     params: { path: "auth/sign-in/email" },
-    platform,
     fetch,
   } as unknown as Parameters<typeof POST>[0];
 }
 
 describe("api proxy", () => {
+  beforeEach(() => {
+    delete env.SERVER;
+  });
+
   test("forwards over the service binding with the caller's ip", async () => {
     const forwarded: Request[] = [];
-    const SERVER = {
-      fetch: async (url: URL, init: RequestInit) => {
+    env.SERVER = {
+      fetch: async (url, init) => {
         forwarded.push(new Request(url, init));
         return new Response("created", { status: 201 });
       },
     };
     const networkFetch = mock(async () => new Response("network"));
-    const platform = { env: { SERVER } } as unknown as App.Platform;
 
-    const response = await POST(createEvent(platform, networkFetch));
+    const response = await POST(createEvent(networkFetch));
     const request = forwarded[0];
 
     expect(response.status).toBe(201);
@@ -55,7 +57,7 @@ describe("api proxy", () => {
   test("falls back to the network when there is no binding", async () => {
     const networkFetch = mock(async () => new Response("network"));
 
-    const response = await GET(createEvent(undefined, networkFetch));
+    const response = await GET(createEvent(networkFetch));
 
     expect(await response.text()).toBe("network");
     expect(networkFetch).toHaveBeenCalledTimes(1);

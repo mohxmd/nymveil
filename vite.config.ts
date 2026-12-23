@@ -6,8 +6,7 @@ export default defineConfig({
       "node_modules/**",
       "**/node_modules/**",
       "apps/web/.svelte-kit/**",
-      "apps/web/build/**",
-      "apps/web/.output/**",
+      "apps/web/.cloudflare/**",
       "apps/server/dist/**",
       "packages/db/dist/**",
       "packages/db/src/migrations/meta/**",
@@ -27,8 +26,7 @@ export default defineConfig({
       "node_modules/**",
       "**/node_modules/**",
       "apps/web/.svelte-kit/**",
-      "apps/web/build/**",
-      "apps/web/.output/**",
+      "apps/web/.cloudflare/**",
       "apps/server/dist/**",
       "packages/db/dist/**",
       "packages/db/src/migrations/meta/**",
@@ -41,7 +39,7 @@ export default defineConfig({
     semi: true,
     sortPackageJson: true,
     sortImports: {
-      internalPattern: ["@nymveil/", "#", "$lib/", "$app/"],
+      internalPattern: ["@nymveil/", "#", "$app/"],
       groups: [
         ["type-builtin", "value-builtin"],
         ["type-external", "value-external"],

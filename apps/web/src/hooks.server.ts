@@ -1,17 +1,20 @@
-import type { Handle } from "@sveltejs/kit";
-import { sequence } from "@sveltejs/kit/hooks";
+import { redirect } from "@sveltejs/kit";
+import { sequence, type Handle } from "@sveltejs/kit/hooks";
 import { createEvlogHooks } from "evlog/sveltekit";
 
-import { getCurrentUser } from "$lib/server/auth/session";
+import { getCurrentUser } from "#lib/server/auth/session.ts";
 
 const { handle: evlogHandle, handleError } = createEvlogHooks();
 
-const authenticationHandle: Handle = async ({ event, resolve }) => {
-  event.locals.user = null;
+// Access is checked here because form actions run before any layout load.
+export const authenticationHandle: Handle = async ({ event, resolve }) => {
+  const inApp = event.route.id?.startsWith("/(app)") ?? false;
+  const inAuth = event.route.id?.startsWith("/(auth)") ?? false;
 
-  if (event.url.pathname === "/dashboard" || event.url.pathname.startsWith("/dashboard/")) {
-    event.locals.user = await getCurrentUser(event);
-  }
+  event.locals.user = inApp || inAuth ? await getCurrentUser(event) : null;
+
+  if (inApp && !event.locals.user) redirect(303, "/login");
+  if (inAuth && event.locals.user) redirect(303, "/");
 
   return resolve(event);
 };

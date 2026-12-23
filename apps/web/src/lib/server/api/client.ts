@@ -3,7 +3,7 @@ import { hc, type ClientResponse } from "hono/client";
 import type { AppType } from "server/app";
 import { z } from "zod";
 
-import type { ApiClient } from "$lib/api/types";
+import type { ApiClient } from "#lib/api/types.ts";
 
 export class ApiRequestError extends Error {
   constructor(

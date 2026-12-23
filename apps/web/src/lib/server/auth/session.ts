@@ -1,9 +1,7 @@
 import { error, type RequestEvent } from "@sveltejs/kit";
 
-import type { AuthUser } from "$lib/api/types";
-import { ApiRequestError, createApiClient, unwrap } from "$lib/server/api/client";
-
-export type { AuthUser };
+import type { AuthUser } from "#lib/api/types.ts";
+import { ApiRequestError, createApiClient, unwrap } from "#lib/server/api/client.ts";
 
 export async function getCurrentUser(
   event: Pick<RequestEvent, "fetch" | "request" | "url">,
