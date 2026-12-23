@@ -11,6 +11,7 @@
 
   import type { PageProps } from "./$types";
 
+  import SocialSignIn from "../components/social-sign-in.svelte";
   import { loginSchema } from "../schema";
 
   let { data }: PageProps = $props();
@@ -18,6 +19,7 @@
   // svelte-ignore state_referenced_locally (superForm tracks later updates itself)
   const form = superForm(data.form, { validators: zod4Client(loginSchema) });
   const { form: fields, enhance, message, submitting } = form;
+  const error = $derived($message ?? data.socialError);
 </script>
 
 <svelte:head>
@@ -26,9 +28,9 @@
 
 <h1 class="text-center text-xl font-semibold tracking-tight">Sign in to Nymveil</h1>
 
-<form method="POST" class="grid gap-4" {@attach fromAction(enhance)}>
-  {#if $message}
-    <Alert.Root variant="destructive"><Alert.Description>{$message}</Alert.Description></Alert.Root>
+<form method="POST" action="?/password" class="grid gap-4" {@attach fromAction(enhance)}>
+  {#if error}
+    <Alert.Root variant="destructive"><Alert.Description>{error}</Alert.Description></Alert.Root>
   {/if}
 
   <Form.Field {form} name="email">
@@ -68,6 +70,8 @@
     Sign in
   </Form.Button>
 </form>
+
+<SocialSignIn providers={data.providers} />
 
 <p class="text-center text-sm text-muted-foreground">
   New to Nymveil?

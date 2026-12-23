@@ -12,7 +12,10 @@
 
   import { deleteAccountSchema } from "../schema";
 
-  let { data }: { data: SuperValidated<Infer<typeof deleteAccountSchema>> } = $props();
+  let {
+    data,
+    hasPassword,
+  }: { data: SuperValidated<Infer<typeof deleteAccountSchema>>; hasPassword: boolean } = $props();
 
   // svelte-ignore state_referenced_locally (superForm tracks later updates itself)
   const form = superForm(data, { validators: zod4Client(deleteAccountSchema) });
@@ -43,6 +46,7 @@
         </Alert.Root>
       {/if}
 
+      {#if hasPassword}
       <Form.Field {form} name="password">
         <Form.Control>
           {#snippet children({ props })}
@@ -56,6 +60,7 @@
         </Form.Control>
         <Form.FieldErrors />
       </Form.Field>
+      {/if}
 
       <AlertDialog.Footer>
         <AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>

@@ -2,15 +2,36 @@ import { redirect } from "@sveltejs/kit";
 import { fail, message, superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 
-import { submitToAuth } from "#lib/server/auth/account.ts";
+import { startSocialSignIn, submitToAuth } from "#lib/server/auth/account.ts";
 
-import { loginSchema } from "../schema";
+import { loginSchema, socialSchema } from "../schema";
 import type { Actions, PageServerLoad } from "./$types";
 
-export const load: PageServerLoad = async () => ({ form: await superValidate(zod4(loginSchema)) });
+// Better Auth sends people here with `?error=` when signing in with a provider fails.
+const socialErrors: Record<string, string> = {
+  access_denied: "Sign-in was cancelled.",
+  account_not_linked: "An account with this email already exists. Sign in the way you did before.",
+  email_not_found: "That account has no email address, so it can't be used here.",
+};
+
+export const load: PageServerLoad = async ({ url }) => {
+  const error = url.searchParams.get("error");
+  return {
+    form: await superValidate(zod4(loginSchema)),
+    socialError: error && (socialErrors[error] ?? "That didn't work. Please try again."),
+  };
+};
 
 export const actions: Actions = {
-  default: async (event) => {
+  social: async (event) => {
+    const { data } = socialSchema.safeParse(Object.fromEntries(await event.request.formData()));
+    const url = data && (await startSocialSignIn(event, data.provider));
+    if (!url) redirect(303, "/login?error=unavailable");
+    // The address comes from our API, never from the visitor.
+    redirect(303, url, { external: true });
+  },
+
+  password: async (event) => {
     const form = await superValidate(event, zod4(loginSchema));
     const credentials = { ...form.data };
     form.data.password = "";

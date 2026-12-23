@@ -2,7 +2,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import { message, superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 
-import { submitToAuth } from "#lib/server/auth/account.ts";
+import { listSignInMethods, submitToAuth } from "#lib/server/auth/account.ts";
 import { listDevices, signOutDevice } from "#lib/server/auth/devices.ts";
 
 import type { Actions, PageServerLoad } from "./$types";
@@ -10,13 +10,14 @@ import { deleteAccountSchema, passwordSchema, profileSchema } from "./schema";
 
 export const load: PageServerLoad = async (event) => {
   const { user } = await event.parent();
-  const [devices, profileForm, passwordForm, deleteForm] = await Promise.all([
+  const [devices, signInMethods, profileForm, passwordForm, deleteForm] = await Promise.all([
     listDevices(event),
+    listSignInMethods(event),
     superValidate({ name: user.name }, zod4(profileSchema), { errors: false }),
     superValidate(zod4(passwordSchema)),
     superValidate(zod4(deleteAccountSchema)),
   ]);
-  return { devices, profileForm, passwordForm, deleteForm };
+  return { devices, signInMethods, profileForm, passwordForm, deleteForm };
 };
 
 export const actions: Actions = {
@@ -54,7 +55,7 @@ export const actions: Actions = {
     form.data.password = "";
     if (!form.valid) return fail(400, { form });
 
-    const error = await submitToAuth(event, "delete-user", { password });
+    const error = await submitToAuth(event, "delete-user", { password: password || undefined });
     if (error) return message(form, error, { status: 400 });
 
     redirect(303, "/register");

@@ -1,5 +1,7 @@
-import type { RequestEvent } from "@sveltejs/kit";
+import { error, type RequestEvent } from "@sveltejs/kit";
 import { z } from "zod";
+
+import type { SignInProvider } from "#lib/api/types.ts";
 
 // Better Auth and our own middleware (rate limits) shape their errors differently.
 const errorSchema = z.union([
@@ -10,10 +12,55 @@ const errorSchema = z.union([
 const messages: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "Wrong email or password.",
   INVALID_PASSWORD: "Wrong password.",
+  PASSWORD_REQUIRED: "Enter your password.",
+  RECENT_SIGN_IN_REQUIRED:
+    "To confirm it's you, sign out, sign in again, and delete your account within 10 minutes.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "An account with this email already exists.",
   DOMAIN_IN_USE: "Other people have addresses on a domain you own, so it can't be deleted yet.",
   rate_limited: "Too many attempts. Wait a minute and try again.",
 };
+
+function postToAuth(event: Pick<RequestEvent, "fetch">, path: string, body: unknown) {
+  return event.fetch(`/api/auth/${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function readFromAuth<T>(
+  event: Pick<RequestEvent, "fetch">,
+  path: string,
+  schema: z.ZodType<T>,
+): Promise<T> {
+  const response = await event.fetch(`/api/auth/${path}`);
+  if (!response.ok) error(503, "Your account couldn't be loaded.");
+  return schema.parse(await response.json());
+}
+
+/** The provider's page to send the visitor to, or null when it can't be used. */
+export async function startSocialSignIn(
+  event: Pick<RequestEvent, "fetch">,
+  provider: SignInProvider,
+): Promise<string | null> {
+  const response = await postToAuth(event, "sign-in/social", {
+    provider,
+    callbackURL: "/inbox",
+    errorCallbackURL: "/login",
+  });
+  if (!response.ok) return null;
+  return z.object({ url: z.url() }).parse(await response.json()).url;
+}
+
+/** How the user can sign in: "credential" is a password, the rest are providers. */
+export async function listSignInMethods(event: Pick<RequestEvent, "fetch">): Promise<string[]> {
+  const accounts = await readFromAuth(
+    event,
+    "list-accounts",
+    z.array(z.object({ providerId: z.string() })),
+  );
+  return accounts.map(({ providerId }) => providerId);
+}
 
 /**
  * Calls a Better Auth endpoint that changes the account or session, and passes on any
@@ -30,13 +77,9 @@ export async function submitToAuth(
     | "delete-user",
   body: Record<string, unknown>,
 ): Promise<string | null> {
-  const response = await event.fetch(`/api/auth/${path}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const response = await postToAuth(event, path, body);
   if (response.ok) return null;
 
-  const error = errorSchema.safeParse(await response.json().catch(() => null));
-  return messages[error.data?.code ?? ""] ?? "Something went wrong. Please try again.";
+  const failure = errorSchema.safeParse(await response.json().catch(() => null));
+  return messages[failure.data?.code ?? ""] ?? "Something went wrong. Please try again.";
 }

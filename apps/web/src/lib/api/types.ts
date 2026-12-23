@@ -7,6 +7,8 @@ type Body<T, Status extends 200 | 201 = 200> = InferResponseType<T, Status>;
 
 export type AuthUser = Body<ApiClient["me"]["$get"]>["user"];
 
+export type SignInProvider = Body<ApiClient["sign-in-providers"]["$get"]>["providers"][number];
+
 export type Identity = Body<ApiClient["identities"]["$get"]>["identities"][number];
 export type IdentityStatus = Identity["status"];
 

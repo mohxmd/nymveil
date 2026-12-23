@@ -11,6 +11,7 @@
 
   import type { PageProps } from "./$types";
 
+  import SocialSignIn from "../components/social-sign-in.svelte";
   import { registerSchema } from "../schema";
 
   let { data }: PageProps = $props();
@@ -84,6 +85,8 @@
     Create account
   </Form.Button>
 </form>
+
+<SocialSignIn providers={data.providers} />
 
 <p class="text-center text-sm text-muted-foreground">
   Already have an account?

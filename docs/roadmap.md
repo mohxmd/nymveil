@@ -10,7 +10,7 @@ self-hosted release and the hosted service on Cloudflare.
 
 ### Identities
 
-- ✅ Accounts and sessions (Better Auth)
+- ✅ Accounts and sessions (Better Auth), with optional GitHub and Discord sign-in
 - ✅ Custom domains with TXT verification
 - ✅ Identities with labels, expiry, and permanent torch
 - ✅ Scheduled expiry and retention cleanup

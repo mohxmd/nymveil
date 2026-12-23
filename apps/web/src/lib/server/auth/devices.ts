@@ -1,7 +1,7 @@
-import { error, type RequestEvent } from "@sveltejs/kit";
+import type { RequestEvent } from "@sveltejs/kit";
 import { z } from "zod";
 
-import { submitToAuth } from "./account";
+import { readFromAuth, submitToAuth } from "./account";
 
 const session = z.object({
   id: z.string(),
@@ -10,20 +10,14 @@ const session = z.object({
   createdAt: z.string(),
 });
 
-async function getAuth<T>(event: Pick<RequestEvent, "fetch">, path: string, schema: z.ZodType<T>) {
-  const response = await event.fetch(`/api/auth/${path}`);
-  if (!response.ok) error(503, "Your devices couldn't be loaded.");
-  return schema.parse(await response.json());
-}
-
 const listSessions = (event: Pick<RequestEvent, "fetch">) =>
-  getAuth(event, "list-sessions", z.array(session));
+  readFromAuth(event, "list-sessions", z.array(session));
 
 /** Where the user is signed in, newest first. Leaves out session tokens, which act as passwords. */
 export async function listDevices(event: Pick<RequestEvent, "fetch">) {
   const [sessions, current] = await Promise.all([
     listSessions(event),
-    getAuth(event, "get-session", z.object({ session })),
+    readFromAuth(event, "get-session", z.object({ session })),
   ]);
 
   return sessions

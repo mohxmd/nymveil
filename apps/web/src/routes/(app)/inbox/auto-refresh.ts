@@ -20,7 +20,7 @@ export function refreshOnNewMail() {
       if (!response.ok) return;
 
       const current = await response.text();
-      // `invalidate` would cancel a navigation in progress. The next check catches up.
+      // Never reload the page someone is leaving. The next check catches up.
       if (current === latest || navigating.to) return;
       latest = current;
       await invalidate("inbox:messages");
