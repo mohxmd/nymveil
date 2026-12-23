@@ -1,12 +1,11 @@
 import { and, asc, eq, inArray, or } from "drizzle-orm";
 
-import type { DomainVerifier } from "#lib/dns";
+import { verificationRecordName, type TxtResolver } from "#lib/dns";
 import {
   normalizeHostname,
   normalizeRequiredId,
   isSharedDomain,
   noSharedDomains,
-  normalizeVerificationToken,
   NymveilError,
   type DomainRecord,
   type SharedDomainPolicy,
@@ -16,7 +15,7 @@ import { domain, type Database } from "@nymveil/db";
 import { generateDomainToken, hashDomainToken, verifyDomainToken } from "./tokens";
 
 export interface DomainServiceOptions {
-  verifier: DomainVerifier;
+  resolveTxt: TxtResolver;
   now?: () => Date;
   generateToken?: () => string;
   sharedDomains?: SharedDomainPolicy;
@@ -138,7 +137,7 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
       return { domain: withShared(updated), verificationToken };
     },
 
-    async verify(userId: string, domainId: string, token: string): Promise<ListedDomain> {
+    async verify(userId: string, domainId: string): Promise<ListedDomain> {
       const record = await getOwnedDomain(userId, domainId);
 
       if (record.status === "verified") return withShared(record);
@@ -146,21 +145,18 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
         throw new NymveilError("invalid_state", "A revoked domain cannot be verified.");
       }
 
-      // Check the stored hash first so a wrong token never triggers an outbound DNS lookup.
-      const verificationToken = normalizeVerificationToken(token);
-      const tokenMatches =
-        record.verificationTokenHash !== null &&
-        (await verifyDomainToken(verificationToken, record.verificationTokenHash));
-
-      if (!tokenMatches) {
-        throw new NymveilError("conflict", "The domain verification challenge is invalid.");
-      }
-
-      const check = await options.verifier(record.hostname, verificationToken);
-      if (check === "unavailable") {
+      const values = await options.resolveTxt(verificationRecordName(record.hostname));
+      if (values === null) {
         throw new NymveilError("unavailable", "Domain verification is temporarily unavailable.");
       }
-      if (check !== "verified") {
+
+      const { verificationTokenHash } = record;
+      const checks = await Promise.all(
+        values.map((value) =>
+          verificationTokenHash ? verifyDomainToken(value, verificationTokenHash) : false,
+        ),
+      );
+      if (!checks.includes(true)) {
         throw new NymveilError("conflict", "The domain verification record was not found.");
       }
 

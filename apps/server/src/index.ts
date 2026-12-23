@@ -7,7 +7,7 @@ import { createDb } from "@nymveil/db";
 import { createApp } from "./app";
 import { createWorkerEmailHandler } from "./inbound";
 import { createScheduledCleanupHandler } from "./jobs/cleanup";
-import { createCloudflareDomainVerifier } from "./lib/dns";
+import { createCloudflareTxtResolver } from "./lib/dns";
 import { createApiKeyService } from "./modules/api-key/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
 import { createDestinationService } from "./modules/destination/service";
@@ -41,7 +41,7 @@ const app = createApp({
 
   apiKeys: createApiKeyService(db),
   identities: createIdentityService(db, { sharedDomains }),
-  domains: createDomainService(db, { verifier: createCloudflareDomainVerifier(), sharedDomains }),
+  domains: createDomainService(db, { resolveTxt: createCloudflareTxtResolver(), sharedDomains }),
   destinations: createDestinationService(db, { credentials: destinationCredentials }),
   messages: createMessageService(db, {
     bucket: env.MESSAGES,

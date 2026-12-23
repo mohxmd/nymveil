@@ -178,11 +178,11 @@ describe("domain routes", () => {
       createdAt: now,
       updatedAt: now,
     };
-    let input: { userId: string; domainId: string; token: string } | undefined;
+    let input: { userId: string; domainId: string } | undefined;
     const app = createTestApp({
       domains: createMockDomainService([], {
-        verify: async (userId, domainId, token) => {
-          input = { userId, domainId, token };
+        verify: async (userId, domainId) => {
+          input = { userId, domainId };
           return verifiedDomain;
         },
       }),
@@ -190,12 +190,10 @@ describe("domain routes", () => {
 
     const response = await app.request("/api/domains/domain-1/verify", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ verificationToken: "token-one-123456" }),
     });
 
     expect(response.status).toBe(200);
-    expect(input).toEqual({ userId: "user-1", domainId: "domain-1", token: "token-one-123456" });
+    expect(input).toEqual({ userId: "user-1", domainId: "domain-1" });
     const body = (await response.json()) as { domain: Record<string, unknown> };
     expect(body.domain.status).toBe("verified");
     expect(body.domain).not.toHaveProperty("verificationTokenHash");

@@ -43,11 +43,7 @@ export function createDomainRouter(service: DomainService) {
       );
     })
     .openapi(routes.verifyDomainRoute, async (c) => {
-      const verified = await service.verify(
-        c.var.user.id,
-        c.req.valid("param").domainId,
-        c.req.valid("json").verificationToken,
-      );
+      const verified = await service.verify(c.var.user.id, c.req.valid("param").domainId);
       return c.json({ domain: serializeDomain(verified, c.var.user.id) }, 200);
     });
 }

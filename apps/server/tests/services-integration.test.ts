@@ -33,7 +33,7 @@ describe("server services integration", () => {
     let current = now;
     const credentials = createDestinationCredentialStore(db, encryptionKey());
     const domains = createDomainService(db, {
-      verifier: async () => "verified",
+      resolveTxt: async () => ["verify-token-123456"],
       now: () => current,
       generateToken: () => "verify-token-123456",
     });
@@ -48,7 +48,7 @@ describe("server services integration", () => {
     const provisioned = await domains.create("user-1", "Example.COM.");
     expect(provisioned.domain.status).toBe("pending");
 
-    const verified = await domains.verify("user-1", provisioned.domain.id, "verify-token-123456");
+    const verified = await domains.verify("user-1", provisioned.domain.id);
     expect(verified.status).toBe("verified");
 
     const createdIdentity = await identities.create(sessionCaller("user-1"), {

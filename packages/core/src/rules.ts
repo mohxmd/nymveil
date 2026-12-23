@@ -125,14 +125,6 @@ export function generateLocalPart(length = 10): string {
   return result.join("");
 }
 
-export function normalizeVerificationToken(value: string): string {
-  if (typeof value !== "string" || value.trim().length < 16 || value.length > 512) {
-    throw new NymveilError("invalid_input", "The domain verification token is invalid.");
-  }
-
-  return value.trim();
-}
-
 export function normalizeDestinationTargetRef(
   provider: DestinationProvider,
   value: string | null | undefined,

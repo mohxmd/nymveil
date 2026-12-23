@@ -42,9 +42,6 @@ export const DomainModel = {
   createBody: z.object({
     hostname: z.string().trim().min(1).max(253),
   }),
-  verifyBody: z.object({
-    verificationToken: z.string().trim().min(16).max(512),
-  }),
   domainResponse: z.object({ domain }),
   domainListResponse: z.object({ domains: z.array(domain) }),
   provisioningResponse: z.object({ domain, verification: verificationRecord }),

@@ -10,7 +10,6 @@ import {
   normalizeHostname,
   normalizeLabel,
   normalizeLocalPart,
-  normalizeVerificationToken,
 } from "./index";
 
 const now = new Date("2026-08-30T12:00:00.000Z");
@@ -55,10 +54,7 @@ describe("core domain rules", () => {
     expect(normalizeLocalPart(localPart)).toBe(localPart);
   });
 
-  test("validates verification tokens and destination target references", () => {
-    expect(normalizeVerificationToken("  token-1234567890abcd  ")).toBe("token-1234567890abcd");
-    expect(() => normalizeVerificationToken("short")).toThrow();
-
+  test("validates destination target references", () => {
     expect(normalizeDestinationTargetRef("inbox", null)).toBeNull();
     expect(() => normalizeDestinationTargetRef("inbox", "ref")).toThrow();
     expect(normalizeDestinationTargetRef("discord", "  channel-1 ")).toBe("channel-1");

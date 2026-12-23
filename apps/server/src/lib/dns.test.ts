@@ -1,40 +1,42 @@
 import { describe, expect, test } from "bun:test";
 
-import { createCloudflareDomainVerifier } from "./dns";
+import { createCloudflareTxtResolver } from "./dns";
 
-describe("cloudflare domain verifier", () => {
-  test("verifies a matching TXT answer", async () => {
-    const fetcher = async (input: RequestInfo | URL, init?: RequestInit) => {
+const answers = (...Answer: { type: number; data: string }[]) =>
+  new Response(JSON.stringify({ Status: 0, Answer }));
+
+describe("cloudflare txt resolver", () => {
+  test("asks for the name's TXT records and returns every value", async () => {
+    const resolveTxt = createCloudflareTxtResolver(async (input, init) => {
       expect(String(input)).toBe(
         "https://cloudflare-dns.com/dns-query?name=_nymveil-challenge.example.com&type=TXT",
       );
       expect(init?.headers).toEqual({ Accept: "application/dns-json" });
-      return new Response(
-        JSON.stringify({ Status: 0, Answer: [{ type: 16, data: '"token-one-123456"' }] }),
+      return answers(
+        { type: 5, data: "alias.example.com." },
+        { type: 16, data: '"first"' },
+        { type: 16, data: '"chunked-" "second"' },
       );
-    };
-
-    const verifier = createCloudflareDomainVerifier(fetcher);
-    await expect(verifier("example.com", "token-one-123456")).resolves.toBe("verified");
-  });
-
-  test("supports chunked TXT answers and reports missing records", async () => {
-    const fetcher = async () =>
-      new Response(
-        JSON.stringify({ Status: 0, Answer: [{ type: 16, data: '"token-one-" "123456"' }] }),
-      );
-
-    const verifier = createCloudflareDomainVerifier(fetcher);
-
-    await expect(verifier("example.com", "token-one-123456")).resolves.toBe("verified");
-    await expect(verifier("example.com", "token-two-123456")).resolves.toBe("not_found");
-  });
-
-  test("reports resolver failures as unavailable", async () => {
-    const verifier = createCloudflareDomainVerifier(async () => {
-      throw new Error("network unavailable");
     });
 
-    await expect(verifier("example.com", "token-one-123456")).resolves.toBe("unavailable");
+    await expect(resolveTxt("_nymveil-challenge.example.com")).resolves.toEqual([
+      "first",
+      "chunked-second",
+    ]);
+  });
+
+  test("returns no values when the name has none", async () => {
+    const resolveTxt = createCloudflareTxtResolver(async () => Response.json({ Status: 3 }));
+    await expect(resolveTxt("example.com")).resolves.toEqual([]);
+  });
+
+  test("returns null when the lookup fails", async () => {
+    const offline = createCloudflareTxtResolver(async () => {
+      throw new Error("network unavailable");
+    });
+    const failing = createCloudflareTxtResolver(async () => new Response(null, { status: 502 }));
+
+    await expect(offline("example.com")).resolves.toBeNull();
+    await expect(failing("example.com")).resolves.toBeNull();
   });
 });

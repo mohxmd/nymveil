@@ -1,6 +1,5 @@
-export type DomainVerificationCheck = "verified" | "not_found" | "unavailable";
-
-export type DomainVerifier = (hostname: string, token: string) => Promise<DomainVerificationCheck>;
+/** Resolves to every TXT value at a DNS name, or null when the lookup itself failed. */
+export type TxtResolver = (name: string) => Promise<string[] | null>;
 
 interface DnsAnswer {
   data?: string;
@@ -12,7 +11,7 @@ interface DnsJsonResponse {
   Status?: number;
 }
 
-type DomainFetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+type DnsFetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 const DNS_OVER_HTTPS_ENDPOINT = "https://cloudflare-dns.com/dns-query";
 const DNS_TYPE_TXT = 16;
@@ -31,10 +30,10 @@ function txtValue(data: string): string {
   return chunks.length > 0 ? chunks.join("") : data;
 }
 
-export function createCloudflareDomainVerifier(fetcher: DomainFetcher = fetch): DomainVerifier {
-  return async (hostname, token) => {
+export function createCloudflareTxtResolver(fetcher: DnsFetcher = fetch): TxtResolver {
+  return async (name) => {
     const url = new URL(DNS_OVER_HTTPS_ENDPOINT);
-    url.searchParams.set("name", verificationRecordName(hostname));
+    url.searchParams.set("name", name);
     url.searchParams.set("type", "TXT");
 
     try {
@@ -42,18 +41,16 @@ export function createCloudflareDomainVerifier(fetcher: DomainFetcher = fetch): 
         headers: { Accept: "application/dns-json" },
         signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
       });
-      if (!response.ok) return "unavailable";
+      if (!response.ok) return null;
 
       const body = (await response.json()) as DnsJsonResponse;
-      if (body.Status === undefined) return "unavailable";
+      if (body.Status === undefined) return null;
 
-      const matches = (body.Answer ?? [])
-        .filter((answer) => answer.type === DNS_TYPE_TXT && answer.data)
-        .some((answer) => txtValue(answer.data ?? "") === token);
-
-      return matches ? "verified" : "not_found";
+      return (body.Answer ?? []).flatMap((answer) =>
+        answer.type === DNS_TYPE_TXT && answer.data ? [txtValue(answer.data)] : [],
+      );
     } catch {
-      return "unavailable";
+      return null;
     }
   };
 }

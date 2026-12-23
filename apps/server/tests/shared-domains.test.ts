@@ -34,7 +34,7 @@ async function createContext() {
       ...options,
       generateLocalPart: () => `local${index++}`,
     }),
-    domains: createDomainService(db, { ...options, verifier: async () => "verified" }),
+    domains: createDomainService(db, { ...options, resolveTxt: async () => [] }),
     usage: createUsageService(db, options),
     routing: createInboundRouting(db, options),
   };

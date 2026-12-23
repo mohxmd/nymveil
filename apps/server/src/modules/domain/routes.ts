@@ -47,10 +47,7 @@ export const verifyDomainRoute = createRoute({
   path: "/{domainId}/verify",
   tags: ["Domains"],
   summary: "Verify DNS TXT ownership record",
-  request: {
-    params: DomainModel.idParam,
-    body: jsonBody(DomainModel.verifyBody),
-  },
+  request: { params: DomainModel.idParam },
   responses: {
     200: jsonContent(DomainModel.domainResponse, "Verified domain"),
     ...errorResponses(400, 401, 404, 409, 503),
