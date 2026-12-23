@@ -7,6 +7,7 @@
   import DeleteDestinationDialog from "./delete-destination-dialog.svelte";
   import EditDestinationDialog from "./edit-destination-dialog.svelte";
   import NewSecretDialog from "./new-secret-dialog.svelte";
+  import SendTestButton from "./send-test-button.svelte";
 
   let {
     destination,
@@ -30,6 +31,7 @@
     <span class="text-sm text-muted-foreground">{description}</span>
   </div>
   {#if !isInbox}
+    <SendTestButton {destination} />
     <div class="flex">
       {#if destination.provider === "webhook"}
         <NewSecretDialog {destination} {onsecret} />

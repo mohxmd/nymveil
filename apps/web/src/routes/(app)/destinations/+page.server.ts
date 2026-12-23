@@ -2,6 +2,7 @@ import { fail } from "@sveltejs/kit";
 import { message, superValidate, type Infer } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 
+import { failureMessages } from "#lib/notification-failures.ts";
 import { ApiRequestError, createApiClient, pathParams, unwrap } from "#lib/server/api/client.ts";
 
 import type { Actions, PageServerLoad } from "./$types";
@@ -76,6 +77,22 @@ export const actions: Actions = {
           json: { enabled: fields.get("enabled") === "true" },
         }),
       );
+    } catch (cause) {
+      if (!(cause instanceof ApiRequestError)) throw cause;
+      return fail(cause.status, { message: cause.message });
+    }
+  },
+
+  test: async (event) => {
+    const destinationId = String((await event.request.formData()).get("id"));
+
+    try {
+      const { errorCode } = await unwrap(
+        createApiClient(event).destinations[":destinationId"].test.$post({
+          param: pathParams({ destinationId }),
+        }),
+      );
+      if (errorCode) return fail(400, { message: failureMessages[errorCode] });
     } catch (cause) {
       if (!(cause instanceof ApiRequestError)) throw cause;
       return fail(cause.status, { message: cause.message });
