@@ -5,7 +5,7 @@ import { createAuth } from "@nymveil/auth";
 import { createDb } from "@nymveil/db";
 
 import { createApp } from "./app";
-import { createWorkerEmailHandler } from "./inbound";
+import { createTestNotifier, createWorkerEmailHandler } from "./inbound";
 import { createScheduledCleanupHandler } from "./jobs/cleanup";
 import { createCloudflareTxtResolver } from "./lib/dns";
 import { createApiKeyService } from "./modules/api-key/service";
@@ -38,11 +38,15 @@ const app = createApp({
   apiRateLimiter: env.API_RATE_LIMITER,
   authRateLimiter: env.AUTH_RATE_LIMITER,
   identityCreationRateLimiter: env.IDENTITY_CREATION_RATE_LIMITER,
+  destinationTestRateLimiter: env.DESTINATION_TEST_RATE_LIMITER,
 
   apiKeys: createApiKeyService(db),
   identities: createIdentityService(db, { sharedDomains }),
   domains: createDomainService(db, { resolveTxt: createCloudflareTxtResolver(), sharedDomains }),
-  destinations: createDestinationService(db, { credentials: destinationCredentials }),
+  destinations: createDestinationService(db, {
+    credentials: destinationCredentials,
+    sendTest: createTestNotifier(destinationCredentials),
+  }),
   messages: createMessageService(db, {
     bucket: env.MESSAGES,
     encryptionKey: env.MESSAGE_ENCRYPTION_KEY,

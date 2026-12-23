@@ -43,6 +43,9 @@ The message body is never sent. `verificationCode` stays `null` unless the
 destination has `includeVerificationCode` turned on. `from` and `subject` come
 from the sender: treat them as untrusted text.
 
+The dashboard's **Test** button sends `{ "type": "destination.test", ... }` with
+an empty `data`. It is signed the same way; check `type` and ignore it.
+
 ## Verify
 
 Each request carries `webhook-id`, `webhook-timestamp`, and `webhook-signature`.

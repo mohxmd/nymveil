@@ -57,6 +57,18 @@ export const rotateSigningSecretRoute = createRoute({
   },
 });
 
+export const testDestinationRoute = createRoute({
+  method: "post",
+  path: "/destinations/{destinationId}/test",
+  tags: ["Destinations"],
+  summary: "Send a test notification",
+  request: { params: DestinationModel.idParam },
+  responses: {
+    200: jsonContent(DestinationModel.testResponse, "Whether the test was delivered"),
+    ...errorResponses(400, 401, 404, 429, 503),
+  },
+});
+
 export const deleteDestinationRoute = createRoute({
   method: "delete",
   path: "/destinations/{destinationId}",

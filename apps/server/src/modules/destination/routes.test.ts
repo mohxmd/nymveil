@@ -32,6 +32,7 @@ function createMockDestinationService(
     update: async () => ({ ...destinationRecord, enabled: false }),
     delete: async () => undefined,
     rotateSigningSecret: async () => "whsec_rotated",
+    sendTest: async () => null,
     listForIdentity: async () =>
       [{ destination: destinationRecord, selected: true }] satisfies IdentityDestinationOption[],
     attachToIdentity: async () => ({
@@ -160,6 +161,42 @@ describe("destination routes", () => {
       expect(response.status).toBe(400);
     },
   );
+
+  test("reports the outcome of a test notification", async () => {
+    const response = await createDestinationApp({
+      sendTest: async (userId, destinationId) => {
+        expect([userId, destinationId]).toEqual(["user-1", "destination-1"]);
+        return "provider_rejected";
+      },
+    }).request("/api/destinations/destination-1/test", { method: "POST" });
+
+    expect(response.status).toBe(200);
+    expect(await response.json<unknown>()).toEqual({ errorCode: "provider_rejected" });
+  });
+
+  test("limits test notifications per user", async () => {
+    const keys: string[] = [];
+    let sent = false;
+    const app = createTestApp({
+      destinations: createMockDestinationService({
+        sendTest: async () => {
+          sent = true;
+          return null;
+        },
+      }),
+      destinationTestRateLimiter: {
+        limit: async ({ key }) => {
+          keys.push(key);
+          return { success: false };
+        },
+      },
+    });
+
+    const response = await app.request("/api/destinations/destination-1/test", { method: "POST" });
+    expect(response.status).toBe(429);
+    expect(keys).toEqual(["destination:test:user:user-1"]);
+    expect(sent).toBe(false);
+  });
 
   test("deletes an owned destination through the authenticated boundary", async () => {
     let received: { userId: string; destinationId: string } | undefined;

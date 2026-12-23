@@ -4,6 +4,7 @@ import {
   telegramDestinationConfiguration,
   webhookDestinationConfiguration,
 } from "#modules/destination/provider-config";
+import type { DestinationTester } from "#modules/destination/service";
 import type { NotificationFailureCode, DestinationRecord } from "@nymveil/core";
 import {
   NotificationClient,
@@ -23,15 +24,41 @@ const retryPolicy = {
 export function createDestinationNotifier(
   credentials: Pick<DestinationCredentialStore, "get">,
 ): DestinationNotifier {
-  return async (event, destination, delivery) => {
-    const client = await createClient(event, destination, credentials);
-    if (!client) return "configuration_error";
+  return (event, destination, delivery) =>
+    deliver(credentials, destination, {
+      payload: { ...toNotificationPayload(event, destination), id: delivery.id },
+      webhookBody: toWebhookEvent(event, destination),
+    });
+}
 
-    const payload = { ...toNotificationPayload(event, destination), id: delivery.id };
-    const [result] = await client.send(payload, { channels: [destination.provider] });
-    if (!result) return "provider_rejected";
-    return result.success ? null : classifyFailure(result);
-  };
+/** Sends a sample notification, so users can check a destination before mail depends on it. */
+export function createTestNotifier(
+  credentials: Pick<DestinationCredentialStore, "get">,
+  now: () => Date = () => new Date(),
+): DestinationTester {
+  return (destination) =>
+    deliver(credentials, destination, {
+      payload: {
+        id: crypto.randomUUID(),
+        title: "Test notification",
+        message: "This destination works. New mail will show up here.",
+      },
+      // Its own type, so a receiver never mistakes it for real mail.
+      webhookBody: { type: "destination.test", timestamp: now().toISOString(), data: {} },
+    });
+}
+
+async function deliver(
+  credentials: Pick<DestinationCredentialStore, "get">,
+  destination: DestinationRecord,
+  content: { payload: NotificationPayload; webhookBody: Record<string, unknown> },
+): Promise<NotificationFailureCode | null> {
+  const client = await createClient(credentials, destination, content.webhookBody);
+  if (!client) return "configuration_error";
+
+  const [result] = await client.send(content.payload, { channels: [destination.provider] });
+  if (!result) return "provider_rejected";
+  return result.success ? null : classifyFailure(result);
 }
 
 /**
@@ -39,9 +66,9 @@ export function createDestinationNotifier(
  * re-validated because they may predate the current schema; invalid ones resolve to `null`.
  */
 async function createClient(
-  event: NotificationRequest,
-  destination: DestinationRecord,
   credentials: Pick<DestinationCredentialStore, "get">,
+  destination: DestinationRecord,
+  webhookBody: Record<string, unknown>,
 ): Promise<NotificationClient | null> {
   if (!destination.targetRef) return null;
 
@@ -68,10 +95,9 @@ async function createClient(
         await credentials.get(destination.id),
       );
       if (!parsed.success) return null;
-      const body = toWebhookEvent(event, destination);
       return new NotificationClient({
         ...retryPolicy,
-        webhook: { ...parsed.data, transformPayloadAction: () => body },
+        webhook: { ...parsed.data, transformPayloadAction: () => webhookBody },
       });
     }
     default:

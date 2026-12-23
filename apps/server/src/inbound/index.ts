@@ -9,6 +9,8 @@ import { createDestinationNotifier } from "./notifier";
 import { createInboundEmailProcessor } from "./processor";
 import { createInboundRouting } from "./routing";
 
+export { createTestNotifier } from "./notifier";
+
 export interface EmailHandlerDependencies {
   db: Database;
   credentials: DestinationCredentialStore;

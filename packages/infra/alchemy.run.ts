@@ -1,4 +1,3 @@
-// Must stay the first import: Alchemy reads Config values from process.env.
 import "varlock/auto-load";
 import * as Alchemy from "alchemy";
 import * as Cloudflare from "alchemy/Cloudflare";
@@ -62,6 +61,13 @@ export const server = Cloudflare.Worker("server", {
       namespaceId: 1002,
       simple: {
         limit: 10,
+        period: 60,
+      },
+    }),
+    DESTINATION_TEST_RATE_LIMITER: Cloudflare.RateLimit("DESTINATION_TEST_RATE_LIMITER", {
+      namespaceId: 1004,
+      simple: {
+        limit: 5,
         period: 60,
       },
     }),

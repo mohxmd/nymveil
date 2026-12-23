@@ -3,6 +3,7 @@ import { z } from "@hono/zod-openapi";
 import {
   MAX_DESTINATION_TARGET_LENGTH,
   MAX_LABEL_LENGTH,
+  notificationFailureCodes,
   type DestinationProvider,
 } from "@nymveil/core";
 
@@ -101,6 +102,12 @@ export const DestinationModel = {
     signingSecret: signingSecret.optional(),
   }),
   signingSecretResponse: z.object({ signingSecret }),
+  testResponse: z.object({
+    errorCode: z
+      .enum(notificationFailureCodes)
+      .nullable()
+      .openapi({ description: "Why the test failed, or `null` when it was delivered." }),
+  }),
   destinationListResponse: z.object({ destinations: z.array(destination) }),
   identityDestinationListResponse: z.object({
     destinations: z.array(destination.extend({ selected: z.boolean() })),

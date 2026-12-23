@@ -5,12 +5,25 @@
  * signed webhook targets with encrypted secrets, and per-identity routing attachments. All routes require an authenticated session.
  */
 import { createRouter } from "#lib/router";
+import { createUserRateLimitMiddleware, type RateLimiter } from "#middleware";
 
 import { serializeDestination } from "./model";
 import * as routes from "./routes";
 import type { DestinationService } from "./service";
 
-export function createDestinationRouter(service: DestinationService) {
+export interface DestinationRouterDependencies {
+  service: DestinationService;
+  destinationTestRateLimiter?: RateLimiter;
+}
+
+export function createDestinationRouter({
+  service,
+  destinationTestRateLimiter,
+}: DestinationRouterDependencies) {
+  const testRateLimit = destinationTestRateLimiter
+    ? [createUserRateLimitMiddleware(destinationTestRateLimiter, "destination:test")]
+    : [];
+
   return createRouter()
     .openapi(routes.listDestinationsRoute, async (c) => {
       const items = await service.list(c.var.user.id);
@@ -37,6 +50,10 @@ export function createDestinationRouter(service: DestinationService) {
       );
       c.header("Cache-Control", "no-store");
       return c.json({ signingSecret }, 200);
+    })
+    .openapi({ ...routes.testDestinationRoute, middleware: testRateLimit }, async (c) => {
+      const errorCode = await service.sendTest(c.var.user.id, c.req.valid("param").destinationId);
+      return c.json({ errorCode }, 200);
     })
     .openapi(routes.updateDestinationRoute, async (c) => {
       const updated = await service.update(

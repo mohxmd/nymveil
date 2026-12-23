@@ -3,7 +3,12 @@ import { afterEach, describe, expect, test } from "bun:test";
 import type { DestinationRecord } from "@nymveil/core";
 import { generateWebhookSecret, verifyWebhook } from "@nymveil/notifications";
 
-import { classifyFailure, createDestinationNotifier, toNotificationPayload } from "./notifier";
+import {
+  classifyFailure,
+  createDestinationNotifier,
+  createTestNotifier,
+  toNotificationPayload,
+} from "./notifier";
 
 const event = {
   eventId: "event-1",
@@ -280,6 +285,21 @@ describe("webhook destinations", () => {
       delivery,
     );
     expect(JSON.parse(requests[0]?.body ?? "{}").data.verificationCode).toBe("123456");
+  });
+
+  test("a test notification is signed and never looks like real mail", async () => {
+    const requests = captureRaw();
+    const signingSecret = generateWebhookSecret();
+    const sendTest = createTestNotifier({
+      get: async () => ({ url: "https://hooks.example.com/nymveil", signingSecret }),
+    });
+
+    await expect(sendTest(webhookDestination)).resolves.toBeNull();
+
+    const [request] = requests;
+    if (!request) throw new Error("no request was sent");
+    expect(await verifyWebhook(signingSecret, request.headers, request.body)).toBe(true);
+    expect(JSON.parse(request.body)).toMatchObject({ type: "destination.test", data: {} });
   });
 
   test("a stored config pointing at a private host is a configuration error", async () => {

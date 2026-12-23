@@ -9,6 +9,7 @@ import {
   type DestinationRecord,
   type IdentityDestinationRecord,
   type IdentityRecord,
+  type NotificationFailureCode,
 } from "@nymveil/core";
 import { destination, identity, identityDestination, type Database } from "@nymveil/db";
 import { generateWebhookSecret } from "@nymveil/notifications";
@@ -21,8 +22,14 @@ import { ensureInbox } from "./inbox";
 import type { DestinationModel } from "./model";
 import { webhookDestinationConfiguration } from "./provider-config";
 
+/** Sends a sample notification. Resolves `null` on success, otherwise why it failed. */
+export type DestinationTester = (
+  destination: DestinationRecord,
+) => Promise<NotificationFailureCode | null>;
+
 export interface DestinationServiceOptions {
   credentials?: DestinationCredentialStore;
+  sendTest?: DestinationTester;
   now?: () => Date;
 }
 
@@ -164,6 +171,17 @@ export function createDestinationService(db: Database, options: DestinationServi
       const signingSecret = generateWebhookSecret();
       await credentials.save(record.id, { ...current.data, signingSecret });
       return signingSecret;
+    },
+
+    /** Works while the destination is off, so it can be checked before turning it on. */
+    async sendTest(userId: string, destinationId: string): Promise<NotificationFailureCode | null> {
+      const record = await getOwnedDestination(userId, destinationId);
+      if (record.provider === "inbox") {
+        throw new NymveilError("invalid_input", "The inbox doesn't send notifications.");
+      }
+      if (!options.sendTest) throw destinationConfigurationUnavailable();
+
+      return options.sendTest(record);
     },
 
     async update(
