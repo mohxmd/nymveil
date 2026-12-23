@@ -28,6 +28,7 @@
     "lint": "vp lint",
     "format": "vp fmt",
     "test": "vp run -r test",
+    "mail:test": "bun apps/server/scripts/send-test-mail.ts",
     "staged": "vp staged",
     "hooks:setup": "vp config",
     "dev:web": "vp run --filter web dev:bare",

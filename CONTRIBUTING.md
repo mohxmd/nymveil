@@ -50,14 +50,15 @@ Cloudflare account.
 
 ## Commands
 
-| Command           | Purpose                                 |
-| ----------------- | --------------------------------------- |
-| `bun run dev`     | Start the API Worker and dashboard      |
-| `bun run dev:web` | Start only the SvelteKit dashboard      |
-| `bun run check`   | Format check, lint, and all type checks |
-| `bun run test`    | Run every workspace's tests             |
-| `bun run build`   | Build the Worker and dashboard          |
-| `bun run format`  | Format the repository                   |
+| Command                       | Purpose                                 |
+| ----------------------------- | --------------------------------------- |
+| `bun run dev`                 | Start the API Worker and dashboard      |
+| `bun run dev:web`             | Start only the SvelteKit dashboard      |
+| `bun run check`               | Format check, lint, and all type checks |
+| `bun run test`                | Run every workspace's tests             |
+| `bun run mail:test <address>` | Send sample mail to a local identity    |
+| `bun run build`               | Build the Worker and dashboard          |
+| `bun run format`              | Format the repository                   |
 
 ## Database changes
 
