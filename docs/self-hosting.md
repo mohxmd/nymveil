@@ -6,19 +6,23 @@ dashboard, and their bindings.
 
 ## Requirements
 
-- A Cloudflare account with a domain on Cloudflare DNS
+- A Cloudflare account on the Workers Paid plan. Hashing a password takes more
+  CPU time than the Free plan allows per request, so sign-in fails there
+- A `workers.dev` subdomain and R2, both turned on in the Cloudflare dashboard
+- A domain on Cloudflare DNS, to receive mail
 - [Bun](https://bun.sh/) and this repository, with `bun install` done
 
 ## 1. Configure
 
 Values are declared in the `.env.schema` files and validated by
 [varlock](https://varlock.dev) before anything deploys. Put production values
-in gitignored `.env.production.local` files (or a varlock secrets plugin).
+in the gitignored `apps/server/.env.production.local` (or a varlock secrets
+plugin). Values in `.env.local` also apply unless this file overrides them.
 
 | Variable                     | Description                                           |
 | ---------------------------- | ----------------------------------------------------- |
 | `BETTER_AUTH_SECRET`         | Auth signing secret, at least 32 characters           |
-| `CORS_ORIGIN`                | The dashboard's exact HTTPS origin                    |
+| `CORS_ORIGIN`                | The dashboard's exact HTTPS origin; see step 2        |
 | `DESTINATION_ENCRYPTION_KEY` | Base64 32-byte key that encrypts provider credentials |
 | `MESSAGE_ENCRYPTION_KEY`     | Base64 32-byte key that encrypts stored inbox mail    |
 | `CLOUDFLARE_API_TOKEN`       | Cloudflare token for Alchemy (or `alchemy login`)     |
@@ -37,15 +41,27 @@ makes every saved Discord and Telegram credential unreadable; losing
 ```bash
 bun install --frozen-lockfile
 bun run check && bun run test && bun run build
-APP_ENV=production bun run deploy
+
+cd packages/infra
+export APP_ENV=production
+bunx alchemy login                # once, unless you set an API token
+bunx alchemy deploy --stage prod
 ```
+
+Always pass the same `--stage`. Without it, Alchemy deploys a separate copy
+named after your system user. The first deploy also offers to create Alchemy's
+state store, which records what it deployed; accept it.
+
+You learn the dashboard's address from the first deploy, so start with
+`CORS_ORIGIN=https://placeholder.example`. Then set it to the `web` URL from the
+output, without a trailing slash, and deploy again. Sign-in fails until you do.
 
 The deploy creates:
 
 - `DB`: the D1 database, with every pending migration applied
 - `MESSAGES`: the R2 bucket for encrypted inbox mail
-- `server`: the API Worker with the `email` and `scheduled` handlers and three
-  rate limiters (API, auth, identity creation)
+- `server`: the API Worker with the `email` and `scheduled` handlers and four
+  rate limiters (API, auth, identity creation, test notifications)
 - `web`: the SvelteKit dashboard, which reaches the API over a service binding
   so rate limits see each visitor's real IP
 
@@ -108,5 +124,5 @@ roll back, deploy the last known-good commit. Never reverse an applied
 migration; migrations stay compatible with the previous release, and fixes go
 forward. If a secret may have leaked, rotate it before restoring traffic.
 
-`bun run destroy` deletes the whole stack. Use it only on development or
+`bunx alchemy destroy --stage <name>` deletes that whole stage. Use it only on development or
 preview environments.
