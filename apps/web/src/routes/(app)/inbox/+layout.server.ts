@@ -1,0 +1,24 @@
+import { createApiClient, unwrap } from "#lib/server/api/client.ts";
+
+import type { LayoutServerLoad } from "./$types";
+
+export const load: LayoutServerLoad = async (event) => {
+  event.depends("inbox:messages");
+
+  const { searchParams } = event.url;
+  const api = createApiClient(event);
+  const [{ messages, nextCursor, unreadCount }, { identities }] = await Promise.all([
+    unwrap(
+      api.messages.$get({
+        query: {
+          identityId: searchParams.get("identity") ?? undefined,
+          unread: searchParams.get("unread") === "true" ? "true" : undefined,
+          cursor: searchParams.get("cursor") ?? undefined,
+        },
+      }),
+    ),
+    unwrap(api.identities.$get()),
+  ]);
+
+  return { messages, nextCursor, unreadCount, identities };
+};

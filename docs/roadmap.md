@@ -32,7 +32,7 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Messages API: list, read, mark read, delete
 - ✅ HTML sanitized on the server: scripts, forms, and event handlers removed;
   remote images and trackers blocked by default; inline images kept
-- 🔨 Unified inbox in the dashboard, rendering HTML in a sandboxed iframe with
+- ✅ Unified inbox in the dashboard, rendering HTML in a sandboxed iframe with
   a strict CSP
 - ✅ Attachment download over the API and MCP
 - ⬜ "Load remote images" per message

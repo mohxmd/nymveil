@@ -1,0 +1,132 @@
+<script lang="ts">
+  import InboxIcon from "@lucide/svelte/icons/inbox";
+  import RefreshIcon from "@lucide/svelte/icons/refresh-cw";
+  import XIcon from "@lucide/svelte/icons/x";
+
+  import { invalidate } from "$app/navigation";
+  import { page } from "$app/state";
+  import type { Identity, MessageSummary } from "#lib/api/types.ts";
+  import { Badge } from "#lib/components/ui/badge/index.ts";
+  import { Button } from "#lib/components/ui/button/index.ts";
+  import * as Empty from "#lib/components/ui/empty/index.ts";
+
+  import { inboxHref } from "../inbox-href";
+  import IdentityFilter from "./identity-filter.svelte";
+  import MessageItem from "./message-item.svelte";
+
+  let {
+    messages,
+    identities,
+    unreadCount,
+    nextCursor,
+  }: {
+    messages: MessageSummary[];
+    identities: Identity[];
+    unreadCount: number;
+    nextCursor: string | null;
+  } = $props();
+
+  let refreshing = $state(false);
+
+  const labels = $derived(new Map(identities.map(({ id, label }) => [id, label])));
+  const identityId = $derived(page.url.searchParams.get("identity"));
+  const unreadOnly = $derived(page.url.searchParams.get("unread") === "true");
+  const cursor = $derived(page.url.searchParams.get("cursor"));
+
+  const hrefWith = (changes: Parameters<typeof inboxHref>[2]) =>
+    inboxHref(page.url, page.params.messageId, changes);
+
+  async function refresh() {
+    refreshing = true;
+    await invalidate("inbox:messages");
+    refreshing = false;
+  }
+</script>
+
+<div class="flex h-12 shrink-0 items-center gap-1 border-b px-3">
+  <nav aria-label="Filter messages" class="flex flex-1 gap-1">
+    <Button
+      href={hrefWith({ unread: null, cursor: null })}
+      variant={unreadOnly ? "ghost" : "secondary"}
+      size="sm"
+      aria-current={unreadOnly ? undefined : "true"}
+    >
+      All
+    </Button>
+    <Button
+      href={hrefWith({ unread: "true", cursor: null })}
+      variant={unreadOnly ? "secondary" : "ghost"}
+      size="sm"
+      aria-current={unreadOnly ? "true" : undefined}
+    >
+      Unread
+      {#if unreadCount > 0}
+        <Badge variant="outline" class="tabular-nums">{unreadCount}</Badge>
+      {/if}
+    </Button>
+  </nav>
+  <Button
+    variant="ghost"
+    size="icon-sm"
+    aria-label="Refresh"
+    disabled={refreshing}
+    onclick={refresh}
+  >
+    <RefreshIcon class={refreshing ? "animate-spin" : undefined} />
+  </Button>
+  <IdentityFilter {identities} selected={identityId} />
+</div>
+
+{#if identityId}
+  <div class="flex shrink-0 items-center justify-between gap-2 border-b py-1 pr-3 pl-5 text-sm">
+    <span class="truncate">{labels.get(identityId) ?? "Unknown identity"}</span>
+    <Button
+      href={hrefWith({ identity: null, cursor: null })}
+      variant="ghost"
+      size="icon-sm"
+      aria-label="Show all identities"
+    >
+      <XIcon />
+    </Button>
+  </div>
+{/if}
+
+{#if messages.length > 0}
+  <!-- Opening a message decrypts it, so hovering must not preload it. -->
+  <div class="min-h-0 flex-1 overflow-y-auto" data-sveltekit-preload-data="tap">
+    <ul class="divide-y border-b" data-sveltekit-reset="false">
+      {#each messages as message (message.id)}
+        <MessageItem {message} label={labels.get(message.identityId)} />
+      {/each}
+    </ul>
+    {#if cursor || nextCursor}
+      <div class="flex justify-between p-3">
+        <Button
+          href={hrefWith({ cursor: null })}
+          variant="ghost"
+          size="sm"
+          class={cursor ? undefined : "invisible"}
+        >
+          Newest
+        </Button>
+        {#if nextCursor}
+          <Button href={hrefWith({ cursor: nextCursor })} variant="ghost" size="sm">Older</Button>
+        {/if}
+      </div>
+    {/if}
+  </div>
+{:else}
+  <Empty.Root>
+    <Empty.Header>
+      <Empty.Media variant="icon"><InboxIcon aria-hidden="true" /></Empty.Media>
+      <Empty.Title>{unreadOnly ? "No unread messages" : "No messages yet"}</Empty.Title>
+      {#if !unreadOnly}
+        <Empty.Description>
+          {identityId
+            ? "Mail sent to this identity will show up here."
+            : "Mail sent to your identities will show up here."}
+        </Empty.Description>
+      {/if}
+    </Empty.Header>
+  </Empty.Root>
+{/if}

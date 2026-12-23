@@ -14,6 +14,9 @@ export type Domain = Body<ApiClient["domains"]["$get"]>["domains"][number];
 export type DomainStatus = Domain["status"];
 export type VerificationRecord = Body<ApiClient["domains"]["$post"], 201>["verification"];
 
+export type MessageSummary = Body<ApiClient["messages"]["$get"]>["messages"][number];
+export type MessageContent = Body<ApiClient["messages"][":messageId"]["$get"]>["content"];
+
 export type Destination = Body<ApiClient["destinations"]["$get"]>["destinations"][number];
 export type IdentityDestinationOption = Body<
   ApiClient["identities"][":identityId"]["destinations"]["$get"]

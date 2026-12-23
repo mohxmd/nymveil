@@ -2,20 +2,11 @@
   import type { Identity } from "#lib/api/types.ts";
   import CopyButton from "#lib/components/copy-button.svelte";
   import { Badge } from "#lib/components/ui/badge/index.ts";
+  import { relativeTime } from "#lib/relative-time.ts";
 
   import TorchDialog from "./torch-dialog.svelte";
 
   let { identity }: { identity: Identity } = $props();
-
-  const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-
-  function timeUntil(date: string) {
-    const minutes = Math.round((Date.parse(date) - Date.now()) / 60_000);
-    if (Math.abs(minutes) < 60) return relativeTime.format(minutes, "minute");
-    const hours = Math.round(minutes / 60);
-    if (Math.abs(hours) < 24) return relativeTime.format(hours, "hour");
-    return relativeTime.format(Math.round(hours / 24), "day");
-  }
 </script>
 
 <li class="flex items-center gap-3 rounded-lg border p-4">
@@ -27,7 +18,7 @@
       {:else if identity.status === "expired"}
         <Badge variant="outline">Expired</Badge>
       {:else if identity.expiresAt}
-        <Badge variant="outline">Expires {timeUntil(identity.expiresAt)}</Badge>
+        <Badge variant="outline">Expires {relativeTime(identity.expiresAt)}</Badge>
       {/if}
     </div>
     <span

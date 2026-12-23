@@ -15,7 +15,7 @@
   const ended = $derived(data.identities.filter((identity) => identity.status !== "active"));
 </script>
 
-<main class="mx-auto grid w-full max-w-3xl gap-6 p-4 md:p-8">
+<div class="mx-auto grid w-full max-w-3xl gap-6 p-4 md:p-8">
   <div class="flex items-center justify-between gap-4">
     <p class="text-sm text-muted-foreground">Use a different address for every service.</p>
     {#if data.domains.length > 0}
@@ -55,4 +55,4 @@
       </ul>
     </section>
   {/if}
-</main>
+</div>

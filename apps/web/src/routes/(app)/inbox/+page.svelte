@@ -1,13 +1,18 @@
 <script lang="ts">
-  import InboxIcon from "@lucide/svelte/icons/inbox";
+  import MailOpenIcon from "@lucide/svelte/icons/mail-open";
 
   import * as Empty from "#lib/components/ui/empty/index.ts";
+
+  import type { PageProps } from "./$types";
+
+  let { data }: PageProps = $props();
 </script>
 
-<Empty.Root>
-  <Empty.Header>
-    <Empty.Media variant="icon"><InboxIcon aria-hidden="true" /></Empty.Media>
-    <Empty.Title>No messages yet</Empty.Title>
-    <Empty.Description>Mail sent to your identities will show up here.</Empty.Description>
-  </Empty.Header>
-</Empty.Root>
+{#if data.messages.length > 0}
+  <Empty.Root>
+    <Empty.Header>
+      <Empty.Media variant="icon"><MailOpenIcon aria-hidden="true" /></Empty.Media>
+      <Empty.Title>Select a message</Empty.Title>
+    </Empty.Header>
+  </Empty.Root>
+{/if}
