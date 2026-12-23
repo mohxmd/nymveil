@@ -11,7 +11,7 @@
   let { data, form }: PageProps = $props();
 </script>
 
-<main class="mx-auto grid w-full max-w-3xl gap-6 p-4 md:p-8">
+<div class="mx-auto grid w-full max-w-3xl gap-6 p-4 md:p-8">
   <AddDomainForm data={data.form} />
 
   {#if data.domains.length > 0}
@@ -32,4 +32,4 @@
       </Empty.Header>
     </Empty.Root>
   {/if}
-</main>
+</div>
