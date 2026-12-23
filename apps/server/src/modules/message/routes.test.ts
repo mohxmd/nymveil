@@ -7,6 +7,33 @@ function createApp(getAttachment: MessageService["getAttachment"]) {
   return createTestApp({ messages: { getAttachment } as unknown as MessageService });
 }
 
+describe("remote images", () => {
+  test("are rate limited per user and never cached", async () => {
+    const keys: string[] = [];
+    let allowed = true;
+    const app = createTestApp({
+      messages: {
+        getHtmlWithImages: async () => ({ html: "<p>Hi</p>", blockedRemoteContent: 0 }),
+      } as unknown as MessageService,
+      remoteImagesRateLimiter: {
+        limit: async ({ key }) => {
+          keys.push(key);
+          return { success: allowed };
+        },
+      },
+    });
+    const load = () => app.request("/api/messages/m1/remote-images", { method: "POST" });
+
+    const response = await load();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+
+    allowed = false;
+    expect((await load()).status).toBe(429);
+    expect(keys).toEqual(Array(2).fill("message:remote-images:user:user-1"));
+  });
+});
+
 describe("attachment download", () => {
   test("serves sender-typed files as sandboxed, uncached downloads", async () => {
     const app = createApp(async () => ({

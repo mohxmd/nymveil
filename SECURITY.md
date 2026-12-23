@@ -37,6 +37,10 @@ explicit discussion in the pull request.
   remote images and stylesheet URLs (including tracking pixels) are blocked.
   Clients must still render it in a sandboxed iframe with a CSP that blocks
   scripts and remote loads; neither layer is trusted alone.
+- Remote images load only when the reader asks, per message. The server
+  downloads them from public addresses only, checked on every redirect, within
+  count, size, and time limits, and embeds them as `data:` URLs. The sender
+  learns that the message was opened, but not the reader's IP address.
 - Decrypted messages are served with `Cache-Control: private, no-store`.
 - Attachments are always downloaded as `application/octet-stream` with
   `Content-Disposition: attachment`, `nosniff`, and a sandbox CSP, so a
@@ -66,8 +70,8 @@ explicit discussion in the pull request.
 - Webhook destinations must use a public HTTPS URL, checked when created and
   again on every send. Each delivery is signed with a per-destination secret
   that is generated server-side, shown once, stored encrypted, and rotatable.
-- Rate limits protect authentication, identity creation, and test
-  notifications, and fail closed if the limiter is unavailable.
+- Rate limits protect authentication, identity creation, test
+  notifications, and remote images, and fail closed if the limiter is unavailable.
 
 ### Secrets and data
 

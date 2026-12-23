@@ -71,6 +71,13 @@ export const server = Cloudflare.Worker("server", {
         period: 60,
       },
     }),
+    REMOTE_IMAGES_RATE_LIMITER: Cloudflare.RateLimit("REMOTE_IMAGES_RATE_LIMITER", {
+      namespaceId: 1005,
+      simple: {
+        limit: 10,
+        period: 60,
+      },
+    }),
   },
   dev: {
     port: 3000,

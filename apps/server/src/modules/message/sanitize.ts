@@ -9,6 +9,8 @@
 export interface SanitizeOptions {
   /** Returns a `data:` URL for an inline `cid:` image, or `null` to drop it. */
   resolveContentId?: (contentId: string) => string | null;
+  /** Returns a `data:` URL for a remote image, or `null` to block it. Blocks all by default. */
+  resolveRemoteImage?: (url: string) => string | null;
 }
 
 export interface SanitizedHtml {
@@ -58,6 +60,9 @@ const DROPPED_ATTRIBUTES = new Set([
   "srcset",
   "xlink:href",
 ]);
+
+/** Room for a full-size email plus its remote images. Without it, one image used a thousand times would exhaust memory. */
+const MAX_INLINED_CHARS = 18 * 1024 * 1024;
 
 const SAFE_LINK = /^(https?:|mailto:|tel:|#)/i;
 const REMOTE_URL = /^(https?:)?\/\//i;
@@ -113,15 +118,26 @@ export async function sanitizeEmailHtml(
   options: SanitizeOptions = {},
 ): Promise<SanitizedHtml> {
   let blockedRemoteContent = 0;
+  let inlinedChars = 0;
 
-  function resolveImage(url: string): string | null {
-    const trimmed = url.trim();
+  function inline(dataUrl: string | null | undefined): string | null {
+    if (!dataUrl || inlinedChars + dataUrl.length > MAX_INLINED_CHARS) return null;
+    inlinedChars += dataUrl.length;
+    return dataUrl;
+  }
+
+  function resolveImage(source: string): string | null {
+    const trimmed = source.trim();
     if (INLINE_IMAGE.test(trimmed)) return trimmed;
     if (CONTENT_ID.test(trimmed)) {
-      return options.resolveContentId?.(trimmed.slice(4).replace(/^<|>$/g, "")) ?? null;
+      return inline(options.resolveContentId?.(trimmed.slice(4).replace(/^<|>$/g, "")));
     }
-    if (REMOTE_URL.test(trimmed)) blockedRemoteContent += 1;
-    return null;
+    if (!REMOTE_URL.test(trimmed)) return null;
+
+    const url = trimmed.startsWith("//") ? `https:${trimmed}` : trimmed;
+    const image = inline(options.resolveRemoteImage?.(url));
+    if (!image) blockedRemoteContent += 1;
+    return image;
   }
 
   function sanitizeCss(css: string): string {

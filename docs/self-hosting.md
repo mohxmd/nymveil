@@ -60,8 +60,8 @@ The deploy creates:
 
 - `DB`: the D1 database, with every pending migration applied
 - `MESSAGES`: the R2 bucket for encrypted inbox mail
-- `server`: the API Worker with the `email` and `scheduled` handlers and four
-  rate limiters (API, auth, identity creation, test notifications)
+- `server`: the API Worker with the `email` and `scheduled` handlers and five
+  rate limiters (API, auth, identity creation, test notifications, remote images)
 - `web`: the SvelteKit dashboard, which reaches the API over a service binding
   so rate limits see each visitor's real IP
 

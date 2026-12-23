@@ -7,12 +7,26 @@
  */
 import { attachmentDisposition } from "#lib/content-disposition";
 import { createRouter } from "#lib/router";
+import { createUserRateLimitMiddleware, type RateLimiter } from "#middleware";
 
 import { serializeMessage, serializeMessageSummary } from "./model";
 import * as routes from "./routes";
 import type { MessageService } from "./service";
 
-export function createMessageRouter(service: MessageService) {
+export interface MessageRouterDependencies {
+  service: MessageService;
+  remoteImagesRateLimiter?: RateLimiter;
+}
+
+export function createMessageRouter({
+  service,
+  remoteImagesRateLimiter,
+}: MessageRouterDependencies) {
+  // One request can reach 40 addresses a sender chose; without a limit it could be aimed at someone.
+  const remoteImagesRateLimit = remoteImagesRateLimiter
+    ? [createUserRateLimitMiddleware(remoteImagesRateLimiter, "message:remote-images")]
+    : [];
+
   return createRouter()
     .openapi(routes.listMessagesRoute, async (c) => {
       const query = c.req.valid("query");
@@ -37,6 +51,11 @@ export function createMessageRouter(service: MessageService) {
       // Decrypted mail must not sit in shared or browser caches.
       c.header("Cache-Control", "private, no-store");
       return c.json({ message: serializeMessage(message), content }, 200);
+    })
+    .openapi({ ...routes.loadRemoteImagesRoute, middleware: remoteImagesRateLimit }, async (c) => {
+      const content = await service.getHtmlWithImages(c.var.caller, c.req.valid("param").messageId);
+      c.header("Cache-Control", "private, no-store");
+      return c.json(content, 200);
     })
     .openapi(routes.getAttachmentRoute, async (c) => {
       const { messageId, index } = c.req.valid("param");

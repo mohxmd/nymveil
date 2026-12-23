@@ -36,6 +36,7 @@ export interface AppDependencies {
   authRateLimiter?: RateLimiter;
   identityCreationRateLimiter?: RateLimiter;
   destinationTestRateLimiter?: RateLimiter;
+  remoteImagesRateLimiter?: RateLimiter;
   apiKeys: ApiKeyService;
   identities: IdentityService;
   domains: DomainService;
@@ -52,6 +53,7 @@ export function createApp({
   authRateLimiter,
   identityCreationRateLimiter,
   destinationTestRateLimiter,
+  remoteImagesRateLimiter,
   apiKeys,
   identities,
   domains,
@@ -99,7 +101,7 @@ export function createApp({
     .route("/api/domains", createDomainRouter(domains))
     .route("/api", createApiKeyRouter(apiKeys))
     .route("/api", createDestinationRouter({ service: destinations, destinationTestRateLimiter }))
-    .route("/api", createMessageRouter(messages))
+    .route("/api", createMessageRouter({ service: messages, remoteImagesRateLimiter }))
     .route("/api", createNotificationRouter(notifications))
     .route("/api", createUsageRouter(usage));
 

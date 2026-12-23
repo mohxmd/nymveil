@@ -127,6 +127,7 @@ export const MessageModel = {
     }),
   }),
   messageResponse: z.object({ message }),
+  htmlWithImagesResponse: messageContent.pick({ html: true, blockedRemoteContent: true }),
   messageWithContentResponse: z.object({ message, content: messageContent }),
   okResponse: z.object({ ok: z.literal(true) }),
 } as const;

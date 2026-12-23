@@ -66,6 +66,38 @@ describe("email HTML sanitizer", () => {
     expect(result.html).not.toContain("svg+xml");
   });
 
+  test("embeds resolved remote images and still counts the blocked ones", async () => {
+    const asked: string[] = [];
+    const result = await sanitizeEmailHtml(
+      [
+        '<img src="//cdn.test/logo.png?a=1&amp;b=2">',
+        "<p style=\"background: url('https://cdn.test/bg.png')\">x</p>",
+        '<img src="https://gone.test/x.png">',
+      ].join(""),
+      {
+        resolveRemoteImage: (url) => {
+          asked.push(url);
+          return url.includes("cdn.test") ? "data:image/png;base64,CCCC" : null;
+        },
+      },
+    );
+
+    expect(asked).toEqual([
+      "https://cdn.test/logo.png?a=1&b=2",
+      "https://cdn.test/bg.png",
+      "https://gone.test/x.png",
+    ]);
+    expect(result.html.match(/base64,CCCC/g)).toHaveLength(2);
+    expect(result.html).not.toContain(".test");
+    expect(result.blockedRemoteContent).toBe(1);
+  });
+
+  test("stops embedding an image that is repeated to exhaust memory", async () => {
+    const large = `data:image/png;base64,${"A".repeat(4 * 1024 * 1024)}`;
+    const { html } = await clean('<img src="cid:a">'.repeat(100), () => large);
+    expect(html.length).toBeLessThan(20 * 1024 * 1024);
+  });
+
   test("resolves inline cid images", async () => {
     const { html } = await clean('<img src="cid:logo@shop">', (id) =>
       id === "logo@shop" ? "data:image/png;base64,BBBB" : null,

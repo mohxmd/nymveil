@@ -41,6 +41,7 @@ const app = createApp({
   authRateLimiter: env.AUTH_RATE_LIMITER,
   identityCreationRateLimiter: env.IDENTITY_CREATION_RATE_LIMITER,
   destinationTestRateLimiter: env.DESTINATION_TEST_RATE_LIMITER,
+  remoteImagesRateLimiter: env.REMOTE_IMAGES_RATE_LIMITER,
 
   apiKeys: createApiKeyService(db),
   identities: createIdentityService(db, { sharedDomains }),

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 
 import { eq } from "drizzle-orm";
 
@@ -115,13 +115,17 @@ async function createContext() {
     });
   }
 
+  const fetchImages = mock(async (urls: string[]) => {
+    return new Map(urls.map((url) => [url, "data:image/gif;base64,R0lG"]));
+  });
   const service = createMessageService(db, {
     bucket,
+    fetchImages,
     encryptionKey: btoa(String.fromCharCode(...keyBytes)),
     now: () => now,
   });
 
-  return { db, service, objects, addMessage };
+  return { db, service, objects, addMessage, fetchImages };
 }
 
 describe("message service", () => {
@@ -260,6 +264,26 @@ describe("message service", () => {
         inline: false,
       },
     ]);
+  });
+
+  test("loads remote images only on request, and only for the owner", async () => {
+    const context = await createContext();
+    await context.addMessage("m1");
+    await context.addMessage("foreign", { userId: "user-2", identityId: "identity-3" });
+    const caller = sessionCaller("user-1");
+
+    await context.service.getWithContent(caller, "m1");
+    await expect(context.service.getHtmlWithImages(caller, "foreign")).rejects.toMatchObject({
+      code: "not_found",
+    });
+    expect(context.fetchImages).not.toHaveBeenCalled();
+
+    const { html, blockedRemoteContent } = await context.service.getHtmlWithImages(caller, "m1");
+    expect(context.fetchImages.mock.calls).toEqual([[["https://track.test/p.gif"]]]);
+    expect(html).toContain('src="data:image/gif;base64,R0lG"');
+    expect(html).toContain('src="data:image/png;base64,iVBORw0KGgo="');
+    expect(html).not.toContain("track.test");
+    expect(blockedRemoteContent).toBe(0);
   });
 
   test("returns an attachment's bytes by index, only to callers who can see the message", async () => {

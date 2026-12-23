@@ -1,5 +1,5 @@
 import { and, count, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
-import PostalMime, { type Attachment } from "postal-mime";
+import PostalMime, { type Attachment, type Email } from "postal-mime";
 
 import {
   decodeBase64Url,
@@ -22,6 +22,7 @@ import {
 import { identity, message, type Database } from "@nymveil/db";
 
 import type { MessageModel } from "./model";
+import { fetchRemoteImages } from "./remote-images";
 import { sanitizeEmailHtml } from "./sanitize";
 
 /** The part of an R2 bucket that reading and deleting need; `R2Bucket` satisfies it. */
@@ -34,6 +35,7 @@ export interface MessageServiceOptions {
   bucket: MessageBucket;
   /** Base64 32-byte `MESSAGE_ENCRYPTION_KEY`, the same key the inbound pipeline seals with. */
   encryptionKey: string | undefined;
+  fetchImages?: typeof fetchRemoteImages;
   now?: () => Date;
 }
 
@@ -80,7 +82,28 @@ function attachmentBytes(attachment: Attachment): Uint8Array {
   return content instanceof Uint8Array ? content : new Uint8Array(content);
 }
 
+function sanitizeHtml(
+  email: Email,
+  html: string,
+  resolveRemoteImage?: (url: string) => string | null,
+) {
+  const inlineImages = new Map<string, string>();
+  for (const attachment of email.attachments) {
+    const contentId = attachment.contentId?.replace(/^<|>$/g, "");
+    if (contentId && INLINE_IMAGE_TYPE.test(attachment.mimeType)) {
+      const data = encodeBase64(attachmentBytes(attachment));
+      inlineImages.set(contentId, `data:${attachment.mimeType.toLowerCase()};base64,${data}`);
+    }
+  }
+
+  return sanitizeEmailHtml(html, {
+    resolveContentId: (contentId) => inlineImages.get(contentId) ?? null,
+    resolveRemoteImage,
+  });
+}
+
 export function createMessageService(db: Database, options: MessageServiceOptions) {
+  const fetchImages = options.fetchImages ?? fetchRemoteImages;
   const now = options.now ?? (() => new Date());
   const getKey = lazyAesGcmKey(options.encryptionKey, messageContentUnavailable);
 
@@ -131,20 +154,7 @@ export function createMessageService(db: Database, options: MessageServiceOption
     // Stored mail already passed the inbound parser's size and nesting limits.
     const email = await PostalMime.parse(await readRaw(record));
 
-    const inlineImages = new Map<string, string>();
-    for (const attachment of email.attachments) {
-      const contentId = attachment.contentId?.replace(/^<|>$/g, "");
-      if (contentId && INLINE_IMAGE_TYPE.test(attachment.mimeType)) {
-        const data = encodeBase64(attachmentBytes(attachment));
-        inlineImages.set(contentId, `data:${attachment.mimeType.toLowerCase()};base64,${data}`);
-      }
-    }
-
-    const sanitized = email.html
-      ? await sanitizeEmailHtml(email.html, {
-          resolveContentId: (contentId) => inlineImages.get(contentId) ?? null,
-        })
-      : null;
+    const sanitized = email.html ? await sanitizeHtml(email, email.html) : null;
 
     return {
       text: email.text ?? null,
@@ -223,6 +233,24 @@ export function createMessageService(db: Database, options: MessageServiceOption
     ): Promise<{ message: MessageRecord; content: MessageContent }> {
       const record = await getOwned(caller, messageId);
       return { message: record, content: await readContent(record) };
+    },
+
+    /** The message's HTML with its remote images embedded. Tells the sender it was opened. */
+    async getHtmlWithImages(
+      caller: Caller,
+      messageId: string,
+    ): Promise<Pick<MessageContent, "html" | "blockedRemoteContent">> {
+      const record = await getOwned(caller, messageId);
+      const email = await PostalMime.parse(await readRaw(record));
+      if (!email.html) return { html: null, blockedRemoteContent: 0 };
+
+      const urls: string[] = [];
+      await sanitizeHtml(email, email.html, (url) => {
+        urls.push(url);
+        return null;
+      });
+      const images = await fetchImages(urls);
+      return sanitizeHtml(email, email.html, (url) => images.get(url) ?? null);
     },
 
     /** The attachment's decoded bytes. Its name and type are sender-controlled. */

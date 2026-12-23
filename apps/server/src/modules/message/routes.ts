@@ -29,6 +29,20 @@ export const getMessageRoute = createRoute({
   },
 });
 
+export const loadRemoteImagesRoute = createRoute({
+  method: "post",
+  path: "/messages/{messageId}/remote-images",
+  tags: ["Messages"],
+  summary: "Get a message's HTML with its remote images embedded",
+  description:
+    "The server downloads the images, so the sender learns that the message was opened but not the reader's IP address. Images that fail or are too large stay blocked.",
+  request: { params: MessageModel.idParam },
+  responses: {
+    200: jsonContent(MessageModel.htmlWithImagesResponse, "Sanitized HTML with images"),
+    ...errorResponses(401, 404, 429, 503),
+  },
+});
+
 export const getAttachmentRoute = createRoute({
   method: "get",
   path: "/messages/{messageId}/attachments/{index}",
