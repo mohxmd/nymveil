@@ -1,8 +1,6 @@
 <script lang="ts">
   import VenetianMaskIcon from "@lucide/svelte/icons/venetian-mask";
 
-  import ModeToggle from "#lib/components/mode-toggle.svelte";
-
   import type { LayoutProps } from "./$types";
 
   import IdentityCards from "./identity-cards.svelte";
@@ -12,9 +10,7 @@
 </script>
 
 <div class="grid min-h-svh lg:grid-cols-2">
-  <div class="relative grid place-items-center px-6 py-20">
-    <div class="absolute top-4 right-4"><ModeToggle /></div>
-
+  <div class="grid place-items-center px-6 py-20">
     <main class="grid w-full max-w-sm gap-6">
       <div
         class="grid size-10 place-items-center justify-self-center rounded-xl bg-primary text-primary-foreground"
