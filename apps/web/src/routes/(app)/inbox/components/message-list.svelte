@@ -13,6 +13,7 @@
   import { inboxHref } from "../inbox-href";
   import IdentityFilter from "./identity-filter.svelte";
   import MessageItem from "./message-item.svelte";
+  import SearchForm from "./search-form.svelte";
 
   let {
     messages,
@@ -31,6 +32,7 @@
   const labels = $derived(new Map(identities.map(({ id, label }) => [id, label])));
   const identityId = $derived(page.url.searchParams.get("identity"));
   const unreadOnly = $derived(page.url.searchParams.get("unread") === "true");
+  const search = $derived(page.url.searchParams.get("q")?.trim());
   const cursor = $derived(page.url.searchParams.get("cursor"));
 
   const hrefWith = (changes: Parameters<typeof inboxHref>[2]) =>
@@ -77,6 +79,8 @@
   <IdentityFilter {identities} selected={identityId} />
 </div>
 
+<SearchForm />
+
 {#if identityId}
   <div class="flex shrink-0 items-center justify-between gap-2 border-b py-1 pr-3 pl-5 text-sm">
     <span class="truncate">{labels.get(identityId) ?? "Unknown identity"}</span>
@@ -119,8 +123,12 @@
   <Empty.Root>
     <Empty.Header>
       <Empty.Media variant="icon"><InboxIcon aria-hidden="true" /></Empty.Media>
-      <Empty.Title>{unreadOnly ? "No unread messages" : "No messages yet"}</Empty.Title>
-      {#if !unreadOnly}
+      <Empty.Title>
+        {#if search}No matches{:else if unreadOnly}No unread messages{:else}No messages yet{/if}
+      </Empty.Title>
+      {#if search}
+        <Empty.Description>Search looks at the sender, subject and first lines.</Empty.Description>
+      {:else if !unreadOnly}
         <Empty.Description>
           {identityId
             ? "Mail sent to this identity will show up here."

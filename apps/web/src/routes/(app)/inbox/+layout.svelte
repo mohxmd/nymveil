@@ -1,11 +1,16 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+
   import { page } from "$app/state";
 
   import type { LayoutProps } from "./$types";
 
+  import { refreshOnNewMail } from "./auto-refresh";
   import MessageList from "./components/message-list.svelte";
 
   let { data, children }: LayoutProps = $props();
+
+  onMount(refreshOnNewMail);
 
   // Small screens show the list or the message, never both.
   const reading = $derived(page.params.messageId !== undefined);

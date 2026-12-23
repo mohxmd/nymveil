@@ -1,4 +1,4 @@
-const filters = ["identity", "unread", "cursor"] as const;
+const filters = ["identity", "unread", "q", "cursor"] as const;
 
 type Filters = Partial<Record<(typeof filters)[number], string | null>>;
 

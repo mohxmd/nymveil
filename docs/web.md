@@ -28,6 +28,7 @@ when a second route needs them.
 
 - Read in `load` and write in form actions, both in `+page.server.ts`. Call the
   API there with `createApiClient(event)` and `unwrap()`, never from a component.
+  The one exception is the inbox's check for new mail (`inbox/auto-refresh.ts`).
 - Validate forms with Superforms and Zod, and render them with the shadcn `form`
   components.
 - Remote functions are experimental in SvelteKit, so we don't use them yet.

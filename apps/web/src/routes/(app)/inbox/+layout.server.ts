@@ -13,6 +13,7 @@ export const load: LayoutServerLoad = async (event) => {
         query: {
           identityId: searchParams.get("identity") ?? undefined,
           unread: searchParams.get("unread") === "true" ? "true" : undefined,
+          q: searchParams.get("q") ?? undefined,
           cursor: searchParams.get("cursor") ?? undefined,
         },
       }),
