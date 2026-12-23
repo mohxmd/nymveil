@@ -16,6 +16,7 @@ const credentialPaths = new Set(
     "/sign-in/email",
     "/sign-up/email",
     "/change-password",
+    "/delete-user",
     "/verify-password",
     "/request-password-reset",
     "/reset-password",

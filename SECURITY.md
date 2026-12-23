@@ -83,6 +83,9 @@ explicit discussion in the pull request.
   an API key, 30 days otherwise), and expired identities and completed
   notification records after 30 days, by the scheduled cleanup. Torched identities are kept as tombstones so their addresses stay
   retired.
+- Deleting an account needs the password. It erases the user's stored mail,
+  identities, domains, credentials, and API keys, tombstones included. It is
+  refused while other accounts have identities on a domain the user owns.
 
 When convenience conflicts with privacy, Nymveil keeps less data, exposes less
 information, and fails closed.

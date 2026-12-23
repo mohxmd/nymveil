@@ -8,6 +8,7 @@ import { createApp } from "./app";
 import { createTestNotifier, createWorkerEmailHandler } from "./inbound";
 import { createScheduledCleanupHandler } from "./jobs/cleanup";
 import { createCloudflareTxtResolver } from "./lib/dns";
+import { createAccountDeletion } from "./modules/account/deletion";
 import { createApiKeyService } from "./modules/api-key/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
 import { createDestinationService } from "./modules/destination/service";
@@ -27,6 +28,7 @@ const auth = createAuth({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
   trustedOrigins: [env.CORS_ORIGIN],
+  beforeDeleteUser: createAccountDeletion({ db, messageBucket: env.MESSAGES }),
 });
 const destinationCredentials = createDestinationCredentialStore(db, env.DESTINATION_ENCRYPTION_KEY);
 const sharedDomains = parseSharedDomainPolicy(env);
