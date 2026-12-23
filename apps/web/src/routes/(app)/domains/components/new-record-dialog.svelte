@@ -33,7 +33,7 @@
     >
       <input type="hidden" name="domainId" value={domainId} />
       <AlertDialog.Footer>
-        <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+        <AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>
         <AlertDialog.Action type="submit">Get new record</AlertDialog.Action>
       </AlertDialog.Footer>
     </form>
