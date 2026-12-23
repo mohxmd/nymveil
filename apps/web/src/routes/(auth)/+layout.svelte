@@ -3,7 +3,7 @@
 
   import type { LayoutProps } from "./$types";
 
-  import IdentityCards from "./identity-cards.svelte";
+  import IdentityCards from "./components/identity-cards.svelte";
   import veil from "./veil.webp";
 
   let { children }: LayoutProps = $props();

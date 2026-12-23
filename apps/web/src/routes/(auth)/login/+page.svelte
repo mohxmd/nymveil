@@ -10,7 +10,7 @@
 
   import type { PageProps } from "./$types";
 
-  import PasswordInput from "../password-input.svelte";
+  import PasswordInput from "../components/password-input.svelte";
   import { loginSchema } from "../schema";
 
   let { data }: PageProps = $props();

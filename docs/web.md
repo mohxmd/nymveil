@@ -20,10 +20,9 @@ apps/web/src/
     api/[...path]/  Proxy to the API Worker
 ```
 
-A new screen is protected by putting it in `(app)`. Keep its form schemas and
-components in the route's folder, and move them to `lib/` when a second route
-needs them. Up to three components sit beside the page; from four on, put them in
-a `components/` folder there.
+A new screen is protected by putting it in `(app)`. Keep its form schemas beside
+the page and its components in a `components/` folder there. Move them to `lib/`
+when a second route needs them.
 
 ## Data
 
