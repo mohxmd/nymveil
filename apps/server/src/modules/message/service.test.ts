@@ -164,6 +164,22 @@ describe("message service", () => {
     expect(foreign.messages).toEqual([]);
   });
 
+  test("filters and counts unread messages", async () => {
+    const context = await createContext();
+    const caller = sessionCaller("user-1");
+    await context.addMessage("read");
+    await context.addMessage("unread", { identityId: "identity-2" });
+    await context.addMessage("expired", { expiresAt: new Date(now.getTime() - 1) });
+    await context.addMessage("foreign", { userId: "user-2", identityId: "identity-3" });
+    await context.service.update(caller, "read", { read: true });
+
+    const page = await context.service.list(caller, { unread: true, limit: 10 });
+    expect(page.messages.map((row) => row.id)).toEqual(["unread"]);
+    expect(await context.service.countUnread(caller)).toBe(1);
+    expect(await context.service.countUnread(caller, "identity-1")).toBe(0);
+    expect(await context.service.countUnread(caller, "identity-3")).toBe(0);
+  });
+
   test("an own-scoped key sees only mail for identities it created", async () => {
     const context = await createContext();
     await context.db.insert(apiKey).values({

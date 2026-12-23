@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, inArray, lt, or } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNull, lt, or } from "drizzle-orm";
 import PostalMime, { type Attachment } from "postal-mime";
 
 import {
@@ -160,7 +160,9 @@ export function createMessageService(db: Database, options: MessageServiceOption
   return {
     async list(
       caller: Caller,
-      query: Pick<MessageModel["listQuery"], "identityId" | "cursor" | "limit">,
+      query: Pick<MessageModel["listQuery"], "identityId" | "cursor" | "limit"> & {
+        unread?: boolean;
+      },
     ): Promise<{ messages: MessageRecord[]; nextCursor: string | null }> {
       const after = query.cursor ? decodeCursor(query.cursor) : null;
 
@@ -171,6 +173,7 @@ export function createMessageService(db: Database, options: MessageServiceOption
           and(
             ...visibleTo(caller),
             query.identityId ? eq(message.identityId, query.identityId) : undefined,
+            query.unread ? isNull(message.readAt) : undefined,
             after
               ? or(
                   lt(message.createdAt, after.createdAt),
@@ -188,6 +191,20 @@ export function createMessageService(db: Database, options: MessageServiceOption
         messages,
         nextCursor: rows.length > query.limit && last ? encodeCursor(last) : null,
       };
+    },
+
+    async countUnread(caller: Caller, identityId?: string): Promise<number> {
+      const [row] = await db
+        .select({ unread: count() })
+        .from(message)
+        .where(
+          and(
+            ...visibleTo(caller),
+            isNull(message.readAt),
+            identityId ? eq(message.identityId, identityId) : undefined,
+          ),
+        );
+      return row?.unread ?? 0;
     },
 
     async getWithContent(

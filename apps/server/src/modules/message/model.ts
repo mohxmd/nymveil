@@ -86,6 +86,14 @@ export const MessageModel = {
       .max(128)
       .optional()
       .openapi({ param: { name: "identityId", in: "query" } }),
+    unread: z
+      .enum(["true", "false"])
+      .optional()
+      .transform((value) => value === "true")
+      .openapi({
+        param: { name: "unread", in: "query" },
+        description: "`true` returns only unread messages.",
+      }),
     cursor: z
       .string()
       .max(512)
@@ -103,6 +111,9 @@ export const MessageModel = {
   listResponse: z.object({
     messages: z.array(messageSummary),
     nextCursor: z.string().nullable(),
+    unreadCount: z.number().int().openapi({
+      description: "All unread messages, or those of `identityId` when it is set.",
+    }),
   }),
   messageResponse: z.object({ message }),
   messageWithContentResponse: z.object({ message, content: messageContent }),

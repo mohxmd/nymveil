@@ -15,9 +15,17 @@ import type { MessageService } from "./service";
 export function createMessageRouter(service: MessageService) {
   return createRouter()
     .openapi(routes.listMessagesRoute, async (c) => {
-      const page = await service.list(c.var.caller, c.req.valid("query"));
+      const query = c.req.valid("query");
+      const [page, unreadCount] = await Promise.all([
+        service.list(c.var.caller, query),
+        service.countUnread(c.var.caller, query.identityId),
+      ]);
       return c.json(
-        { messages: page.messages.map(serializeMessageSummary), nextCursor: page.nextCursor },
+        {
+          messages: page.messages.map(serializeMessageSummary),
+          nextCursor: page.nextCursor,
+          unreadCount,
+        },
         200,
       );
     })
