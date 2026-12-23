@@ -1,6 +1,4 @@
 <script lang="ts">
-  import ShieldIcon from "@lucide/svelte/icons/shield-check";
-
   import { enhance } from "$app/forms";
   import { invalidate } from "$app/navigation";
   import { relativeTime } from "#lib/relative-time.ts";
@@ -10,12 +8,16 @@
   import AttachmentList from "./components/attachment-list.svelte";
   import MessageHtml from "./components/message-html.svelte";
   import MessageToolbar from "./components/message-toolbar.svelte";
+  import RemoteImages from "./components/remote-images.svelte";
   import Verification from "./components/verification.svelte";
 
-  let { data }: PageProps = $props();
+  let { data, form }: PageProps = $props();
 
   const message = $derived(data.message);
   const content = $derived(data.content);
+  // SvelteKit clears `form` when another message opens, so images are loaded one message at a time.
+  const images = $derived(form?.images);
+  const html = $derived(images?.html ?? content.html);
   const identity = $derived(data.identities.find(({ id }) => id === message.identityId));
   const unreadId = $derived(message.readAt ? null : message.id);
   const attachments = $derived(content.attachments.filter((attachment) => !attachment.inline));
@@ -53,14 +55,11 @@
     {/if}
 
     {#if content.blockedRemoteContent > 0}
-      <p class="flex items-center gap-2 text-xs text-muted-foreground">
-        <ShieldIcon class="size-4 shrink-0" aria-hidden="true" />
-        Remote images are blocked so the sender can't see that you opened this.
-      </p>
+      <RemoteImages blocked={images?.blockedRemoteContent} />
     {/if}
 
-    {#if content.html}
-      <MessageHtml html={content.html} />
+    {#if html}
+      <MessageHtml {html} />
     {:else if content.text?.trim()}
       <p class="text-sm leading-relaxed break-words whitespace-pre-wrap">{content.text.trim()}</p>
     {:else}

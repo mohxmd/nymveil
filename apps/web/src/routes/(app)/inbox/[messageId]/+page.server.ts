@@ -34,6 +34,21 @@ async function setRead(event: RequestEvent<RouteParams>, read: boolean) {
 }
 
 export const actions: Actions = {
+  loadImages: async (event) => {
+    event.setHeaders({ "cache-control": "private, no-store" });
+    try {
+      const images = await unwrap(
+        createApiClient(event).messages[":messageId"]["remote-images"].$post({
+          param: pathParams(event.params),
+        }),
+      );
+      return { images };
+    } catch (cause) {
+      if (!(cause instanceof ApiRequestError)) throw cause;
+      return fail(cause.status, { message: cause.message });
+    }
+  },
+
   read: (event) => setRead(event, true),
 
   unread: async (event) => {

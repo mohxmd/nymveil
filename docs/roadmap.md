@@ -35,7 +35,8 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Unified inbox in the dashboard, rendering HTML in a sandboxed iframe with
   a strict CSP
 - ✅ Attachment download over the API and MCP
-- ⬜ "Load remote images" per message
+- ✅ "Load images" per message, downloaded by the server so the sender never
+  sees the reader's IP address
 - ✅ Per-identity retention (1 hour to 30 days; 24 hours by default for
   identities created with an API key)
 - ✅ Verification code and link extraction, returned with each message
