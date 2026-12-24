@@ -1,7 +1,7 @@
 <script lang="ts">
   import GlobeIcon from "@lucide/svelte/icons/globe";
 
-  import * as Empty from "#lib/components/ui/empty/index.ts";
+  import * as Empty from "@nymveil/ui/empty";
 
   import type { PageProps } from "./$types";
 

@@ -2,7 +2,7 @@
   import CopyIcon from "@lucide/svelte/icons/copy";
   import { toast } from "svelte-sonner";
 
-  import { Button } from "#lib/components/ui/button/index.ts";
+  import { Button } from "@nymveil/ui/button";
 
   let { value, label }: { value: string; label: string } = $props();
 

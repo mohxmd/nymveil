@@ -3,7 +3,7 @@
   import EyeOffIcon from "@lucide/svelte/icons/eye-off";
   import type { ComponentProps } from "svelte";
 
-  import * as InputGroup from "#lib/components/ui/input-group/index.ts";
+  import * as InputGroup from "@nymveil/ui/input-group";
 
   let {
     value = $bindable(),

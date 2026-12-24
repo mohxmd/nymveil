@@ -2,7 +2,7 @@
   import VenetianMaskIcon from "@lucide/svelte/icons/venetian-mask";
 
   import { page } from "$app/state";
-  import * as Sidebar from "#lib/components/ui/sidebar/index.ts";
+  import * as Sidebar from "@nymveil/ui/sidebar";
 
   import { navigation } from "../navigation";
   import UserMenu from "./user-menu.svelte";

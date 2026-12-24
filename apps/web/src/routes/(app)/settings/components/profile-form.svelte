@@ -4,10 +4,10 @@
   import { superForm, type Infer, type SuperValidated } from "sveltekit-superforms";
   import { zod4Client } from "sveltekit-superforms/adapters";
 
-  import * as Alert from "#lib/components/ui/alert/index.ts";
-  import * as Form from "#lib/components/ui/form/index.ts";
-  import { Input } from "#lib/components/ui/input/index.ts";
-  import { Spinner } from "#lib/components/ui/spinner/index.ts";
+  import * as Alert from "@nymveil/ui/alert";
+  import * as Form from "@nymveil/ui/form";
+  import { Input } from "@nymveil/ui/input";
+  import { Spinner } from "@nymveil/ui/spinner";
 
   import { profileSchema } from "../schema";
 

@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte";
 
-  import { Checkbox } from "#lib/components/ui/checkbox/index.ts";
-  import * as Form from "#lib/components/ui/form/index.ts";
+  import { Checkbox } from "@nymveil/ui/checkbox";
+  import * as Form from "@nymveil/ui/form";
 
   let { checked = $bindable(false), ...props }: ComponentProps<typeof Checkbox> = $props();
 </script>

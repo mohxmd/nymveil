@@ -2,8 +2,8 @@
   import { toast } from "svelte-sonner";
 
   import { enhance } from "$app/forms";
-  import * as AlertDialog from "#lib/components/ui/alert-dialog/index.ts";
-  import { buttonVariants } from "#lib/components/ui/button/index.ts";
+  import * as AlertDialog from "@nymveil/ui/alert-dialog";
+  import { buttonVariants } from "@nymveil/ui/button";
 
   let { domainId }: { domainId: string } = $props();
 

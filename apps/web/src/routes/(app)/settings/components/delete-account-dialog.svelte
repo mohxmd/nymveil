@@ -4,11 +4,11 @@
   import { zod4Client } from "sveltekit-superforms/adapters";
 
   import PasswordInput from "#lib/components/password-input.svelte";
-  import * as Alert from "#lib/components/ui/alert/index.ts";
-  import * as AlertDialog from "#lib/components/ui/alert-dialog/index.ts";
-  import { buttonVariants } from "#lib/components/ui/button/index.ts";
-  import * as Form from "#lib/components/ui/form/index.ts";
-  import { Spinner } from "#lib/components/ui/spinner/index.ts";
+  import * as Alert from "@nymveil/ui/alert";
+  import * as AlertDialog from "@nymveil/ui/alert-dialog";
+  import { buttonVariants } from "@nymveil/ui/button";
+  import * as Form from "@nymveil/ui/form";
+  import { Spinner } from "@nymveil/ui/spinner";
 
   import { deleteAccountSchema } from "../schema";
 

@@ -7,12 +7,11 @@ over HTTP, and holds no domain logic.
 
 ```text
 apps/web/src/
-  app.css           Theme tokens and base styles
+  app.css           Imports Tailwind and @nymveil/ui
   hooks.server.ts   Security headers, logging, session, and access to route groups
   lib/
     api/            Types inferred from the API
     components/     Components used by two or more routes
-      ui/           shadcn-svelte components
     server/         API client and session
   routes/
     (auth)/         Signed-out screens; signed-in visitors are redirected
@@ -29,13 +28,13 @@ when a second route needs them.
 - Read in `load` and write in form actions, both in `+page.server.ts`. Call the
   API there with `createApiClient(event)` and `unwrap()`, never from a component.
   The one exception is the inbox's check for new mail (`inbox/auto-refresh.ts`).
-- Validate forms with Superforms and Zod, and render them with the shadcn `form`
-  components.
+- Validate forms with Superforms and Zod, and render them with the `form`
+  components from `@nymveil/ui`.
 - Don't use remote functions: they are still experimental in SvelteKit.
 
 ## Components and theme
 
-- Follow the [design system](./design-system.md) when adding or changing a
-  component.
-- Keep product code out of `components/ui`.
+- Buttons, inputs, dialogs, and the theme come from
+  [`@nymveil/ui`](../packages/ui/README.md). Follow its rules when adding or
+  changing a component, and keep product code out of it.
 - Check every screen in light and dark.

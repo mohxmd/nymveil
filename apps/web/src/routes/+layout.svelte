@@ -2,7 +2,7 @@
   import "../app.css";
   import { ModeWatcher } from "mode-watcher";
 
-  import { Toaster } from "#lib/components/ui/sonner/index.ts";
+  import { Toaster } from "@nymveil/ui/sonner";
 
   import type { LayoutProps } from "./$types";
 

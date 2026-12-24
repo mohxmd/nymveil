@@ -1,7 +1,7 @@
 <script lang="ts">
   import MailOpenIcon from "@lucide/svelte/icons/mail-open";
 
-  import * as Empty from "#lib/components/ui/empty/index.ts";
+  import * as Empty from "@nymveil/ui/empty";
 
   import type { PageProps } from "./$types";
 

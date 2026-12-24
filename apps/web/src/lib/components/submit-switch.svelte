@@ -3,7 +3,7 @@
   import { toast } from "svelte-sonner";
 
   import { enhance } from "$app/forms";
-  import { Switch } from "#lib/components/ui/switch/index.ts";
+  import { Switch } from "@nymveil/ui/switch";
 
   let {
     action,

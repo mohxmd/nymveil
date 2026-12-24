@@ -29,6 +29,7 @@ standalone and publishable on its own; it knows nothing about identities.
 | `@nymveil/notifications` | Discord, Telegram, Slack, email, and webhook transports with retries and timeouts      |
 | `@nymveil/auth`          | Better Auth configuration                                                              |
 | `@nymveil/mcp`           | MCP tools for agents, written against a small backend interface                        |
+| `@nymveil/ui`            | Svelte components, tokens, and base styles; no product code                            |
 | `apps/server`            | HTTP API, Worker entry points, inbound pipeline, composition                           |
 | `apps/web`               | SvelteKit dashboard; calls the API and holds no domain logic                           |
 | `packages/infra`         | Alchemy stack that deploys the server, the dashboard, and bindings                     |

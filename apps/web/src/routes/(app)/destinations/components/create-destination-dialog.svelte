@@ -5,13 +5,13 @@
   import { superForm, type Infer, type SuperValidated } from "sveltekit-superforms";
   import { zod4Client } from "sveltekit-superforms/adapters";
 
-  import * as Alert from "#lib/components/ui/alert/index.ts";
-  import { buttonVariants } from "#lib/components/ui/button/index.ts";
-  import * as Dialog from "#lib/components/ui/dialog/index.ts";
-  import * as Form from "#lib/components/ui/form/index.ts";
-  import { Input } from "#lib/components/ui/input/index.ts";
-  import * as NativeSelect from "#lib/components/ui/native-select/index.ts";
-  import { Spinner } from "#lib/components/ui/spinner/index.ts";
+  import * as Alert from "@nymveil/ui/alert";
+  import { buttonVariants } from "@nymveil/ui/button";
+  import * as Dialog from "@nymveil/ui/dialog";
+  import * as Form from "@nymveil/ui/form";
+  import { Input } from "@nymveil/ui/input";
+  import * as NativeSelect from "@nymveil/ui/native-select";
+  import { Spinner } from "@nymveil/ui/spinner";
 
   import { createDestinationSchema, providers } from "../schema";
   import IncludeCodeField from "./include-code-field.svelte";

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { SignInProvider } from "#lib/api/types.ts";
-  import { Button } from "#lib/components/ui/button/index.ts";
-  import * as Field from "#lib/components/ui/field/index.ts";
+  import { Button } from "@nymveil/ui/button";
+  import * as Field from "@nymveil/ui/field";
   import { providerNames } from "#lib/sign-in-providers.ts";
 
   let { providers }: { providers: SignInProvider[] } = $props();

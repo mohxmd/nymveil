@@ -1,8 +1,8 @@
 <script lang="ts">
   import AtSignIcon from "@lucide/svelte/icons/at-sign";
 
-  import { Button } from "#lib/components/ui/button/index.ts";
-  import * as Empty from "#lib/components/ui/empty/index.ts";
+  import { Button } from "@nymveil/ui/button";
+  import * as Empty from "@nymveil/ui/empty";
 
   import type { PageProps } from "./$types";
 

@@ -3,8 +3,8 @@
 
   import { enhance } from "$app/forms";
   import type { Destination } from "#lib/api/types.ts";
-  import { Button } from "#lib/components/ui/button/index.ts";
-  import { Spinner } from "#lib/components/ui/spinner/index.ts";
+  import { Button } from "@nymveil/ui/button";
+  import { Spinner } from "@nymveil/ui/spinner";
 
   let { destination }: { destination: Destination } = $props();
 

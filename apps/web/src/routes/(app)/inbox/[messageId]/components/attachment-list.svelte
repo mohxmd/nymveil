@@ -2,7 +2,7 @@
   import DownloadIcon from "@lucide/svelte/icons/download";
 
   import type { MessageContent } from "#lib/api/types.ts";
-  import { Button } from "#lib/components/ui/button/index.ts";
+  import { Button } from "@nymveil/ui/button";
 
   let {
     messageId,

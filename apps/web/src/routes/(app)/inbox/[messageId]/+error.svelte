@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { Button } from "#lib/components/ui/button/index.ts";
-  import * as Empty from "#lib/components/ui/empty/index.ts";
+  import { Button } from "@nymveil/ui/button";
+  import * as Empty from "@nymveil/ui/empty";
 
   import { inboxHref } from "../inbox-href";
 </script>

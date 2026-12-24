@@ -2,8 +2,8 @@
   import type { Snippet } from "svelte";
 
   import CopyButton from "#lib/components/copy-button.svelte";
-  import { Button } from "#lib/components/ui/button/index.ts";
-  import * as Dialog from "#lib/components/ui/dialog/index.ts";
+  import { Button } from "@nymveil/ui/button";
+  import * as Dialog from "@nymveil/ui/dialog";
 
   let {
     secret = $bindable(),

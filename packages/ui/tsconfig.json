@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@nymveil/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["svelte"],
+    // The shadcn-svelte CLI reads these. The code resolves through "imports" in package.json.
+    "paths": {
+      "#components": ["./src/components"],
+      "#components/*": ["./src/components/*"],
+      "#hooks": ["./src/hooks"],
+      "#hooks/*": ["./src/hooks/*"],
+      "#lib": ["./src"],
+      "#utils": ["./src/utils.ts"],
+      "#utils.js": ["./src/utils.ts"]
+    }
+  },
+  "include": ["src"]
+}

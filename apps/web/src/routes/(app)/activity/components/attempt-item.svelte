@@ -1,6 +1,6 @@
 <script lang="ts">
   import ProviderIcon from "#lib/components/provider-icon.svelte";
-  import { Badge } from "#lib/components/ui/badge/index.ts";
+  import { Badge } from "@nymveil/ui/badge";
   import { failureMessages } from "#lib/notification-failures.ts";
   import { relativeTime } from "#lib/relative-time.ts";
 

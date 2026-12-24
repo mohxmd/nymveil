@@ -3,9 +3,9 @@
 
   import { enhance } from "$app/forms";
   import type { Domain, VerificationRecord } from "#lib/api/types.ts";
-  import { Badge } from "#lib/components/ui/badge/index.ts";
-  import { Button } from "#lib/components/ui/button/index.ts";
-  import { Spinner } from "#lib/components/ui/spinner/index.ts";
+  import { Badge } from "@nymveil/ui/badge";
+  import { Button } from "@nymveil/ui/button";
+  import { Spinner } from "@nymveil/ui/spinner";
 
   import DnsRecord from "./dns-record.svelte";
   import NewRecordDialog from "./new-record-dialog.svelte";

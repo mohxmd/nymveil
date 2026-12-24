@@ -1,6 +1,6 @@
 import { redirect } from "@sveltejs/kit";
 
-import { SIDEBAR_COOKIE_NAME } from "#lib/components/ui/sidebar/constants.ts";
+import { SIDEBAR_COOKIE_NAME } from "@nymveil/ui/sidebar/constants";
 
 import type { LayoutServerLoad } from "./$types";
 

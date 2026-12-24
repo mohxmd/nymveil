@@ -7,9 +7,9 @@
   import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
   import { resetMode, setMode, userPrefersMode } from "mode-watcher";
 
-  import * as Avatar from "#lib/components/ui/avatar/index.ts";
-  import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.ts";
-  import * as Sidebar from "#lib/components/ui/sidebar/index.ts";
+  import * as Avatar from "@nymveil/ui/avatar";
+  import * as DropdownMenu from "@nymveil/ui/dropdown-menu";
+  import * as Sidebar from "@nymveil/ui/sidebar";
 
   import { settings } from "../navigation";
 

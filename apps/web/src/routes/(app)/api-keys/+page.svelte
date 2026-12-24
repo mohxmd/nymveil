@@ -3,7 +3,7 @@
 
   import CopyButton from "#lib/components/copy-button.svelte";
   import SecretDialog from "#lib/components/secret-dialog.svelte";
-  import * as Empty from "#lib/components/ui/empty/index.ts";
+  import * as Empty from "@nymveil/ui/empty";
 
   import type { PageProps } from "./$types";
 

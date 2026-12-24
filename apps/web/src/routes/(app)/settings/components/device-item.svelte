@@ -2,8 +2,8 @@
   import { toast } from "svelte-sonner";
 
   import { enhance } from "$app/forms";
-  import { Badge } from "#lib/components/ui/badge/index.ts";
-  import { Button } from "#lib/components/ui/button/index.ts";
+  import { Badge } from "@nymveil/ui/badge";
+  import { Button } from "@nymveil/ui/button";
   import { relativeTime } from "#lib/relative-time.ts";
 
   import type { PageData } from "../$types";

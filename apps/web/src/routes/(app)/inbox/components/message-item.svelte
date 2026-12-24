@@ -3,8 +3,8 @@
 
   import { page } from "$app/state";
   import type { MessageSummary } from "#lib/api/types.ts";
-  import * as Avatar from "#lib/components/ui/avatar/index.ts";
-  import { Badge } from "#lib/components/ui/badge/index.ts";
+  import * as Avatar from "@nymveil/ui/avatar";
+  import { Badge } from "@nymveil/ui/badge";
   import { relativeTime } from "#lib/relative-time.ts";
 
   import { inboxHref } from "../inbox-href";

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ApiKey } from "#lib/api/types.ts";
-  import { Badge } from "#lib/components/ui/badge/index.ts";
+  import { Badge } from "@nymveil/ui/badge";
   import { relativeTime } from "#lib/relative-time.ts";
 
   import RevokeDialog from "./revoke-dialog.svelte";

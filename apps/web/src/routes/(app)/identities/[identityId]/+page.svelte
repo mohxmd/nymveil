@@ -4,8 +4,8 @@
   import CopyButton from "#lib/components/copy-button.svelte";
   import ProviderIcon from "#lib/components/provider-icon.svelte";
   import SubmitSwitch from "#lib/components/submit-switch.svelte";
-  import * as Alert from "#lib/components/ui/alert/index.ts";
-  import { Button } from "#lib/components/ui/button/index.ts";
+  import * as Alert from "@nymveil/ui/alert";
+  import { Button } from "@nymveil/ui/button";
 
   import type { PageProps } from "./$types";
 

@@ -8,7 +8,7 @@
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
   import type { MessageSummary } from "#lib/api/types.ts";
-  import { Button } from "#lib/components/ui/button/index.ts";
+  import { Button } from "@nymveil/ui/button";
 
   import { inboxHref } from "../../inbox-href";
   import DeleteMessageDialog from "./delete-message-dialog.svelte";

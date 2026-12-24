@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge } from "#lib/components/ui/badge/index.ts";
+  import { Badge } from "@nymveil/ui/badge";
 </script>
 
 <div class="w-full max-w-md">

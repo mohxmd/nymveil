@@ -4,8 +4,8 @@
 
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
-  import { Button } from "#lib/components/ui/button/index.ts";
-  import { Spinner } from "#lib/components/ui/spinner/index.ts";
+  import { Button } from "@nymveil/ui/button";
+  import { Spinner } from "@nymveil/ui/spinner";
 
   // How many images failed to load, or undefined before the user asks for them.
   let { blocked }: { blocked: number | undefined } = $props();

@@ -4,8 +4,8 @@
 
   import { page } from "$app/state";
   import type { Identity } from "#lib/api/types.ts";
-  import { buttonVariants } from "#lib/components/ui/button/index.ts";
-  import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.ts";
+  import { buttonVariants } from "@nymveil/ui/button";
+  import * as DropdownMenu from "@nymveil/ui/dropdown-menu";
 
   import { inboxHref } from "../inbox-href";
 

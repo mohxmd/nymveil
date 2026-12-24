@@ -3,8 +3,8 @@
   import XIcon from "@lucide/svelte/icons/x";
 
   import { page } from "$app/state";
-  import { Button } from "#lib/components/ui/button/index.ts";
-  import * as InputGroup from "#lib/components/ui/input-group/index.ts";
+  import { Button } from "@nymveil/ui/button";
+  import * as InputGroup from "@nymveil/ui/input-group";
 
   import { inboxHref } from "../inbox-href";
 

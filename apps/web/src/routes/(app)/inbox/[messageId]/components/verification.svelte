@@ -2,7 +2,7 @@
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
 
   import CopyButton from "#lib/components/copy-button.svelte";
-  import { Button } from "#lib/components/ui/button/index.ts";
+  import { Button } from "@nymveil/ui/button";
 
   let { code, link }: { code: string | null; link: string | undefined } = $props();
 

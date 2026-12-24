@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { Separator } from "#lib/components/ui/separator/index.ts";
-  import * as Sidebar from "#lib/components/ui/sidebar/index.ts";
+  import { Separator } from "@nymveil/ui/separator";
+  import * as Sidebar from "@nymveil/ui/sidebar";
 
   import type { LayoutProps } from "./$types";
 
