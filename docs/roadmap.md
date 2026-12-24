@@ -71,6 +71,7 @@ self-hosted release and the hosted service on Cloudflare.
 - ⬜ Sender allow and block rules per identity
 - ⬜ Catch-all addresses that create identities on first use
 - ⬜ TypeScript SDK and CLI generated from the OpenAPI spec
+- ⬜ Terminal app (TUI) for the inbox, addresses, and codes, built on the CLI
 
 ## Phase 2: Send
 

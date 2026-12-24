@@ -107,6 +107,7 @@ export default Alchemy.Stack(
     const serverWorker = yield* server;
     const webWorker = yield* Cloudflare.Website.StaticSite("web", {
       cwd: "../../apps/web",
+      domain: process.env.WEB_DOMAIN || undefined,
       command: "bun run build",
       // Always rebuild: Alchemy's cache doesn't notice changes in the shared packages.
       memo: false,

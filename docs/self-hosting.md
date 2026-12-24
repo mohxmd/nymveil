@@ -22,7 +22,8 @@ plugin). Values in `.env.local` also apply unless this file overrides them.
 | Variable                     | Description                                           |
 | ---------------------------- | ----------------------------------------------------- |
 | `BETTER_AUTH_SECRET`         | Auth signing secret, at least 32 characters           |
-| `CORS_ORIGIN`                | The dashboard's exact HTTPS origin; see step 2        |
+| `WEB_DOMAIN`                 | Optional hostname for the dashboard; see step 2       |
+| `CORS_ORIGIN`                | Only without `WEB_DOMAIN`; see step 2                 |
 | `DESTINATION_ENCRYPTION_KEY` | Base64 32-byte key that encrypts provider credentials |
 | `MESSAGE_ENCRYPTION_KEY`     | Base64 32-byte key that encrypts stored inbox mail    |
 | `CLOUDFLARE_API_TOKEN`       | Cloudflare token for Alchemy (or `alchemy login`)     |
@@ -56,9 +57,17 @@ Always pass the same `--stage`. Without it, Alchemy deploys a separate copy
 named after your system user. The first deploy also offers to create Alchemy's
 state store, which records what it deployed; accept it.
 
-You learn the dashboard's address from the first deploy, so start with
-`CORS_ORIGIN=https://placeholder.example`. Then set it to the `web` URL from the
-output, without a trailing slash, and deploy again. Sign-in fails until you do.
+Set `WEB_DOMAIN` to the dashboard's hostname, such as `mail.example.com`. Its domain
+must be on Cloudflare DNS in the same account; the deploy adds the DNS record and
+certificate.
+
+Without `WEB_DOMAIN`, the dashboard gets a `workers.dev` address that you learn from the
+first deploy. Start with `CORS_ORIGIN=https://placeholder.example`, then set it to the
+`web` URL from the output, without a trailing slash, and deploy again. Sign-in fails
+until you do.
+
+When you change the address, update the callback URLs of your OAuth apps. People sign in
+again, and connected apps must be connected again.
 
 The deploy creates:
 
