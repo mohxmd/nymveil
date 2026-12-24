@@ -4,7 +4,8 @@ import { expect, mock, test } from "bun:test";
 let user: { id: string } | null = null;
 mock.module("#lib/server/auth/session.ts", () => ({ getCurrentUser: async () => user }));
 
-const { authenticationHandle, handleFetch } = await import("../src/hooks.server");
+const { authenticationHandle, handleFetch, securityHeadersHandle } =
+  await import("../src/hooks.server");
 
 async function visit(routeId: string, signedIn: boolean): Promise<unknown> {
   user = signedIn ? { id: "user-1" } : null;
@@ -43,4 +44,13 @@ test("api requests carry the visitor's ip and browser, other hosts don't get the
 
   expect(await sentHeaders("https://web.test/api/auth/sign-in/email")).toEqual(visitor);
   expect(await sentHeaders("https://other.test/")).toEqual({});
+});
+
+test("responses get security headers, but the API's own win", async () => {
+  const api = new Response(null, { headers: { "referrer-policy": "no-referrer" } });
+  const response = await securityHeadersHandle({ event: {}, resolve: () => api } as never);
+
+  expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+  expect(response.headers.get("strict-transport-security")).toBe("max-age=31536000");
 });

@@ -6,6 +6,22 @@ import { getCurrentUser } from "#lib/server/auth/session.ts";
 
 const { handle: evlogHandle, handleError } = createEvlogHooks();
 
+// The content security policy is in vite.config.ts, where SvelteKit adds nonces to it.
+const securityHeaders = {
+  "referrer-policy": "same-origin",
+  "strict-transport-security": "max-age=31536000",
+  "x-content-type-options": "nosniff",
+};
+
+export const securityHeadersHandle: Handle = async ({ event, resolve }) => {
+  const response = await resolve(event);
+  for (const [name, value] of Object.entries(securityHeaders)) {
+    // Responses proxied from the API bring their own.
+    if (!response.headers.has(name)) response.headers.set(name, value);
+  }
+  return response;
+};
+
 // Access is checked here because form actions run before any layout load.
 export const authenticationHandle: Handle = async ({ event, resolve }) => {
   const inApp = event.route.id?.startsWith("/(app)") ?? false;
@@ -33,6 +49,6 @@ export const handleFetch: HandleFetch = ({ event, request, fetch }) => {
   return fetch(request);
 };
 
-export const handle = sequence(evlogHandle, authenticationHandle);
+export const handle = sequence(securityHeadersHandle, evlogHandle, authenticationHandle);
 
 export { handleError };

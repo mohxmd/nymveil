@@ -41,6 +41,8 @@ explicit discussion in the pull request.
   downloads them from public addresses only, checked on every redirect, within
   count, size, and time limits, and embeds them as `data:` URLs. The sender
   learns that the message was opened, but not the reader's IP address.
+- The dashboard's content security policy allows only its own scripts and
+  connections, and no site may show it in a frame.
 - Decrypted messages are served with `Cache-Control: private, no-store`.
 - Attachments are always downloaded as `application/octet-stream` with
   `Content-Disposition: attachment`, `nosniff`, and a sandbox CSP, so a

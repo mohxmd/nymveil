@@ -5,5 +5,25 @@ import evlog from "evlog/vite";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  plugins: [tailwindcss(), sveltekit({ adapter: adapter() }), evlog({ service: "nymveil-web" })],
+  plugins: [
+    tailwindcss(),
+    sveltekit({
+      adapter: adapter(),
+      csp: {
+        directives: {
+          "default-src": ["self"],
+          "script-src": ["self"],
+          // Message frames inherit this policy, and email is styled inline.
+          "style-src": ["self", "unsafe-inline"],
+          "img-src": ["self", "data:"],
+          "object-src": ["none"],
+          "base-uri": ["none"],
+          // Browsers also apply this to where a form redirects, such as social sign-in.
+          "form-action": ["self", "https://github.com", "https://discord.com"],
+          "frame-ancestors": ["none"],
+        },
+      },
+    }),
+    evlog({ service: "nymveil-web" }),
+  ],
 });

@@ -9,7 +9,8 @@
   let { children }: LayoutProps = $props();
 </script>
 
-<ModeWatcher />
+<!-- The content security policy blocks its inline script, so app.html has one with a nonce. -->
+<ModeWatcher disableHeadScriptInjection />
 <Toaster />
 
 {@render children()}
