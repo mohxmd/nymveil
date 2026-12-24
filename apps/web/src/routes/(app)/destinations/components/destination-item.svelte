@@ -24,11 +24,11 @@
   });
 </script>
 
-<li class="flex items-center gap-3 rounded-lg border border-border/60 bg-card p-4">
+<li class="flex items-center gap-3 px-4 py-3">
   <ProviderIcon provider={destination.provider} />
   <div class="grid min-w-0 flex-1 gap-0.5">
-    <span class="font-medium break-words">{destination.label}</span>
-    <span class="text-sm text-muted-foreground">{description}</span>
+    <span class="text-sm font-medium break-words">{destination.label}</span>
+    <span class="text-xs text-muted-foreground">{description}</span>
   </div>
   {#if !isInbox}
     <SendTestButton {destination} />

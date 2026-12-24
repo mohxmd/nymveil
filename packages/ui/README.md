@@ -100,7 +100,11 @@ faint on a tint, so use the `Badge` variants, which darken it.
   only while something is happening.
 - **Segmented controls** switch between views of one list. Items are links, so each
   view has its own URL.
-- **Cards and list rows** use `rounded-lg border border-border/60 bg-card p-4`.
+- **Cards** are a grey frame. `Card.Header` holds the title, description and one small
+  `Card.Action`; each `Card.Content` is a panel inside the frame, and there can be
+  several. A form puts its button in `Card.Footer`.
+- **Lists** go in one `Card.Content class="p-0"`, as a `divide-y divide-border/60` list
+  with `px-4 py-3` rows: `text-sm font-medium` for the name, `text-xs` below it.
 - **Dialogs** have a tinted header and footer (`bg-muted`), with `hatched` lines on the
   footer. Confirmations use `AlertDialog`, which has the footer only. Use `hatched`
   nowhere else except card footers.

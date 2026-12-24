@@ -8,7 +8,7 @@
 		base: "rounded-md text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring/60 active:not-aria-[haspopup]:scale-[0.98] motion-reduce:active:scale-100 aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 group/button relative inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
 		variants: {
 			variant: {
-				default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/85 active:bg-primary/75",
+				default: "bg-primary text-primary-foreground shadow-xs hover:brightness-115 active:brightness-90 dark:hover:brightness-85 dark:active:brightness-75",
 				outline: "bg-secondary text-foreground hover:bg-interactive-hover active:bg-interactive-active aria-expanded:bg-interactive-hover dark:bg-accent dark:hover:bg-interactive-hover",
 				secondary: "bg-secondary text-foreground hover:bg-interactive-hover active:bg-interactive-active aria-expanded:bg-interactive-hover",
 				ghost: "text-muted-foreground hover:bg-interactive-hover hover:text-foreground active:bg-interactive-active aria-expanded:bg-interactive-hover aria-expanded:text-foreground",

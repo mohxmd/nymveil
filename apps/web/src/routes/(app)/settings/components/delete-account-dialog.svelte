@@ -22,7 +22,7 @@
 </script>
 
 <AlertDialog.Root onOpenChange={() => form.reset()}>
-  <AlertDialog.Trigger class={buttonVariants({ variant: "destructive" })}>
+  <AlertDialog.Trigger class={buttonVariants({ variant: "destructive", size: "sm" })}>
     Delete account
   </AlertDialog.Trigger>
   <AlertDialog.Content>

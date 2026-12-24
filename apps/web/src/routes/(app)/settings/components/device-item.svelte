@@ -11,10 +11,10 @@
   let { device }: { device: PageData["devices"][number] } = $props();
 </script>
 
-<li class="flex items-center gap-3 rounded-lg border border-border/60 bg-card p-4">
+<li class="flex items-center gap-3 px-4 py-3">
   <div class="grid min-w-0 flex-1 gap-0.5">
-    <span class="font-medium">{device.name}</span>
-    <span class="text-sm text-muted-foreground">Signed in {relativeTime(device.signedInAt)}</span>
+    <span class="text-sm font-medium">{device.name}</span>
+    <span class="text-xs text-muted-foreground">Signed in {relativeTime(device.signedInAt)}</span>
   </div>
   {#if device.current}
     <Badge variant="secondary">This device</Badge>

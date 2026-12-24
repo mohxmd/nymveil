@@ -14,6 +14,6 @@
   const Icon = $derived(icons[provider] ?? WebhookIcon);
 </script>
 
-<div class="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+<div class="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
   <Icon class="size-4" aria-hidden="true" />
 </div>

@@ -5,6 +5,7 @@
   import { zod4Client } from "sveltekit-superforms/adapters";
 
   import * as Alert from "@nymveil/ui/alert";
+  import * as Card from "@nymveil/ui/card";
   import * as Form from "@nymveil/ui/form";
   import { Input } from "@nymveil/ui/input";
 
@@ -27,29 +28,30 @@
 <form
   method="POST"
   action="?/profile"
-  class="grid max-w-sm justify-items-start gap-4 *:w-full"
+  class="contents"
   {@attach fromAction(enhance)}
 >
-  {#if $message}
-    <Alert.Root variant="destructive"><Alert.Description>{$message}</Alert.Description></Alert.Root>
-  {/if}
+  <Card.Content class="grid gap-4 sm:grid-cols-2">
+    {#if $message}
+      <Alert.Root variant="destructive" class="sm:col-span-2"><Alert.Description>{$message}</Alert.Description></Alert.Root>
+    {/if}
 
-  <Form.Field {form} name="name">
-    <Form.Control>
-      {#snippet children({ props })}
-        <Form.Label>Name</Form.Label>
-        <Input {...props} autocomplete="name" bind:value={$fields.name} />
-      {/snippet}
-    </Form.Control>
-    <Form.FieldErrors />
-  </Form.Field>
+    <Form.Field {form} name="name">
+      <Form.Control>
+        {#snippet children({ props })}
+          <Form.Label>Name</Form.Label>
+          <Input {...props} autocomplete="name" bind:value={$fields.name} />
+        {/snippet}
+      </Form.Control>
+      <Form.FieldErrors />
+    </Form.Field>
 
-  <div class="grid gap-1 text-sm">
-    <span class="font-medium">Email</span>
-    <span class="break-all text-muted-foreground">{email}</span>
-  </div>
-
-  <Form.Button class="w-auto!" loading={$submitting}>
-    Save name
-  </Form.Button>
+    <div class="grid content-start gap-1.5 text-xs">
+      <span class="leading-none font-medium">Email</span>
+      <span class="flex min-h-8 items-center break-all text-muted-foreground">{email}</span>
+    </div>
+  </Card.Content>
+  <Card.Footer>
+    <Form.Button size="sm" loading={$submitting}>Save name</Form.Button>
+  </Card.Footer>
 </form>

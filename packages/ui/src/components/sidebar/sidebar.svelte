@@ -41,7 +41,7 @@
 			data-slot="sidebar"
 			data-mobile="true"
 			class={cn(
-				"w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden",
+				"inset-y-0! w-(--sidebar-width)! rounded-none! border-y-0! bg-sidebar p-0 text-sidebar-foreground data-[side=left]:left-0 data-[side=left]:border-l-0 data-[side=right]:right-0 data-[side=right]:border-r-0 [&>button]:hidden",
 				className
 			)}
 			style="--sidebar-width: {SIDEBAR_WIDTH_MOBILE};"

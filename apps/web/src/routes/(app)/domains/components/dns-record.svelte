@@ -11,7 +11,7 @@
   ]);
 </script>
 
-<div class="grid gap-3 rounded-lg bg-muted/50 p-4 text-sm">
+<div class="grid gap-3 rounded-lg bg-muted/50 p-4 text-xs">
   <p class="text-muted-foreground">
     Add this record where you manage the domain's DNS, then press Verify. Copy it now: the value is
     shown only once. DNS changes can take a few minutes.

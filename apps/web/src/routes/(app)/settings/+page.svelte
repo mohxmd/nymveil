@@ -1,5 +1,6 @@
 <script lang="ts">
   import { providerNames } from "#lib/sign-in-providers.ts";
+  import * as Card from "@nymveil/ui/card";
 
   import type { PageProps } from "./$types";
 
@@ -19,42 +20,50 @@
   );
 </script>
 
-<div class="mx-auto grid w-full max-w-3xl gap-10 p-4 md:p-8">
-  <section class="grid gap-4">
-    <h2 class="font-medium">Profile</h2>
+<div class="mx-auto grid w-full max-w-2xl gap-6 p-4 sm:p-5">
+  <Card.Root>
+    <Card.Header>
+      <Card.Title>Profile</Card.Title>
+    </Card.Header>
     <ProfileForm data={data.profileForm} email={data.user.email} />
-  </section>
+  </Card.Root>
 
-  <section class="grid gap-4">
-    <div class="grid gap-1">
-      <h2 class="font-medium">Password</h2>
-      <p class="text-sm text-muted-foreground">
+  <Card.Root>
+    <Card.Header>
+      <Card.Title>Password</Card.Title>
+      <Card.Description>
         {hasPassword
           ? "Changing it signs you out on all other devices."
           : `You sign in with ${providers}, so you don't have one.`}
-      </p>
-    </div>
+      </Card.Description>
+    </Card.Header>
     {#if hasPassword}
       <PasswordForm data={data.passwordForm} />
     {/if}
-  </section>
+  </Card.Root>
 
-  <section class="grid gap-4">
-    <h2 class="font-medium">Devices</h2>
-    <ul class="grid gap-3">
-      {#each data.devices as device (device.id)}
-        <DeviceItem {device} />
-      {/each}
-    </ul>
-  </section>
+  <Card.Root>
+    <Card.Header>
+      <Card.Title>Devices</Card.Title>
+    </Card.Header>
+    <Card.Content class="p-0">
+      <ul class="divide-y divide-border/60">
+        {#each data.devices as device (device.id)}
+          <DeviceItem {device} />
+        {/each}
+      </ul>
+    </Card.Content>
+  </Card.Root>
 
-  <section class="grid justify-items-start gap-4">
-    <div class="grid gap-1">
-      <h2 class="font-medium">Delete account</h2>
-      <p class="text-sm text-muted-foreground">
+  <Card.Root>
+    <Card.Header>
+      <Card.Title>Delete account</Card.Title>
+      <Card.Description>
         Erases your addresses, mail, domains, destinations and API keys.
-      </p>
-    </div>
-    <DeleteAccountDialog data={data.deleteForm} {hasPassword} />
-  </section>
+      </Card.Description>
+      <Card.Action>
+        <DeleteAccountDialog data={data.deleteForm} {hasPassword} />
+      </Card.Action>
+    </Card.Header>
+  </Card.Root>
 </div>

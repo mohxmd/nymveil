@@ -3,6 +3,7 @@
 
   import CopyButton from "#lib/components/copy-button.svelte";
   import SecretDialog from "#lib/components/secret-dialog.svelte";
+  import * as Card from "@nymveil/ui/card";
   import * as Empty from "@nymveil/ui/empty";
 
   import type { PageProps } from "./$types";
@@ -19,41 +20,49 @@
   );
 </script>
 
-<div class="mx-auto grid w-full max-w-3xl gap-6 p-4 md:p-8">
-  <div class="flex items-center justify-between gap-4">
-    <p class="text-sm text-muted-foreground">Let AI agents and scripts use Nymveil.</p>
-    <CreateApiKeyDialog data={data.form} oncreated={(key) => (newKey = key)} />
-  </div>
+<div class="mx-auto grid w-full max-w-2xl gap-6 p-4 sm:p-5">
+  <Card.Root>
+    <Card.Header>
+      <Card.Title>Your keys</Card.Title>
+      <Card.Description>Let AI agents and scripts use Nymveil.</Card.Description>
+      <Card.Action>
+        <CreateApiKeyDialog data={data.form} oncreated={(key) => (newKey = key)} />
+      </Card.Action>
+    </Card.Header>
+    <Card.Content class="p-0">
+      {#if data.apiKeys.length > 0}
+        <ul class="divide-y divide-border/60">
+          {#each data.apiKeys as apiKey (apiKey.id)}
+            <ApiKeyItem {apiKey} />
+          {/each}
+        </ul>
+      {:else}
+        <Empty.Root>
+          <Empty.Header>
+            <Empty.Media variant="icon"><KeyIcon aria-hidden="true" /></Empty.Media>
+            <Empty.Title>No API keys yet</Empty.Title>
+            <Empty.Description>
+              Give each agent its own key, so you can cut one off without touching the others.
+            </Empty.Description>
+          </Empty.Header>
+        </Empty.Root>
+      {/if}
+    </Card.Content>
+  </Card.Root>
 
-  {#if data.apiKeys.length > 0}
-    <ul class="grid gap-3">
-      {#each data.apiKeys as apiKey (apiKey.id)}
-        <ApiKeyItem {apiKey} />
-      {/each}
-    </ul>
-  {:else}
-    <Empty.Root class="border">
-      <Empty.Header>
-        <Empty.Media variant="icon"><KeyIcon aria-hidden="true" /></Empty.Media>
-        <Empty.Title>No API keys yet</Empty.Title>
-        <Empty.Description>
-          Give each agent its own key, so you can cut one off without touching the others.
-        </Empty.Description>
-      </Empty.Header>
-    </Empty.Root>
-  {/if}
-
-  <section class="grid gap-2 text-sm">
-    <h2 class="font-medium">Connect an agent</h2>
-    <p class="text-muted-foreground">
-      Add this MCP server to your client, with the key in an
-      <code class="font-mono text-xs">Authorization: Bearer</code> header.
-    </p>
-    <div class="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
+  <Card.Root>
+    <Card.Header>
+      <Card.Title>Connect an agent</Card.Title>
+      <Card.Description>
+        Add this MCP server to your client, with the key in an
+        <code class="font-mono">Authorization: Bearer</code> header.
+      </Card.Description>
+    </Card.Header>
+    <Card.Content class="flex items-center gap-2 py-2">
       <code class="min-w-0 flex-1 font-mono text-xs break-all">{data.mcpUrl}</code>
       <CopyButton label="URL" value={data.mcpUrl} />
-    </div>
-  </section>
+    </Card.Content>
+  </Card.Root>
 </div>
 
 <SecretDialog

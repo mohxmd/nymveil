@@ -6,6 +6,7 @@
 
   import PasswordInput from "#lib/components/password-input.svelte";
   import * as Alert from "@nymveil/ui/alert";
+  import * as Card from "@nymveil/ui/card";
   import * as Form from "@nymveil/ui/form";
 
   import { passwordSchema } from "../schema";
@@ -25,43 +26,44 @@
 <form
   method="POST"
   action="?/password"
-  class="grid max-w-sm justify-items-start gap-4 *:w-full"
+  class="contents"
   {@attach fromAction(enhance)}
 >
-  {#if $message}
-    <Alert.Root variant="destructive"><Alert.Description>{$message}</Alert.Description></Alert.Root>
-  {/if}
+  <Card.Content class="grid gap-4 sm:grid-cols-2">
+    {#if $message}
+      <Alert.Root variant="destructive" class="sm:col-span-2"><Alert.Description>{$message}</Alert.Description></Alert.Root>
+    {/if}
 
-  <Form.Field {form} name="currentPassword">
-    <Form.Control>
-      {#snippet children({ props })}
-        <Form.Label>Current password</Form.Label>
-        <PasswordInput
-          {...props}
-          autocomplete="current-password"
-          bind:value={$fields.currentPassword}
-        />
-      {/snippet}
-    </Form.Control>
-    <Form.FieldErrors />
-  </Form.Field>
+    <Form.Field {form} name="currentPassword">
+      <Form.Control>
+        {#snippet children({ props })}
+          <Form.Label>Current password</Form.Label>
+          <PasswordInput
+            {...props}
+            autocomplete="current-password"
+            bind:value={$fields.currentPassword}
+          />
+        {/snippet}
+      </Form.Control>
+      <Form.FieldErrors />
+    </Form.Field>
 
-  <Form.Field {form} name="newPassword">
-    <Form.Control>
-      {#snippet children({ props })}
-        <Form.Label>New password</Form.Label>
-        <PasswordInput
-          {...props}
-          autocomplete="new-password"
-          placeholder="At least 8 characters"
-          bind:value={$fields.newPassword}
-        />
-      {/snippet}
-    </Form.Control>
-    <Form.FieldErrors />
-  </Form.Field>
-
-  <Form.Button class="w-auto!" loading={$submitting}>
-    Change password
-  </Form.Button>
+    <Form.Field {form} name="newPassword">
+      <Form.Control>
+        {#snippet children({ props })}
+          <Form.Label>New password</Form.Label>
+          <PasswordInput
+            {...props}
+            autocomplete="new-password"
+            placeholder="At least 8 characters"
+            bind:value={$fields.newPassword}
+          />
+        {/snippet}
+      </Form.Control>
+      <Form.FieldErrors />
+    </Form.Field>
+  </Card.Content>
+  <Card.Footer>
+    <Form.Button size="sm" loading={$submitting}>Change password</Form.Button>
+  </Card.Footer>
 </form>

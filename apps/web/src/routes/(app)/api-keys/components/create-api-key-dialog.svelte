@@ -36,7 +36,7 @@
 </script>
 
 <Dialog.Root bind:open>
-  <Dialog.Trigger class={buttonVariants()}>
+  <Dialog.Trigger class={buttonVariants({ size: "sm" })}>
     <PlusIcon />
     New key
   </Dialog.Trigger>

@@ -6,6 +6,7 @@
   import SubmitSwitch from "#lib/components/submit-switch.svelte";
   import * as Alert from "@nymveil/ui/alert";
   import { Button } from "@nymveil/ui/button";
+  import * as Card from "@nymveil/ui/card";
 
   import type { PageProps } from "./$types";
 
@@ -15,13 +16,13 @@
   const receiving = $derived(data.destinations.some(({ selected, enabled }) => selected && enabled));
 </script>
 
-<div class="mx-auto grid w-full max-w-3xl gap-6 p-4 md:p-8">
+<div class="mx-auto grid w-full max-w-2xl gap-6 p-4 sm:p-5">
   <div class="flex items-start gap-3">
     <Button href="/identities" variant="ghost" size="icon-sm" aria-label="Back to identities">
       <ArrowLeftIcon />
     </Button>
     <div class="grid min-w-0 gap-1">
-      <h2 class="font-medium break-words">{identity.label}</h2>
+      <h2 class="text-sm font-semibold break-words">{identity.label}</h2>
       <div class="flex items-center gap-1">
         <span class="font-mono text-xs break-all text-muted-foreground">{identity.address}</span>
         <CopyButton label="Address" value={identity.address} />
@@ -32,11 +33,15 @@
   {#if identity.status !== "active"}
     <p class="text-sm text-muted-foreground">This address no longer receives mail.</p>
   {:else}
-    <section class="grid gap-3">
-      <div class="flex items-baseline justify-between gap-4">
-        <h3 class="text-sm font-medium">Where its mail goes</h3>
-        <a href="/destinations" class="text-sm underline underline-offset-4">Manage destinations</a>
-      </div>
+    <Card.Root>
+      <Card.Header>
+        <Card.Title aria-level={3}>Where its mail goes</Card.Title>
+        <Card.Action>
+          <a href="/destinations" class="text-xs text-muted-foreground hover:text-foreground">
+            Manage destinations
+          </a>
+        </Card.Action>
+      </Card.Header>
       {#if !receiving}
         <Alert.Root variant="destructive">
           <Alert.Description>
@@ -44,27 +49,29 @@
           </Alert.Description>
         </Alert.Root>
       {/if}
-      <ul class="grid gap-3">
-        {#each data.destinations as destination (destination.id)}
-          <li class="flex items-center gap-3 rounded-lg border border-border/60 bg-card p-4">
-            <ProviderIcon provider={destination.provider} />
-            <div class="grid min-w-0 flex-1 gap-0.5">
-              <span class="font-medium break-words">{destination.label}</span>
-              {#if !destination.enabled}
-                <span class="text-sm text-muted-foreground">Turned off for all addresses</span>
-              {/if}
-            </div>
-            <SubmitSwitch
-              action="?/route"
-              checked={destination.selected}
-              label={destination.label}
-            >
-              <input type="hidden" name="destinationId" value={destination.id} />
-              <input type="hidden" name="selected" value={!destination.selected} />
-            </SubmitSwitch>
-          </li>
-        {/each}
-      </ul>
-    </section>
+      <Card.Content class="p-0">
+        <ul class="divide-y divide-border/60">
+          {#each data.destinations as destination (destination.id)}
+            <li class="flex items-center gap-3 px-4 py-3">
+              <ProviderIcon provider={destination.provider} />
+              <div class="grid min-w-0 flex-1 gap-0.5">
+                <span class="text-sm font-medium break-words">{destination.label}</span>
+                {#if !destination.enabled}
+                  <span class="text-xs text-muted-foreground">Turned off for all addresses</span>
+                {/if}
+              </div>
+              <SubmitSwitch
+                action="?/route"
+                checked={destination.selected}
+                label={destination.label}
+              >
+                <input type="hidden" name="destinationId" value={destination.id} />
+                <input type="hidden" name="selected" value={!destination.selected} />
+              </SubmitSwitch>
+            </li>
+          {/each}
+        </ul>
+      </Card.Content>
+    </Card.Root>
   {/if}
 </div>

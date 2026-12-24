@@ -1,5 +1,6 @@
 <script lang="ts">
   import SecretDialog from "#lib/components/secret-dialog.svelte";
+  import * as Card from "@nymveil/ui/card";
 
   import type { PageProps } from "./$types";
 
@@ -14,20 +15,26 @@
   const showSecret = (secret: string) => (signingSecret = secret);
 </script>
 
-<div class="mx-auto grid w-full max-w-3xl gap-6 p-4 md:p-8">
-  <div class="flex items-center justify-between gap-4">
-    <p class="text-sm text-muted-foreground">
-      Get notified when mail arrives. Choose what each address uses under
-      <a href="/identities" class="text-foreground underline underline-offset-4">Identities</a>.
-    </p>
-    <CreateDestinationDialog data={data.form} onsecret={showSecret} />
-  </div>
-
-  <ul class="grid gap-3">
-    {#each data.destinations as destination (destination.id)}
-      <DestinationItem {destination} onsecret={showSecret} />
-    {/each}
-  </ul>
+<div class="mx-auto grid w-full max-w-2xl gap-6 p-4 sm:p-5">
+  <Card.Root>
+    <Card.Header>
+      <Card.Title>Your destinations</Card.Title>
+      <Card.Description>
+        Get notified when mail arrives. Choose what each address uses under
+        <a href="/identities" class="text-foreground underline underline-offset-4">Identities</a>.
+      </Card.Description>
+      <Card.Action>
+        <CreateDestinationDialog data={data.form} onsecret={showSecret} />
+      </Card.Action>
+    </Card.Header>
+    <Card.Content class="p-0">
+      <ul class="divide-y divide-border/60">
+        {#each data.destinations as destination (destination.id)}
+          <DestinationItem {destination} onsecret={showSecret} />
+        {/each}
+      </ul>
+    </Card.Content>
+  </Card.Root>
 </div>
 
 <SecretDialog
