@@ -18,7 +18,7 @@
     "test": "bun test ./src ./tests"
   },
   "dependencies": {
-    "@hono/zod-openapi": "^1.6.4",
+    "@hono/zod-openapi": "^1.6.5",
     "@modelcontextprotocol/server": "catalog:",
     "@nymveil/auth": "workspace:*",
     "@nymveil/core": "workspace:*",
@@ -26,9 +26,9 @@
     "@nymveil/email": "workspace:*",
     "@nymveil/mcp": "workspace:*",
     "@nymveil/notifications": "workspace:*",
-    "@scalar/hono-api-reference": "^0.12.33",
+    "@scalar/hono-api-reference": "^0.12.34",
     "better-auth": "catalog:",
-    "drizzle-orm": "^0.45.2",
+    "drizzle-orm": "^0.45.4",
     "evlog": "^2.22.4",
     "hono": "catalog:",
     "postal-mime": "^4.2.1",
@@ -39,9 +39,9 @@
     "@modelcontextprotocol/client": "catalog:",
     "@nymveil/config": "workspace:*",
     "@nymveil/infra": "workspace:*",
-    "@types/bun": "^1.4.0",
+    "@types/bun": "^1.5.0",
     "@types/node": "catalog:",
-    "tsdown": "^0.22.14",
+    "tsdown": "^0.23.11",
     "typescript": "catalog:",
     "varlock": "catalog:"
   }
