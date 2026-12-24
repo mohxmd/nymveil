@@ -1,4 +1,10 @@
 ---
+import Benefits from "#components/landing/benefits.astro";
+import Faq from "#components/landing/faq.astro";
+import Features from "#components/landing/features.astro";
+import Hero from "#components/landing/hero.astro";
+import Problem from "#components/landing/problem.astro";
+import WorksWith from "#components/landing/works-with.astro";
 import SiteLayout from "#layouts/site.astro";
 ---
 
@@ -6,9 +12,10 @@ import SiteLayout from "#layouts/site.astro";
   title="Nymveil: email addresses for you and your AI agents"
   description="Give every sign-up and every AI agent its own email address, and turn it off when you're done."
 >
-  <section class="page-width py-24 sm:py-32">
-    <h1 class="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-      Email addresses for you and your AI agents
-    </h1>
-  </section>
+  <Hero />
+  <WorksWith />
+  <Features />
+  <Benefits />
+  <Problem />
+  <Faq />
 </SiteLayout>

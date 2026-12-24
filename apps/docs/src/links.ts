@@ -11,10 +11,13 @@ export const registerUrl = new URL("/register", PUBLIC_DASHBOARD_URL).href;
 
 const guide = (name: string) => `${repositoryUrl}/blob/main/docs/${name}.md`;
 
+export const agentGuideUrl = guide("mcp");
+export const selfHostingGuideUrl = guide("self-hosting");
+
 export const menuLinks: SiteLink[] = [
-  { label: "Agents", href: guide("mcp") },
+  { label: "Agents", href: agentGuideUrl },
   { label: "Webhooks", href: guide("webhooks") },
-  { label: "Self-hosting", href: guide("self-hosting") },
+  { label: "Self-hosting", href: selfHostingGuideUrl },
 ];
 
 export const footerSections: { title: string; links: SiteLink[] }[] = [
@@ -29,9 +32,9 @@ export const footerSections: { title: string; links: SiteLink[] }[] = [
   {
     title: "Guides",
     links: [
-      { label: "Connect an agent", href: guide("mcp") },
+      { label: "Connect an agent", href: agentGuideUrl },
       { label: "Webhooks", href: guide("webhooks") },
-      { label: "Self-hosting", href: guide("self-hosting") },
+      { label: "Self-hosting", href: selfHostingGuideUrl },
     ],
   },
   {

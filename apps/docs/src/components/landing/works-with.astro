@@ -1,0 +1,26 @@
+---
+import WebhookIcon from "@lucide/svelte/icons/webhook";
+import { siClaude, siCursor, siDiscord, siTelegram } from "simple-icons";
+
+import BrandIcon from "#components/brand-icon.astro";
+
+const icons = [siClaude, siCursor, siTelegram, siDiscord];
+---
+
+<section id="works-with" class="border-b">
+  <div class="page-width flex flex-col gap-5 py-8 lg:flex-row lg:items-center lg:justify-between">
+    <h2 class="text-sm text-muted-foreground">Works with the tools you already use</h2>
+    <ul class="flex flex-wrap items-center gap-x-8 gap-y-4 text-sm font-medium">
+      {icons.map((icon) => (
+        <li class="flex items-center gap-2">
+          <BrandIcon icon={icon} class="size-5" />
+          {icon.title}
+        </li>
+      ))}
+      <li class="flex items-center gap-2">
+        <WebhookIcon class="size-5" aria-hidden="true" />
+        Webhooks
+      </li>
+    </ul>
+  </div>
+</section>

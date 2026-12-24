@@ -1,0 +1,61 @@
+---
+import AtSignIcon from "@lucide/svelte/icons/at-sign";
+import CodeIcon from "@lucide/svelte/icons/code";
+import GlobeIcon from "@lucide/svelte/icons/globe";
+import ShieldAlertIcon from "@lucide/svelte/icons/shield-alert";
+import TimerIcon from "@lucide/svelte/icons/timer";
+import UnplugIcon from "@lucide/svelte/icons/unplug";
+
+import BenefitCard from "./benefit-card.astro";
+import SectionHeading from "./section-heading.astro";
+import Section from "./section.astro";
+
+const benefits = [
+  {
+    icon: AtSignIcon,
+    title: "One address per service",
+    description: "A leak or a wave of spam stays with one address, and you know who caused it.",
+  },
+  {
+    icon: UnplugIcon,
+    title: "Easy to take back",
+    description: "Turn off an address or disconnect an agent in one step. Nothing else breaks.",
+  },
+  {
+    icon: ShieldAlertIcon,
+    title: "Careful with strangers' mail",
+    description:
+      "Agents are told that email is untrusted, and an agent's access limits what it can reach.",
+  },
+  {
+    icon: TimerIcon,
+    title: "Doesn't hoard your mail",
+    description: "Messages are deleted after 30 days at most. You can choose as little as an hour.",
+  },
+  {
+    icon: GlobeIcon,
+    title: "Your domain or ours",
+    description:
+      "Start with a shared domain, or add your own and make as many addresses as you like.",
+  },
+  {
+    icon: CodeIcon,
+    title: "Open source",
+    description: "Read the code, or run the whole thing in your own Cloudflare account.",
+  },
+];
+---
+
+<Section id="benefits">
+  <SectionHeading
+    color="text-chart-2"
+    title="Your real address stays yours"
+    description="Hand out addresses freely, because each one is easy to replace."
+  />
+
+  <ul class="mt-12 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:mt-16 lg:grid-cols-3 lg:gap-6">
+    {benefits.map((benefit) => (
+      <BenefitCard {...benefit} />
+    ))}
+  </ul>
+</Section>

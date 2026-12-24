@@ -1,7 +1,72 @@
 @import "tailwindcss";
 @import "@nymveil/ui/styles.css";
 
+@theme {
+  --animate-glitch: glitch 0.6s ease-in-out;
+
+  @keyframes glitch {
+    15%,
+    45% {
+      opacity: 0;
+    }
+    30%,
+    60% {
+      opacity: 1;
+    }
+  }
+}
+
 /* The shared page width, so the menu, sections, and footer line up. */
 @utility page-width {
   @apply mx-auto w-full max-w-400 px-4 sm:px-14 lg:px-20;
+}
+
+/* Bright marks on the four corners of a box. The mask hides the rest of the border. */
+@utility corner-marks {
+  position: relative;
+
+  &::after {
+    --size: 0.5rem;
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 2px solid var(--foreground);
+    mask: conic-gradient(at var(--size) var(--size), transparent 75%, black 0) 0 0 /
+      calc(100% - var(--size)) calc(100% - var(--size));
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover::after {
+      animation: var(--animate-glitch);
+    }
+  }
+}
+
+/* Add a mask to fade the lines out. */
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: var(--grid-size, 30px) var(--grid-size, 30px);
+}
+
+/* The teal of the footer photo, and the purple the theme already uses. */
+@utility hero-glow {
+  --strength: 24%;
+  background-image:
+    radial-gradient(
+      ellipse 45% 55% at 85% 12%,
+      color-mix(in srgb, #14a0aa var(--strength), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 35% 45% at 60% 50%,
+      color-mix(in srgb, var(--chart-1) 20%, transparent),
+      transparent 70%
+    );
+
+  @variant dark {
+    --strength: 38%;
+  }
 }

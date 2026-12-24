@@ -1,0 +1,44 @@
+---
+import SectionHeading from "./section-heading.astro";
+import Section from "./section.astro";
+
+const problems = [
+  {
+    title: "It's the same everywhere",
+    description: "Every site you join gets the address that also opens your bank and your work.",
+  },
+  {
+    title: "You can't take it back",
+    description: "Once it's sold or leaked, unsubscribing won't help and changing it takes weeks.",
+  },
+  {
+    title: "Agents get too much",
+    description:
+      "Connecting your inbox so an agent can read one code also shows it everything else.",
+  },
+  {
+    title: "Throwaway inboxes don't last",
+    description:
+      "Many sites block them, some are public, and you can't get back in when you need to.",
+  },
+];
+---
+
+<Section id="problem">
+  <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+    <SectionHeading
+      color="text-chart-4"
+      title="One email address does too many jobs"
+      description="It was made for people to write to you. Now it's your login, your ID, and the thing your agents ask for."
+    />
+
+    <dl class="divide-y border-y">
+      {problems.map(({ title, description }) => (
+        <div class="py-5">
+          <dt class="font-medium">{title}</dt>
+          <dd class="mt-1 text-sm text-pretty text-muted-foreground">{description}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</Section>

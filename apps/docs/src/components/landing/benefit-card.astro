@@ -1,0 +1,29 @@
+---
+import type { Component } from "svelte";
+
+interface Props {
+  title: string;
+  description: string;
+  icon: Component<{ class?: string; "aria-hidden"?: "true" }>;
+}
+
+const { title, description, icon: Icon } = Astro.props;
+---
+
+<li class="group corner-marks flex min-h-60 flex-col justify-between border border-border/60 bg-card/45 px-5 py-5 transition duration-300 after:opacity-35 after:transition-opacity hover:border-foreground/15 hover:bg-card/65 hover:after:opacity-100 motion-safe:hover:-translate-y-0.5 sm:min-h-65 sm:p-6">
+  <span
+    class="grid-lines pointer-events-none absolute inset-0 mask-[radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)] opacity-40"
+    aria-hidden="true"
+  ></span>
+
+  <span class="relative grid size-11 place-items-center rounded-sm border border-border/60 bg-background/60 text-muted-foreground transition-colors duration-300 group-hover:border-foreground/15 group-hover:text-foreground sm:size-12">
+    <Icon class="size-5 sm:size-6" aria-hidden="true" />
+  </span>
+
+  <div class="relative mt-8">
+    <h3 class="text-xl leading-tight font-semibold tracking-tight sm:text-2xl">{title}</h3>
+    <p class="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground sm:text-base">
+      {description}
+    </p>
+  </div>
+</li>

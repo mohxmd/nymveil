@@ -1,0 +1,40 @@
+---
+import VenetianMaskIcon from "@lucide/svelte/icons/venetian-mask";
+
+import veil from "#assets/veil.webp";
+import { registerUrl, selfHostingGuideUrl } from "#links.ts";
+import { buttonVariants } from "@nymveil/ui/button";
+---
+
+<!-- Always dark, because it sits on a photo. -->
+<div class="dark relative isolate flex min-h-70 items-start overflow-hidden rounded-lg bg-black text-white md:min-h-80">
+  <img
+    src={veil.src}
+    width={veil.width}
+    height={veil.height}
+    alt=""
+    loading="lazy"
+    class="absolute inset-0 -z-10 size-full object-cover"
+  />
+  <VenetianMaskIcon
+    class="absolute top-1/2 right-16 hidden size-45 -translate-y-1/2 stroke-1 opacity-80 lg:block"
+    aria-hidden="true"
+  />
+
+  <div class="max-w-3xl px-8 py-8 sm:px-16 md:pt-16">
+    <h2 class="text-2xl leading-tight font-medium text-balance sm:text-4xl">
+      Stop giving everyone your real address.
+    </h2>
+    <p class="mt-2 text-lg text-white/70">
+      Make one for your next sign-up, or run Nymveil yourself.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href={registerUrl} class={buttonVariants({ size: "sm" })}>
+        Start free
+      </a>
+      <a href={selfHostingGuideUrl} class={buttonVariants({ variant: "secondary", size: "sm" })}>
+        Self-host it
+      </a>
+    </div>
+  </div>
+</div>

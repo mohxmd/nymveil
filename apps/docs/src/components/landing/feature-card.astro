@@ -1,0 +1,27 @@
+---
+import type { Component } from "svelte";
+
+interface Props {
+  title: string;
+  description: string;
+  icon: Component<{ class?: string; "aria-hidden"?: "true" }>;
+  class?: string;
+}
+
+const { title, description, icon: Icon, class: className } = Astro.props;
+---
+
+<article class:list={["flex flex-col gap-6 border bg-card p-6", className]}>
+  <div class="flex items-start gap-3">
+    <span class="grid size-8 shrink-0 place-items-center bg-secondary/40 text-muted-foreground ring-1 ring-border">
+      <Icon class="size-4" aria-hidden="true" />
+    </span>
+    <div class="font-mono">
+      <h3 class="text-sm font-medium">{title}</h3>
+      <p class="mt-1 text-xs/5 text-pretty text-muted-foreground">{description}</p>
+    </div>
+  </div>
+  <div class="mt-auto">
+    <slot />
+  </div>
+</article>

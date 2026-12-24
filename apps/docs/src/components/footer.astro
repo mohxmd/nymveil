@@ -1,23 +1,26 @@
 ---
 import { footerSections } from "#links.ts";
 
+import FooterBanner from "./footer-banner.astro";
 import Logo from "./logo.astro";
 ---
 
-<footer class="border-t">
-  <div class="page-width pt-10 pb-6">
+<footer>
+  <div class="page-width flex flex-col gap-8 pt-10 pb-6">
+    <FooterBanner />
+
     <div class="grid grid-cols-2 gap-8 sm:gap-10 md:grid-cols-4">
       <div class="col-span-2 space-y-4 md:col-span-1">
         <Logo />
-        <p class="max-w-xs text-sm text-muted-foreground">
+        <p class="max-w-xs text-sm text-muted-foreground sm:text-base">
           Email addresses for you and your AI agents.
         </p>
       </div>
 
       {footerSections.map(({ title, links }) => (
         <div class="space-y-4">
-          <h2 class="text-sm font-semibold">{title}</h2>
-          <ul class="space-y-2 text-sm">
+          <h2 class="text-base font-semibold sm:text-lg">{title}</h2>
+          <ul class="space-y-2 text-sm sm:text-base">
             {links.map(({ label, href }) => (
               <li>
                 <a
@@ -33,7 +36,7 @@ import Logo from "./logo.astro";
       ))}
     </div>
 
-    <p class="mt-10 border-t pt-4 text-sm text-muted-foreground">
+    <p class="border-t pt-4 text-sm text-muted-foreground sm:text-base">
       © {new Date().getFullYear()} Nymveil
     </p>
   </div>

@@ -1,0 +1,61 @@
+---
+import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
+
+import SectionHeading from "./section-heading.astro";
+import Section from "./section.astro";
+
+const questions = [
+  {
+    question: "Do I need my own domain?",
+    answer:
+      "No. You can make addresses on a shared domain. If you add your own domain, the addresses are yours for good and look less like throwaway ones.",
+  },
+  {
+    question: "Which agents does it work with?",
+    answer:
+      "Any app that supports MCP servers over HTTP. You add Nymveil's address, sign in, and choose what the app may see. Scripts can use an API key instead.",
+  },
+  {
+    question: "Can an agent read my other mail?",
+    answer:
+      "Not by default. A connected app sees only the addresses it created. You can give an app access to everything, and disconnect it whenever you like.",
+  },
+  {
+    question: "What happens when an address expires?",
+    answer:
+      "It stops receiving mail. You can bring it back for 30 days. Torching is different: it's permanent, and nobody can ever use that address again.",
+  },
+  {
+    question: "Can Nymveil read my mail?",
+    answer:
+      "The full message is encrypted in storage, but the sender and subject aren't, and the server opens a message to show it to you. So this isn't end-to-end encryption. If you'd rather trust only yourself, you can host it on your own Cloudflare account.",
+  },
+  {
+    question: "Can I reply from an address?",
+    answer: "Not yet. Nymveil only receives mail today. Sending comes next on the roadmap.",
+  },
+];
+---
+
+<Section id="faq">
+  <div class="grid gap-10 lg:grid-cols-[20rem_1fr] lg:gap-16">
+    <SectionHeading color="text-chart-3" title="Questions people ask" />
+
+    <div class="divide-y border-y">
+      {questions.map(({ question, answer }) => (
+        <details name="faq" class="group">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm sm:px-6 sm:py-5 sm:text-base outline-none focus-visible:ring-2 focus-visible:ring-ring/60 [&::-webkit-details-marker]:hidden">
+            {question}
+            <ChevronDownIcon
+              class="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </summary>
+          <p class="max-w-3xl px-5 pb-4 text-sm leading-relaxed sm:px-6 sm:pb-5 text-pretty text-muted-foreground">
+            {answer}
+          </p>
+        </details>
+      ))}
+    </div>
+  </div>
+</Section>

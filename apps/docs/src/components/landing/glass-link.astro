@@ -1,0 +1,16 @@
+---
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<span class="corner-marks inline-block">
+  <a
+    href={href}
+    class="inline-flex h-10 items-center rounded-md border bg-foreground/5 px-6 text-sm transition-colors duration-200 outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.98] motion-reduce:active:scale-100 dark:shadow-[0_4px_18px_-8px_inset_rgb(255_255_255/0.6),0_1px_40px_-14px_inset_rgb(255_255_255/0.3)]"
+  >
+    <slot />
+  </a>
+</span>

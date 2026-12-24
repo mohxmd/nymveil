@@ -1,0 +1,151 @@
+---
+import BellIcon from "@lucide/svelte/icons/bell";
+import BotIcon from "@lucide/svelte/icons/bot";
+import EyeOffIcon from "@lucide/svelte/icons/eye-off";
+import FlameIcon from "@lucide/svelte/icons/flame";
+import InboxIcon from "@lucide/svelte/icons/inbox";
+import KeyRoundIcon from "@lucide/svelte/icons/key-round";
+import SearchIcon from "@lucide/svelte/icons/search";
+import { siTelegram } from "simple-icons";
+
+import BrandIcon from "#components/brand-icon.astro";
+import { Badge } from "@nymveil/ui/badge";
+
+import FeatureCard from "./feature-card.astro";
+import SectionHeading from "./section-heading.astro";
+import Section from "./section.astro";
+
+const addresses = [
+  { address: "bank-r4t8@yourdomain.com", note: "Kept", status: "Active", variant: "success" },
+  {
+    address: "trial-m2c6@yourdomain.com",
+    note: "3 days left",
+    status: "Active",
+    variant: "success",
+  },
+  {
+    address: "newsletter-p9m4@yourdomain.com",
+    note: "Started getting spam",
+    status: "Torched",
+    variant: "destructive",
+  },
+] as const;
+
+const messages = [
+  { from: "Bookshop", subject: "Your order is on its way", time: "09:41" },
+  { from: "Bookshop", subject: "Receipt for order 1042", time: "Mon" },
+];
+---
+
+<Section id="features">
+  <SectionHeading
+    color="text-chart-1"
+    title="Everything an address needs, and an off switch"
+    description="Make an address, see what arrives, get told about it, and shut it down when you're done."
+  />
+
+  <div class="mt-12 grid grid-cols-1 gap-4 lg:mt-16 lg:grid-cols-3">
+    <FeatureCard
+      icon={BotIcon}
+      title="Agents get only what you allow"
+      description="Connect Claude, Cursor or any MCP client by signing in. You choose what it can see, and you can cut it off at any time."
+      class="lg:col-span-2"
+    >
+      <ul class="grid gap-2 text-sm sm:grid-cols-2">
+        <li class="rounded-md border border-foreground/40 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-medium">Only addresses it creates</span>
+            <Badge variant="secondary">Default</Badge>
+          </div>
+          <p class="mt-1 text-muted-foreground">Your other addresses and mail stay hidden.</p>
+        </li>
+        <li class="rounded-md border p-4">
+          <span class="flex min-h-6 items-center font-medium">All addresses and mail</span>
+          <p class="mt-1 text-muted-foreground">Only when you choose it for an app you trust.</p>
+        </li>
+      </ul>
+    </FeatureCard>
+
+    <FeatureCard
+      icon={KeyRoundIcon}
+      title="Codes, ready to use"
+      description="Verification codes and links are picked out of each message for you and your agents."
+    >
+      <p class="rounded-md bg-muted py-5 text-center font-mono text-3xl tracking-[0.3em]">481920</p>
+    </FeatureCard>
+
+    <FeatureCard
+      icon={BellIcon}
+      title="Told where you already are"
+      description="Get new mail in Telegram or Discord, or send it to your own app with a signed webhook."
+    >
+      <div class="flex items-start gap-3 rounded-md bg-muted p-4 text-sm">
+        <BrandIcon icon={siTelegram} class="mt-0.5 size-5 shrink-0" />
+        <div class="min-w-0">
+          <p class="font-medium">New email received</p>
+          <p class="truncate text-muted-foreground">Bookshop: Your order is on its way</p>
+        </div>
+      </div>
+    </FeatureCard>
+
+    <FeatureCard
+      icon={FlameIcon}
+      title="Expire it, or torch it"
+      description="Set an address to stop by itself, or torch it the moment it leaks. A torched address is never used again."
+      class="lg:col-span-2"
+    >
+      <ul class="divide-y rounded-md border text-sm">
+        {addresses.map(({ address, note, status, variant }) => (
+          <li class="flex items-center justify-between gap-3 px-4 py-2.5">
+            <span
+              class:list={[
+                "min-w-0 truncate font-mono text-xs",
+                status === "Torched" && "text-muted-foreground line-through",
+              ]}
+            >
+              {address}
+            </span>
+            <span class="flex shrink-0 items-center gap-3">
+              <span class="text-xs text-muted-foreground max-sm:hidden">{note}</span>
+              <Badge variant={variant}>{status}</Badge>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </FeatureCard>
+
+    <FeatureCard
+      icon={InboxIcon}
+      title="One inbox for every address"
+      description="Read all your mail in one place and search it by sender, subject, date or attachment."
+      class="lg:col-span-2"
+    >
+      <div class="rounded-md border text-sm">
+        <p class="flex items-center gap-2 border-b px-4 py-2.5 font-mono text-xs">
+          <SearchIcon class="size-3.5 text-muted-foreground" aria-hidden="true" />
+          from:bookshop after:2026-12-01
+        </p>
+        <ul class="divide-y">
+          {messages.map(({ from, subject, time }) => (
+            <li class="flex items-center gap-3 px-4 py-2.5">
+              <span class="shrink-0 font-medium">{from}</span>
+              <span class="min-w-0 flex-1 truncate text-muted-foreground">{subject}</span>
+              <span class="shrink-0 text-xs text-muted-foreground">{time}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </FeatureCard>
+
+    <FeatureCard
+      icon={EyeOffIcon}
+      title="Trackers stay blind"
+      description="Remote images are blocked until you load them, and even then the sender never sees your IP address."
+    >
+      <p class="flex items-center justify-between gap-3 rounded-md bg-muted px-4 py-3 text-sm">
+        Images blocked
+        <Badge variant="outline">Load images</Badge>
+      </p>
+    </FeatureCard>
+  </div>
+</Section>

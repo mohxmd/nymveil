@@ -1,15 +1,17 @@
 ---
+import { siGithub } from "simple-icons";
+
 import { menuLinks, registerUrl, repositoryUrl, signInUrl } from "#links.ts";
 import { buttonVariants } from "@nymveil/ui/button";
 
-import GithubIcon from "./github-icon.astro";
+import BrandIcon from "./brand-icon.astro";
 import Logo from "./logo.astro";
 import MobileMenu from "./mobile-menu.svelte";
 ---
 
 <header
   data-site-header
-  class="sticky top-0 z-40 border-b border-transparent bg-background transition-colors duration-200 data-scrolled:border-border"
+  class="sticky top-0 z-40 border-b border-transparent transition-colors duration-200 data-scrolled:border-border data-scrolled:bg-background"
 >
   <div class="page-width flex h-14 items-center gap-4">
     <Logo />
@@ -31,7 +33,7 @@ import MobileMenu from "./mobile-menu.svelte";
         aria-label="Nymveil on GitHub"
         class={buttonVariants({ variant: "ghost", size: "icon-sm", class: "max-md:hidden" })}
       >
-        <GithubIcon />
+        <BrandIcon icon={siGithub} />
       </a>
       <a
         href={signInUrl}
