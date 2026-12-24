@@ -25,7 +25,7 @@
         {#if data.domains.length > 0}
           <CreateIdentityDialog data={data.form} domains={data.domains} />
         {:else}
-          <Button href="/domains" size="sm">Add a domain</Button>
+          <Button href="/settings/domains" size="sm">Add a domain</Button>
         {/if}
       </Card.Action>
     </Card.Header>

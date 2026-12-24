@@ -129,5 +129,11 @@
         </Empty.Description>
       {/if}
     </Empty.Header>
+    {#if identities.length === 0}
+      <Empty.Content class="flex-row justify-center">
+        <Button href="/identities" size="sm">Create an address</Button>
+        <Button href="/settings/connected-apps" variant="outline" size="sm">Connect an app</Button>
+      </Empty.Content>
+    {/if}
   </Empty.Root>
 {/if}

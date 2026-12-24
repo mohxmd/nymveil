@@ -19,15 +19,15 @@ Nymveil asks what the app may see:
   addresses or their mail.
 - **All my addresses and mail**: the app can use every tool on everything you have.
 
-To change it, connect the app again. Connected apps are listed on the dashboard's
-**API keys** page, where disconnecting one cuts it off at once.
+To change it, connect the app again. Connected apps are listed under
+**Settings → Connected apps**, where disconnecting one cuts it off at once.
 
 If the dashboard's address changes, connect your apps again at the new one.
 
 ### With an API key
 
-For scripts and clients that can't sign in, create a key on the same page and send
-it in a header:
+For scripts and clients that can't sign in, create a key under
+**Settings → API keys** and send it in a header:
 
 ```bash
 claude mcp add --transport http nymveil https://your-dashboard.example.com/mcp \

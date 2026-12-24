@@ -23,6 +23,12 @@ A new screen is protected by putting it in `(app)`. Keep its form schemas beside
 the page and its components in a `components/` folder there. Move them to `lib/`
 when a second route needs them.
 
+The sidebar is listed in `(app)/navigation.ts`. Screens for daily use go in
+`navigation`; what people set up once goes under `settings/` and in
+`settingsNavigation`, which replaces the main sidebar there. To announce a screen
+from the roadmap before it exists, list it with `soon: true`: it shows greyed out.
+Remove the flag when you add the page.
+
 ## Data
 
 - Read in `load` and write in form actions, both in `+page.server.ts`. Call the

@@ -94,7 +94,7 @@ faint on a tint, so use the `Badge` variants, which darken it.
   view has its own URL.
 - **Cards** are a grey frame around one or more `Card.Content` panels. A list goes in a
   single panel with `p-0`, and a form puts its button in `Card.Footer`. Copy the
-  [API keys page](<../../apps/web/src/routes/(app)/api-keys/+page.svelte>).
+  [API keys page](<../../apps/web/src/routes/(app)/settings/api-keys/+page.svelte>).
 - **Confirmations** use `AlertDialog`, other dialogs `Dialog`. The `hatched` lines are
   only for dialog and card footers.
 - **Type** is Geist. Use `font-mono` (Geist Mono) for addresses, codes, and keys.

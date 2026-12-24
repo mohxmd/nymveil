@@ -95,8 +95,8 @@ To send through another provider, add it to
 
 ## 3. Route email to Nymveil
 
-1. In the dashboard, add your domain and publish the TXT record it shows
-   (`_nymveil-challenge.<domain>`). Verify it.
+1. In the dashboard, open **Settings → Domains**, add your domain, and publish
+   the TXT record it shows (`_nymveil-challenge.<domain>`). Verify it.
 2. In Cloudflare, enable Email Routing for the domain and accept the DNS
    records it adds.
 3. Create a routing rule (or catch-all) that sends mail to the `server` Worker.

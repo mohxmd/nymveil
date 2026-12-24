@@ -1,8 +1,6 @@
 import { z } from "zod";
 
-import { currentPassword, name, newPassword } from "#lib/account-fields.ts";
-
-export const profileSchema = z.object({ name });
+import { currentPassword, newPassword } from "#lib/account-fields.ts";
 
 export const passwordSchema = z.object({ currentPassword, newPassword });
 

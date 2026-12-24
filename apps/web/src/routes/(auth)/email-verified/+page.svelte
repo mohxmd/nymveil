@@ -32,7 +32,7 @@
 {#if !data.signedIn}
   <Button href="/login" class="w-full">Sign in</Button>
 {:else if data.error}
-  <Button href="/settings" class="w-full">Go to Settings</Button>
+  <Button href="/settings/profile" class="w-full">Go to Settings</Button>
 {:else}
   <Button href="/inbox" class="w-full">Go to your inbox</Button>
 {/if}

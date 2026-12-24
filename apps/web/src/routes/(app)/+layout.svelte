@@ -5,14 +5,14 @@
   import type { LayoutProps } from "./$types";
 
   import AppSidebar from "./components/app-sidebar.svelte";
-  import { navigation, settings } from "./navigation";
+  import { navigation, settingsNavigation } from "./navigation";
 
   let { data, children }: LayoutProps = $props();
 
   const title = $derived(
-    [...navigation.flatMap(({ items }) => items), settings].find(({ href }) =>
-      page.url.pathname.startsWith(href),
-    )?.title ?? "Nymveil",
+    [...navigation, ...settingsNavigation]
+      .flatMap(({ items }) => items)
+      .find(({ href }) => page.url.pathname.startsWith(href))?.title ?? "Nymveil",
   );
 </script>
 

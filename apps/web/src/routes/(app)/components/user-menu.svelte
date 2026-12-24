@@ -46,7 +46,7 @@
       >
         <DropdownMenu.Item>
           {#snippet child({ props })}
-            <a href={settings.href} {...props}>
+            <a href="/settings/profile" {...props}>
               <settings.icon aria-hidden="true" />
               Account settings
             </a>
