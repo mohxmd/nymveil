@@ -32,6 +32,7 @@ standalone and publishable on its own; it knows nothing about identities.
 | `@nymveil/ui`            | Svelte components, tokens, and base styles; no product code                            |
 | `apps/server`            | HTTP API, Worker entry points, inbound pipeline, composition                           |
 | `apps/web`               | SvelteKit dashboard; calls the API and holds no domain logic                           |
+| `apps/docs`              | Astro website: landing page and user docs                                              |
 | `packages/infra`         | Alchemy stack that deploys the server, the dashboard, and bindings                     |
 
 ## Server

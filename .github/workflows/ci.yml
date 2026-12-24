@@ -30,6 +30,12 @@ jobs:
         with:
           bun-version-file: package.json
 
+      # Astro needs a newer Node than some runners have.
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 

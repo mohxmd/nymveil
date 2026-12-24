@@ -59,6 +59,7 @@ sender ──> Cloudflare Email Routing ──> Nymveil Worker
 | `@nymveil/auth`          | Better Auth configuration                                 |
 | `apps/server`            | Hono API and Cloudflare Worker entry points               |
 | `apps/web`               | SvelteKit dashboard                                       |
+| `apps/docs`              | Astro website: landing page and user docs                 |
 | `packages/infra`         | Alchemy deployment stack for Cloudflare                   |
 
 See [architecture](./docs/architecture.md) for the full picture.

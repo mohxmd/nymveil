@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "command": "bun run dev",
+      "cwd": "${workspaceFolder}/apps/docs",
+      "name": "Website and docs",
+      "request": "launch",
+      "type": "node-terminal"
+    }
+  ]
+}
