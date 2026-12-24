@@ -56,7 +56,6 @@ export const account = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
 
-    issuer: text().notNull(),
     accountId: text().notNull(),
     providerId: text().notNull(),
 
@@ -80,7 +79,7 @@ export const account = sqliteTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex("uidx_account_issuer_account_id").on(table.issuer, table.accountId),
+    uniqueIndex("uidx_account_provider_id_account_id").on(table.providerId, table.accountId),
     index("idx_account_user_id").on(table.userId),
   ],
 );

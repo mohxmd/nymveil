@@ -11,7 +11,7 @@
       "typescript": "^6.0.3",
       "@types/node": "^26.2.0",
       "@cloudflare/workers-types": "^5.20260728.1",
-      "better-auth": "1.7.1",
+      "better-auth": "1.7.31",
       "evlog": "^2.41.0",
       "varlock": "^1.26.0",
       "hono": "^4.13.5",
@@ -52,10 +52,10 @@
     "rolldown": "1.2.0",
     "typescript": "catalog:",
     "varlock": "catalog:",
-    "vite-plus": "0.2.6"
+    "vite-plus": "1.11.1"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@0.2.6"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001"
   },
   "packageManager": "bun@1.4.0"
 }

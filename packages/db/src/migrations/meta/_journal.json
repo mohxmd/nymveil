@@ -85,6 +85,13 @@
       "when": 1797929010970,
       "tag": "0011_usage_counter",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798096263543,
+      "tag": "0012_drop_account_issuer",
+      "breakpoints": true
     }
   ]
 }

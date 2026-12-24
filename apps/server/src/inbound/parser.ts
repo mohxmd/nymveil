@@ -1,5 +1,5 @@
-import PostalMime from "postal-mime";
 import type { Address, Email, Mailbox, PostalMimeOptions } from "postal-mime";
+import PostalMime from "postal-mime";
 
 import { collectBytes, StreamLimitError } from "#lib/streams";
 import { normalizeText } from "#lib/text";
