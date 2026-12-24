@@ -16,7 +16,7 @@
   const reading = $derived(page.params.messageId !== undefined);
 </script>
 
-<div class="flex h-[calc(100svh-3.5rem)]">
+<div class="flex h-[calc(100svh-3rem)]">
   <section
     aria-label="Messages"
     class={["min-h-0 w-full flex-col lg:flex lg:w-88 lg:shrink-0 lg:border-r", reading ? "hidden" : "flex"]}

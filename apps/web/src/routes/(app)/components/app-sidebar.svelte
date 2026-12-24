@@ -1,31 +1,45 @@
 <script lang="ts">
   import VenetianMaskIcon from "@lucide/svelte/icons/venetian-mask";
 
-  import { page } from "$app/state";
   import * as Sidebar from "@nymveil/ui/sidebar";
+  import { SIDEBAR_COOKIE_MAX_AGE } from "@nymveil/ui/sidebar/constants";
 
-  import { navigation } from "../navigation";
+  import { CLOSED_GROUPS_COOKIE, help, navigation, settings } from "../navigation";
+  import NavGroup from "./nav-group.svelte";
+  import NavItem from "./nav-item.svelte";
+  import ThemeToggle from "./theme-toggle.svelte";
   import UserMenu from "./user-menu.svelte";
 
-  let { user }: { user: { name: string; email: string } } = $props();
+  let {
+    user,
+    closedGroups,
+  }: { user: { name: string; email: string }; closedGroups: string[] } = $props();
 
-  const sidebar = Sidebar.useSidebar();
-  const isCurrent = (href: string) => page.url.pathname.startsWith(href);
+  // Starts from the cookie, then follows the clicks.
+  let closed = $derived(closedGroups);
+
+  function setOpen(label: string, open: boolean) {
+    closed = open ? closed.filter((item) => item !== label) : [...closed, label];
+    document.cookie = `${CLOSED_GROUPS_COOKIE}=${closed.join(".")}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
+  }
 </script>
 
 <Sidebar.Root collapsible="icon">
   <Sidebar.Header>
     <Sidebar.Menu>
       <Sidebar.MenuItem>
-        <Sidebar.MenuButton size="lg">
+        <Sidebar.MenuButton
+          class="h-9 bg-sidebar-accent/50 group-data-[collapsible=icon]:p-1.5!"
+          tooltipContent="Nymveil"
+        >
           {#snippet child({ props })}
             <a href="/inbox" {...props}>
               <div
-                class="grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"
+                class="grid size-6 shrink-0 place-items-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground"
               >
                 <VenetianMaskIcon aria-hidden="true" />
               </div>
-              <span class="font-semibold">Nymveil</span>
+              <span class="font-semibold text-sidebar-foreground">Nymveil</span>
             </a>
           {/snippet}
         </Sidebar.MenuButton>
@@ -34,33 +48,37 @@
   </Sidebar.Header>
 
   <Sidebar.Content>
-    <Sidebar.Group>
-      <Sidebar.GroupContent>
-        <Sidebar.Menu>
-          {#each navigation as { title, href, icon: Icon } (href)}
-            <Sidebar.MenuItem>
-              <Sidebar.MenuButton isActive={isCurrent(href)} tooltipContent={title}>
-                {#snippet child({ props })}
-                  <a
-                    {href}
-                    aria-current={isCurrent(href) ? "page" : undefined}
-                    {...props}
-                    onclick={() => sidebar.setOpenMobile(false)}
-                  >
-                    <Icon aria-hidden="true" />
-                    <span>{title}</span>
-                  </a>
-                {/snippet}
-              </Sidebar.MenuButton>
-            </Sidebar.MenuItem>
-          {/each}
-        </Sidebar.Menu>
-      </Sidebar.GroupContent>
-    </Sidebar.Group>
+    {#each navigation as { label, items } (label)}
+      {#if label}
+        <NavGroup {label} {items} bind:open={() => !closed.includes(label), (open) => setOpen(label, open)} />
+      {:else}
+        <Sidebar.Group>
+          <Sidebar.Menu>
+            {#each items as item (item.href)}
+              <NavItem {item} />
+            {/each}
+          </Sidebar.Menu>
+        </Sidebar.Group>
+      {/if}
+    {/each}
   </Sidebar.Content>
 
-  <Sidebar.Footer>
+  <Sidebar.Group class="py-2">
+    <Sidebar.Separator class="mx-0 mb-2 group-data-[collapsible=icon]:hidden" />
+    <Sidebar.Menu>
+      <NavItem item={settings} />
+    </Sidebar.Menu>
+  </Sidebar.Group>
+
+  <Sidebar.Footer class="gap-0 border-t border-sidebar-border/60">
+    <Sidebar.Menu class="flex-row *:min-w-0 *:flex-1 group-data-[collapsible=icon]:flex-col">
+      {#each help as item (item.href)}
+        <NavItem {item} />
+      {/each}
+      <Sidebar.MenuItem class="flex-none!">
+        <ThemeToggle />
+      </Sidebar.MenuItem>
+    </Sidebar.Menu>
     <UserMenu {user} />
   </Sidebar.Footer>
-  <Sidebar.Rail />
 </Sidebar.Root>

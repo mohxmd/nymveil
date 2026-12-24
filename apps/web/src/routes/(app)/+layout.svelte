@@ -1,6 +1,5 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { Separator } from "@nymveil/ui/separator";
   import * as Sidebar from "@nymveil/ui/sidebar";
 
   import type { LayoutProps } from "./$types";
@@ -11,7 +10,9 @@
   let { data, children }: LayoutProps = $props();
 
   const title = $derived(
-    [...navigation, settings].find((item) => page.url.pathname.startsWith(item.href))?.title ?? "Nymveil",
+    [...navigation.flatMap(({ items }) => items), settings].find(({ href }) =>
+      page.url.pathname.startsWith(href),
+    )?.title ?? "Nymveil",
   );
 </script>
 
@@ -20,12 +21,15 @@
 </svelte:head>
 
 <Sidebar.Provider open={data.sidebarOpen}>
-  <AppSidebar user={data.user} />
+  <AppSidebar user={data.user} closedGroups={data.closedGroups} />
   <Sidebar.Inset>
-    <header class="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-      <Sidebar.Trigger class="-ml-1" />
-      <Separator orientation="vertical" class="mr-2 h-4!" />
-      <h1 class="text-sm font-medium">{title}</h1>
+    <header
+      class="sticky top-0 z-10 flex h-12 shrink-0 items-center border-b border-sidebar-border/60 bg-sidebar"
+    >
+      <div class="grid h-full w-12 place-items-center border-r border-sidebar-border/60">
+        <Sidebar.Trigger />
+      </div>
+      <h1 class="px-3 text-sm font-semibold">{title}</h1>
     </header>
     {@render children()}
   </Sidebar.Inset>
