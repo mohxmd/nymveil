@@ -1,6 +1,9 @@
-export async function copyFromButton(button: HTMLElement, getText: () => Promise<string>) {
+export async function copyFromButton(button: HTMLElement, text: string | Promise<string>) {
+  // Safari refuses to copy after an await, so the clipboard gets the promise itself.
+  const blob = Promise.resolve(text).then((value) => new Blob([value], { type: "text/plain" }));
+
   try {
-    await navigator.clipboard.writeText(await getText());
+    await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
   } catch {
     return;
   }

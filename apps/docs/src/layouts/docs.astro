@@ -14,7 +14,7 @@ const { page } = Astro.props;
 <BaseLayout
   title={`${page.data.title} · Nymveil docs`}
   description={page.data.description}
-  solidHeader
+  docsHeader
 >
   <slot name="head" slot="head" />
   <div class="flex flex-1 flex-col md:flex-row md:items-start">

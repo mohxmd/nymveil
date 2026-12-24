@@ -9,10 +9,10 @@ import themeScript from "./theme.js?raw";
 interface Props {
   title: string;
   description: string;
-  solidHeader?: boolean;
+  docsHeader?: boolean;
 }
 
-const { title, description, solidHeader } = Astro.props;
+const { title, description, docsHeader } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/^\/index$/, "/");
 const url = new URL(path, Astro.site).href;
 
@@ -49,7 +49,7 @@ Astro.csp?.insertScriptHash(`sha256-${createHash("sha256").update(themeScript).d
     >
       Skip to content
     </a>
-    <Header solid={solidHeader} path={path} />
+    <Header docs={docsHeader} path={path} />
     <slot />
   </body>
 </html>

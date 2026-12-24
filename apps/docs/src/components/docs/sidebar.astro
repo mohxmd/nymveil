@@ -38,11 +38,7 @@ const { page } = Astro.props;
     class="flex-col gap-1 overflow-y-auto p-2 text-sm not-group-data-open/docs:hidden group-data-open/docs:flex md:flex!"
   >
     {docsNavigation.map(({ title, icon: Icon, pages }) => (
-      <details
-        name="docs-section"
-        open={pages.some(({ id }) => id === page.id)}
-        class="group/section"
-      >
+      <details open={pages.some(({ id }) => id === page.id)} class="group/section">
         <summary class="flex h-8 cursor-pointer list-none items-center gap-2.5 rounded-md px-2.5 font-medium text-sidebar-foreground/75 outline-none group-open/section:bg-sidebar-accent/70 group-open/section:text-sidebar-foreground hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
           <Icon class="size-4 shrink-0" aria-hidden="true" />
           <span class="flex-1">{title}</span>

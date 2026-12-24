@@ -5,7 +5,7 @@ import { render } from "astro:content";
 import PageActions from "#components/docs/page-actions.astro";
 import PageLinks from "#components/docs/page-links.astro";
 import TableOfContents from "#components/docs/table-of-contents.astro";
-import { docsPages, markdownPath, withDashboardUrl } from "#docs/pages.ts";
+import { docsPages, getHtml, markdownPath } from "#docs/pages.ts";
 import DocsLayout from "#layouts/docs.astro";
 
 export const getStaticPaths = (() =>
@@ -17,7 +17,6 @@ export const getStaticPaths = (() =>
 const { page } = Astro.props;
 const { title, description } = page.data;
 const { headings } = await render(page);
-const html = withDashboardUrl(page.rendered?.html ?? "");
 ---
 
 <DocsLayout page={page}>
@@ -29,7 +28,7 @@ const html = withDashboardUrl(page.rendered?.html ?? "");
         <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         <p class="mt-3 text-base text-muted-foreground sm:text-lg">{description}</p>
         <PageActions page={page} />
-        <div data-docs-content class="docs-prose mt-8" set:html={html} />
+        <div data-docs-content class="docs-prose mt-8" set:html={getHtml(page)} />
       </article>
       <PageLinks page={page} />
     </div>
@@ -50,6 +49,6 @@ const html = withDashboardUrl(page.rendered?.html ?? "");
     frame.className = "group/code relative";
     pre.replaceWith(frame);
     frame.append(pre, button);
-    button.addEventListener("click", () => copyFromButton(button, async () => pre.innerText));
+    button.addEventListener("click", () => copyFromButton(button, pre.innerText));
   }
 </script>

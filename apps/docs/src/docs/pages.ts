@@ -30,6 +30,11 @@ export const docsPath = ({ id }: DocsPage) => (id === "index" ? "/docs" : `/docs
 
 export const markdownPath = ({ id }: DocsPage) => `/docs/${id}.md`;
 
+export function getHtml(page: DocsPage): string {
+  if (!page.rendered) throw new Error(`${page.id}.md has no rendered HTML.`);
+  return withDashboardUrl(page.rendered.html);
+}
+
 /** Guides are written with a placeholder address; this puts in the real dashboard. */
 export const withDashboardUrl = (text: string) =>
   text.replaceAll(placeholderUrl, new URL(PUBLIC_DASHBOARD_URL).origin);

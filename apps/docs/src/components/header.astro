@@ -10,29 +10,31 @@ import MobileMenu from "./mobile-menu.svelte";
 
 interface Props {
   path: string;
-  solid?: boolean;
+  /** On docs pages: always solid, and as wide as the sidebar layout below it. */
+  docs?: boolean;
 }
 
-const { path, solid = false } = Astro.props;
+const { path, docs = false } = Astro.props;
+const current = menuLinks.some(({ href }) => href === path) ? path : docs ? "/docs" : undefined;
 ---
 
 <header
-  data-site-header={solid ? undefined : ""}
+  data-site-header={docs ? undefined : ""}
   class:list={[
     "sticky top-0 z-40 border-b",
-    solid
+    docs
       ? "bg-background"
       : "border-transparent transition-colors duration-200 data-scrolled:border-border data-scrolled:bg-background",
   ]}
 >
-  <div class="page-width flex h-14 items-center gap-4">
+  <div class:list={["flex h-14 items-center gap-4", docs ? "px-4" : "page-width"]}>
     <Logo />
 
     <nav aria-label="Main" class="hidden flex-1 justify-center gap-0.5 md:flex">
       {menuLinks.map(({ label, href }) => (
         <a
           href={href}
-          aria-current={href === path ? "page" : undefined}
+          aria-current={href === current ? (href === path ? "page" : "true") : undefined}
           class={buttonVariants({
             variant: "ghost",
             size: "sm",

@@ -50,13 +50,13 @@ const linkClass = buttonVariants({ variant: "ghost", size: "sm" });
   const button = document.querySelector<HTMLElement>("[data-copy-page]");
   const path = button?.dataset.copyPage;
 
+  async function loadMarkdown(url: string) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Couldn't load ${url}`);
+    return response.text();
+  }
+
   if (button && path) {
-    button.addEventListener("click", () =>
-      copyFromButton(button, async () => {
-        const response = await fetch(path);
-        if (!response.ok) throw new Error(`Couldn't load ${path}`);
-        return response.text();
-      }),
-    );
+    button.addEventListener("click", () => copyFromButton(button, loadMarkdown(path)));
   }
 </script>
