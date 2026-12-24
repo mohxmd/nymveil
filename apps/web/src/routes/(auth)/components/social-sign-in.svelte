@@ -4,7 +4,7 @@
   import * as Field from "@nymveil/ui/field";
   import { providerNames } from "#lib/sign-in-providers.ts";
 
-  let { providers }: { providers: SignInProvider[] } = $props();
+  let { providers, connectQuery }: { providers: SignInProvider[]; connectQuery: string } = $props();
 
   // Logos from simpleicons.org; Lucide has no brand icons.
   const logos: Record<SignInProvider, string> = {
@@ -17,7 +17,7 @@
   <Field.Separator>or</Field.Separator>
 
   <!-- Not enhanced: it leaves for the provider's site. -->
-  <form method="POST" action="/login?/social" class="grid gap-2">
+  <form method="POST" action="/login?/social&{connectQuery}" class="grid gap-2">
     {#each providers as provider (provider)}
       <Button type="submit" name="provider" value={provider} variant="outline">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

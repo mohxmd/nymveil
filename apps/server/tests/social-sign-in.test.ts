@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import { createAuth, type SocialProvider } from "@nymveil/auth";
+import type { AuthConfig, SocialProvider } from "@nymveil/auth";
 import { account, session, user } from "@nymveil/db/schema/auth";
 import { createTestDb } from "@nymveil/db/testing";
 
-const origin = "http://localhost:5173";
+import { createTestAuth, webOrigin as origin } from "./_helpers";
+
 const password = "correct-horse-1";
 const app = { clientId: "id", clientSecret: "secret" };
 
@@ -51,12 +52,10 @@ const cookiesOf = (response: Response) =>
     .map((value) => value.split(";")[0])
     .join("; ");
 
-async function createContext(social: Parameters<typeof createAuth>[0]["social"]) {
+async function createContext(social: AuthConfig["social"]) {
   const db = await createTestDb();
-  const auth = createAuth({
+  const auth = createTestAuth({
     db,
-    secret: "a-test-secret-with-at-least-32-characters",
-    webOrigin: origin,
     social,
   });
 

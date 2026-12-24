@@ -27,6 +27,8 @@ describe("API key route policy", () => {
     ["POST", "/mcp", true, true],
     ["GET", "/api/messages/m-1/attachments/0", true, true],
     ["DELETE", "/api/messages/m-1/attachments/0", true, false],
+    ["GET", "/api/connected-apps", false, false],
+    ["DELETE", "/api/connected-apps/app-1", false, false],
   ] as const)("%s %s (own scope: %p) → allowed %p", (method, path, own, expected) => {
     expect(isAllowedForApiKey(method, path, own)).toBe(expected);
   });
@@ -35,7 +37,7 @@ describe("API key route policy", () => {
 describe("API key authentication", () => {
   const ownKeyCaller: RequestCaller = {
     user: testSession.user,
-    caller: { userId: "user-1", apiKeyId: "key-1", ownIdentitiesOnly: true },
+    caller: { userId: "user-1", apiKeyId: "key-1", clientId: null, ownIdentitiesOnly: true },
   };
 
   function createApp(result: RequestCaller | null) {

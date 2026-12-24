@@ -4,15 +4,17 @@ import { normalizeRequiredId, type Caller } from "@nymveil/core";
 import { identity } from "@nymveil/db";
 
 /**
- * The owner check for identities, narrowed to the key's own identities for `own`-scoped
- * API keys. Shared by every module that reaches mail through an identity.
+ * The owner check for identities, narrowed for `own`-scoped API keys and connected
+ * apps to the identities they created. Shared by every module that reaches mail through an identity.
  */
 export function identitiesVisibleTo(caller: Caller): SQL[] {
   const conditions = [eq(identity.userId, normalizeRequiredId(caller.userId, "userId"))];
   if (caller.ownIdentitiesOnly) {
-    // An empty id fails validation, so a scoped caller without a key sees nothing.
     conditions.push(
-      eq(identity.createdByApiKeyId, normalizeRequiredId(caller.apiKeyId ?? "", "apiKeyId")),
+      caller.clientId
+        ? eq(identity.createdByClientId, caller.clientId)
+        : // An empty id fails validation, so a scoped caller without a key sees nothing.
+          eq(identity.createdByApiKeyId, normalizeRequiredId(caller.apiKeyId ?? "", "apiKeyId")),
     );
   }
   return conditions;

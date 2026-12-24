@@ -8,7 +8,17 @@ import {
   type CleanupPolicy,
   type CleanupRunResult,
 } from "@nymveil/core";
-import { apiKey, identity, message, notificationAttempt, type Database } from "@nymveil/db";
+import {
+  apiKey,
+  identity,
+  message,
+  notificationAttempt,
+  oauthClient,
+  oauthClientAssertion,
+  oauthConsent,
+  oauthRefreshToken,
+  type Database,
+} from "@nymveil/db";
 
 // D1 accepts at most 100 bound parameters per query, and the expiry UPDATE binds
 // a few values beyond its id list.
@@ -145,6 +155,46 @@ export async function runExpirationCleanup(
     await db.delete(apiKey).where(inArray(apiKey.id, apiKeyIds));
   }
 
+  // Rotated tokens stay until they expire: seeing one again means it was stolen.
+  await db.delete(oauthClientAssertion).where(lte(oauthClientAssertion.expiresAt, current));
+  const deletedRefreshTokens = await db
+    .delete(oauthRefreshToken)
+    .where(lte(oauthRefreshToken.expiresAt, current))
+    .returning({ id: oauthRefreshToken.id });
+
+  // Anyone can register an app. One that created addresses stays, so it finds them again
+  // when it is reconnected.
+  const unusedClients = await db
+    .select({ id: oauthClient.id })
+    .from(oauthClient)
+    .where(
+      and(
+        lte(
+          oauthClient.createdAt,
+          new Date(current.getTime() - policy.unusedOauthClientRetentionMs),
+        ),
+        notExists(
+          db
+            .select({ id: oauthConsent.id })
+            .from(oauthConsent)
+            .where(eq(oauthConsent.clientId, oauthClient.clientId)),
+        ),
+        notExists(
+          db
+            .select({ id: identity.id })
+            .from(identity)
+            .where(eq(identity.createdByClientId, oauthClient.clientId)),
+        ),
+      ),
+    )
+    .orderBy(asc(oauthClient.createdAt), asc(oauthClient.id))
+    .limit(policy.batchSize);
+
+  const unusedClientIds = unusedClients.map((row) => row.id);
+  if (unusedClientIds.length > 0) {
+    await db.delete(oauthClient).where(inArray(oauthClient.id, unusedClientIds));
+  }
+
   // Daily counters only matter for today; a month of history is kept for support questions.
   const deletedUsageCounterCount = await deleteUsageBefore(
     db,
@@ -157,6 +207,8 @@ export async function runExpirationCleanup(
     deletedNotificationAttemptCount: attemptIds.length,
     deletedMessageCount: messageIds.length,
     deletedApiKeyCount: apiKeyIds.length,
+    deletedRefreshTokenCount: deletedRefreshTokens.length,
+    deletedOauthClientCount: unusedClientIds.length,
     deletedUsageCounterCount,
   };
 }

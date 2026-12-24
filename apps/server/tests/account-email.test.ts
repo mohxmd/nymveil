@@ -1,22 +1,20 @@
 import { expect, test } from "bun:test";
 
 import { createAccountEmails } from "#modules/account/emails";
-import { createAuth } from "@nymveil/auth";
 import { session, user } from "@nymveil/db/schema/auth";
 import { createTestDb } from "@nymveil/db/testing";
 import { createEmails, type Email } from "@nymveil/email";
 
-const origin = "http://localhost:5173";
+import { createTestAuth, webOrigin as origin } from "./_helpers";
+
 const email = "alice@example.com";
 const password = "correct-horse-1";
 
 async function createContext({ sending = true } = {}) {
   const db = await createTestDb();
   const outbox: Email[] = [];
-  const auth = createAuth({
+  const auth = createTestAuth({
     db,
-    secret: "a-test-secret-with-at-least-32-characters",
-    webOrigin: origin,
     emails: sending
       ? createAccountEmails(
           db,

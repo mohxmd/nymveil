@@ -76,6 +76,11 @@
     "packages/auth": {
       "name": "@nymveil/auth",
       "dependencies": {
+        "@better-auth/cimd": "catalog:",
+        "@better-auth/core": "catalog:",
+        "@better-auth/mcp": "catalog:",
+        "@better-auth/oauth-provider": "catalog:",
+        "@nymveil/core": "workspace:*",
         "@nymveil/db": "workspace:*",
         "better-auth": "catalog:",
       },
@@ -207,6 +212,10 @@
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
   },
   "catalog": {
+    "@better-auth/cimd": "1.7.31",
+    "@better-auth/core": "1.7.31",
+    "@better-auth/mcp": "1.7.31",
+    "@better-auth/oauth-provider": "1.7.31",
     "@cloudflare/workers-types": "^5.20260728.1",
     "@lucide/svelte": "^1.95.0",
     "@modelcontextprotocol/client": "^2.6.0",
@@ -298,15 +307,21 @@
 
     "@babel/types": ["@babel/types@7.29.20", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.20", "@babel/helper-validator-identifier": "^7.29.20" } }, "sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg=="],
 
+    "@better-auth/cimd": ["@better-auth/cimd@1.7.31", "", { "peerDependencies": { "@better-auth/core": "^1.7.31", "@better-auth/oauth-provider": "^1.7.31", "better-auth": "^1.7.31", "better-call": "~1.4.5" } }, "sha512-j2cfDv7F+8+OvI7XT37oERBjYMVOrhcpx2/O/rb/N/lfNz7LbiY3Zur8eiZnwGNk8tfn9orOfxgaw13/D2Gh4w=="],
+
     "@better-auth/core": ["@better-auth/core@1.7.31", "", { "dependencies": { "@standard-schema/spec": "^1.1.0", "zod": "^4.6.6" }, "peerDependencies": { "@better-auth/utils": "^0.4.2 || ^0.5.0", "@better-fetch/fetch": "1.3.3", "@opentelemetry/api": "^1.9.0", "better-call": "~1.4.5", "jose": "^6.1.0", "kysely": "^0.28.5 || ^0.29.0", "nanostores": "^1.0.1" }, "optionalPeers": ["@opentelemetry/api"] }, "sha512-CaviFqhCgLB4gBqxFMwE41nxh1AULmtCaddDyZsppAGMm0NDYiLVIQNoLpN80X8qO9CfXheEZth4t1PCX0LAVg=="],
 
     "@better-auth/drizzle-adapter": ["@better-auth/drizzle-adapter@1.7.31", "", { "peerDependencies": { "@better-auth/core": "^1.7.31", "@better-auth/utils": "^0.4.2 || ^0.5.0", "drizzle-orm": "^0.45.2 || >=1.0.0-rc.1 <2.0.0" }, "optionalPeers": ["drizzle-orm"] }, "sha512-UyqcnIVP2lFqMxKsCJBjs0KWYiVhXu7pF6iYBHdVgn2r5ID9CizpOhf5IciMncph+rGkLrl/w33wNPWiLaSxwg=="],
 
     "@better-auth/kysely-adapter": ["@better-auth/kysely-adapter@1.7.31", "", { "peerDependencies": { "@better-auth/core": "^1.7.31", "@better-auth/utils": "^0.4.2 || ^0.5.0", "kysely": "^0.28.17 || ^0.29.0" }, "optionalPeers": ["kysely"] }, "sha512-n4W1oA5781PsQ4bIn2GFDENYDRUVIG4J31NGiQzYUvsWRhoobFXyJD6y1/KcIi0GYPp+9DTSfYJATavTawgATw=="],
 
+    "@better-auth/mcp": ["@better-auth/mcp@1.7.31", "", { "dependencies": { "@better-auth/oauth-provider": "^1.7.31", "jose": "^6.1.3" }, "peerDependencies": { "@better-auth/core": "^1.7.31", "better-auth": "^1.7.31", "better-call": "~1.4.5" } }, "sha512-VKLzzUFWQ/CI9c4s953GzS4ya/nAQLvBvn4F28/aQKnApMmV4cjDWi7uGowWit/dvuJrE9/QU+kq/X7f+Pp9kg=="],
+
     "@better-auth/memory-adapter": ["@better-auth/memory-adapter@1.7.31", "", { "peerDependencies": { "@better-auth/core": "^1.7.31", "@better-auth/utils": "^0.4.2 || ^0.5.0" } }, "sha512-G21P3oW3WPKsPnA+gMWWWuRTUYPuq/gG6R2/ih24I0dJuXQ3Gy6MRG5N4owez2zEMXcHPBuFo8Ci9Ij8ltwgKA=="],
 
     "@better-auth/mongo-adapter": ["@better-auth/mongo-adapter@1.7.31", "", { "peerDependencies": { "@better-auth/core": "^1.7.31", "@better-auth/utils": "^0.4.2 || ^0.5.0", "mongodb": "^6.0.0 || ^7.0.0" }, "optionalPeers": ["mongodb"] }, "sha512-n+/2quaeF/4Y6Zl9ydxnZ9IShBafnZxjYJ+FJTvd6IF6L8ZWB7NJoomc5gjdglYqunNEjRoKScPSyCZ4DJLlwg=="],
+
+    "@better-auth/oauth-provider": ["@better-auth/oauth-provider@1.7.31", "", { "dependencies": { "jose": "^6.2.3", "zod": "^4.6.6" }, "peerDependencies": { "@better-auth/core": "^1.7.31", "@better-auth/utils": "^0.4.2 || ^0.5.0", "@better-fetch/fetch": "1.3.3", "better-auth": "^1.7.31", "better-call": "~1.4.5" } }, "sha512-y7uUsLModioxH4nBLI4f2CNspzqomOvRT4uMFNIdkAJiqiJPvSoYBVE55SbiSd3cunzyuwhM+mnzuO/9gupQ3g=="],
 
     "@better-auth/prisma-adapter": ["@better-auth/prisma-adapter@1.7.31", "", { "peerDependencies": { "@better-auth/core": "^1.7.31", "@better-auth/utils": "^0.4.2 || ^0.5.0", "@prisma/client": "^5.0.0 || ^6.0.0 || ^7.0.0", "prisma": "^5.0.0 || ^6.0.0 || ^7.0.0" }, "optionalPeers": ["@prisma/client", "prisma"] }, "sha512-1t5hg4R6ALmtk905vUSdW/L/scPONvFDpZ+Cq5TEIhNu3U/FGlhfD5TSOdD+IoYuRr9pSr7FgEKbllLbg/q3OQ=="],
 

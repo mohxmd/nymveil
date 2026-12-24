@@ -49,6 +49,8 @@ export interface IdentityRecord {
   torchedAt: Date | null;
   /** The API key that created it, if any; `own`-scoped keys only see these. */
   createdByApiKeyId: string | null;
+  /** The connected app that created it, if any, as its OAuth client id. */
+  createdByClientId: string | null;
   /** How long received mail is kept before cleanup deletes it. */
   messageRetentionHours: number;
   createdAt: Date;
@@ -159,10 +161,12 @@ export interface ApiKeyRecord {
 export interface Caller {
   userId: string;
   apiKeyId: string | null;
-  /** True for `own`-scoped keys: only identities this key created are visible. */
+  /** OAuth client id of the connected app that is calling, if any. */
+  clientId: string | null;
+  /** True for `own`-scoped keys and apps: only identities they created are visible. */
   ownIdentitiesOnly: boolean;
 }
 
 export function sessionCaller(userId: string): Caller {
-  return { userId, apiKeyId: null, ownIdentitiesOnly: false };
+  return { userId, apiKeyId: null, clientId: null, ownIdentitiesOnly: false };
 }

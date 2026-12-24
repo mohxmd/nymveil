@@ -7,17 +7,20 @@ import type { SocialProvider } from "@nymveil/auth";
 import { apiErrorHandler, apiNotFoundHandler } from "./lib/errors";
 import { configOpenApi } from "./lib/openapi";
 import { createRouter, type AuthInstance } from "./lib/router";
-import { createMcpRoute, MCP_PATH } from "./mcp";
+import { createMcpChallengeMiddleware, createMcpRoute } from "./mcp";
 import {
   AUTH_BASE_PATH,
   createApiRateLimitMiddleware,
   createAuthRateLimitMiddleware,
   createCallerResolver,
+  MCP_PATH,
   requireCaller,
   type RateLimiter,
 } from "./middleware";
 import { createApiKeyRouter } from "./modules/api-key";
 import type { ApiKeyService } from "./modules/api-key/service";
+import { createConnectedAppRouter } from "./modules/connected-app";
+import type { ConnectedAppService } from "./modules/connected-app/service";
 import { createDestinationRouter } from "./modules/destination";
 import type { DestinationService } from "./modules/destination/service";
 import { createDomainRouter } from "./modules/domain";
@@ -31,11 +34,15 @@ import type { NotificationService } from "./modules/notification/service";
 import { createUsageRouter } from "./modules/usage";
 import type { UsageService } from "./modules/usage/service";
 
+/** Where MCP clients look up how to sign in. Better Auth answers them. */
+const OAUTH_DISCOVERY_PATHS = "/.well-known/*";
+
 export interface AppDependencies {
   auth: AuthInstance;
   signInProviders?: SocialProvider[];
   /** False when no sending address is set, so the web app hides what needs email. */
   emailEnabled?: boolean;
+  /** Origin of the web app. */
   corsOrigin: string;
   apiRateLimiter?: RateLimiter;
   authRateLimiter?: RateLimiter;
@@ -43,6 +50,7 @@ export interface AppDependencies {
   destinationTestRateLimiter?: RateLimiter;
   remoteImagesRateLimiter?: RateLimiter;
   apiKeys: ApiKeyService;
+  connectedApps: ConnectedAppService;
   identities: IdentityService;
   domains: DomainService;
   destinations: DestinationService;
@@ -62,6 +70,7 @@ export function createApp({
   destinationTestRateLimiter,
   remoteImagesRateLimiter,
   apiKeys,
+  connectedApps,
   identities,
   domains,
   destinations,
@@ -70,7 +79,7 @@ export function createApp({
   usage,
 }: AppDependencies) {
   const app = createRouter();
-  const resolveCaller = createCallerResolver(auth, apiKeys);
+  const resolveCaller = createCallerResolver(auth, apiKeys, connectedApps);
 
   app.use(evlog());
   app.use(
@@ -82,18 +91,28 @@ export function createApp({
     }),
   );
   app.use(secureHeaders());
+  app.use(MCP_PATH, createMcpChallengeMiddleware(corsOrigin));
 
   if (apiRateLimiter) {
     const apiRateLimit = createApiRateLimitMiddleware(resolveCaller, apiRateLimiter);
     app.use("/api/*", apiRateLimit);
     app.use(MCP_PATH, apiRateLimit);
+    app.use(OAUTH_DISCOVERY_PATHS, apiRateLimit);
   }
   if (authRateLimiter) {
     app.use(`${AUTH_BASE_PATH}/*`, createAuthRateLimitMiddleware(authRateLimiter));
   }
 
   // Public routes must be registered before requireCaller.
+  app.get(`${AUTH_BASE_PATH}/oauth2/authorize`, (c) => {
+    // Better Auth answers a fetch with JSON instead of a redirect. People open this in a
+    // browser, but Node labels everything that `vite dev` proxies a fetch.
+    const headers = new Headers(c.req.raw.headers);
+    headers.set("sec-fetch-mode", "navigate");
+    return auth.handler(new Request(c.req.raw, { headers }));
+  });
   app.all(`${AUTH_BASE_PATH}/*`, (c) => auth.handler(c.req.raw));
+  app.get(OAUTH_DISCOVERY_PATHS, (c) => auth.handler(c.req.raw));
   const publicRoutes = app.get("/api/sign-in-options", (c) =>
     c.json({ providers: signInProviders, emailEnabled }, 200),
   );
@@ -110,6 +129,7 @@ export function createApp({
     )
     .route("/api/domains", createDomainRouter(domains))
     .route("/api", createApiKeyRouter(apiKeys))
+    .route("/api", createConnectedAppRouter(connectedApps))
     .route("/api", createDestinationRouter({ service: destinations, destinationTestRateLimiter }))
     .route("/api", createMessageRouter({ service: messages, remoteImagesRateLimiter }))
     .route("/api", createNotificationRouter(notifications))

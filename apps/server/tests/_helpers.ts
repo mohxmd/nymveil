@@ -1,5 +1,24 @@
 import { createApp, type AppDependencies } from "#app";
 import type { AuthInstance, AuthSession } from "#lib/router";
+import { mcpAddress } from "#mcp";
+import { createAuth, type AuthConfig } from "@nymveil/auth";
+
+export const webOrigin = "http://localhost:5173";
+
+/** Better Auth itself, for tests of what it does with the database. */
+export function createTestAuth(
+  config: Omit<AuthConfig, "secret" | "webOrigin" | "mcp"> & Partial<Pick<AuthConfig, "mcp">>,
+) {
+  return createAuth({
+    secret: "a-test-secret-with-at-least-32-characters",
+    webOrigin,
+    mcp: {
+      resource: mcpAddress(webOrigin),
+      fetchClientMetadata: async () => new Response(null, { status: 404 }),
+    },
+    ...config,
+  });
+}
 
 const createdAt = new Date("2026-08-30T12:00:00.000Z");
 
@@ -35,6 +54,9 @@ type TestAppOptions = Partial<AppDependencies> & { session?: AuthSession | null 
 export function createTestApp({ session = testSession, ...dependencies }: TestAppOptions = {}) {
   return createApp({
     apiKeys: { authenticate: async () => null } as unknown as AppDependencies["apiKeys"],
+    connectedApps: {
+      authenticate: async () => null,
+    } as unknown as AppDependencies["connectedApps"],
     identities: {} as AppDependencies["identities"],
     domains: {} as AppDependencies["domains"],
     destinations: {} as AppDependencies["destinations"],
@@ -42,7 +64,7 @@ export function createTestApp({ session = testSession, ...dependencies }: TestAp
     notifications: {} as AppDependencies["notifications"],
     usage: {} as AppDependencies["usage"],
     auth: createAuthMock(session),
-    corsOrigin: "http://localhost:5173",
+    corsOrigin: webOrigin,
     ...dependencies,
   });
 }

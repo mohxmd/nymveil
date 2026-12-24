@@ -5,6 +5,9 @@ import { verifyJWT } from "better-auth/crypto";
 
 import type { Database } from "@nymveil/db";
 import * as schema from "@nymveil/db/schema/auth";
+import * as oauthSchema from "@nymveil/db/schema/oauth";
+
+import { createMcpPlugins, unusedMcpPaths, type McpConfig } from "./mcp";
 
 export const socialProviders = ["github", "discord"] as const;
 export type SocialProvider = (typeof socialProviders)[number];
@@ -38,6 +41,7 @@ export interface AuthConfig {
   webOrigin: string;
   /** Providers to offer, with the credentials of their OAuth apps. */
   social?: Partial<Record<SocialProvider, { clientId: string; clientSecret: string }>>;
+  mcp: McpConfig;
   /** Without it, password reset and email verification are off. */
   emails?: AccountEmails;
   /**
@@ -54,6 +58,7 @@ export function createAuth({
   secret,
   webOrigin,
   social,
+  mcp,
   emails,
   runInBackground,
   beforeDeleteUser,
@@ -63,9 +68,11 @@ export function createAuth({
   }
 
   return betterAuth({
-    database: drizzleAdapter(db, { provider: "sqlite", schema }),
+    database: drizzleAdapter(db, { provider: "sqlite", schema: { ...schema, ...oauthSchema } }),
     secret,
     baseURL: webOrigin,
+    plugins: createMcpPlugins(mcp),
+    disabledPaths: unusedMcpPaths,
     emailAndPassword: {
       enabled: true,
       revokeSessionsOnPasswordReset: true,
@@ -91,6 +98,14 @@ export function createAuth({
           })),
     },
     socialProviders: social,
+    logger: {
+      log(level, message, ...details) {
+        // Workers can't use the database while they start, so this always fails there. Better
+        // Auth tries again when the first app connects.
+        if (message.startsWith("oauth-provider: could not seed")) return;
+        console[level](`[Better Auth] ${message}`, ...details);
+      },
+    },
     onAPIError: { errorURL: `${webOrigin}/login` },
     account: { updateAccountOnSignIn: false },
     databaseHooks: {
@@ -114,6 +129,14 @@ export function createAuth({
     session: { freshAge: 0 },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // Better Auth lets an app back in without asking once it was allowed. Asking every time
+        // shows the user each new connection, and lets them change what the app can see.
+        if (ctx.path === "/oauth2/authorize") {
+          // Allowing an app runs this again within its own request. That is the answer.
+          if (!ctx.request?.url || !new URL(ctx.request.url).pathname.endsWith(ctx.path)) return;
+          return { context: { query: { ...ctx.query, prompt: "consent" } } };
+        }
+
         // Someone can sign up with an address that isn't theirs. If a click by its owner were
         // enough, it would verify the stranger's account, so the account must be signed in too.
         if (ctx.path === "/verify-email") {

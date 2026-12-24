@@ -9,6 +9,8 @@ export default defineConfig({
     tailwindcss(),
     sveltekit({
       adapter: adapter(),
+      // hooks.server.ts makes this check instead.
+      csrf: { trustedOrigins: ["*"] },
       csp: {
         directives: {
           "default-src": ["self"],

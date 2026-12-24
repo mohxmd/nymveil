@@ -41,7 +41,7 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ "Load images" per message, downloaded by the server so the sender never
   sees the reader's IP address
 - ✅ Per-identity retention (1 hour to 30 days; 24 hours by default for
-  identities created with an API key)
+  identities created by an agent)
 - ✅ Verification code and link extraction, returned with each message
 - ✅ Verification codes in Telegram and Discord notifications, opt-in per
   destination
@@ -56,7 +56,8 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Tools: `list_domains`, `create_identity`, `list_identities`,
   `torch_identity`, `list_messages`, `get_message`, `wait_for_message`,
   `get_verification_code`
-- ⬜ OAuth sign-in for MCP clients, so no key has to be pasted
+- ✅ OAuth sign-in for MCP clients, so no key has to be pasted: own addresses
+  only by default, with a list of connected apps to disconnect
 
 ### Project
 

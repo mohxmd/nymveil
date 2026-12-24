@@ -105,6 +105,8 @@ describe("server services integration", () => {
       deletedNotificationAttemptCount: 1,
       deletedMessageCount: 0,
       deletedApiKeyCount: 0,
+      deletedRefreshTokenCount: 0,
+      deletedOauthClientCount: 0,
       deletedUsageCounterCount: 0,
     });
     expect(await db.select().from(identity)).toHaveLength(1);

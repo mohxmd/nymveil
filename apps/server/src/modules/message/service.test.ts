@@ -249,7 +249,7 @@ describe("message service", () => {
       .where(eq(identity.id, "identity-2"));
     await context.addMessage("human", { identityId: "identity-1" });
     await context.addMessage("agent", { identityId: "identity-2" });
-    const agent = { userId: "user-1", apiKeyId: "key-1", ownIdentitiesOnly: true };
+    const agent = { userId: "user-1", apiKeyId: "key-1", clientId: null, ownIdentitiesOnly: true };
 
     const page = await context.service.list(agent, { limit: 10 });
     expect(page.messages.map((row) => row.id)).toEqual(["agent"]);

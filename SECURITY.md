@@ -57,11 +57,21 @@ explicit discussion in the pull request.
   authorization boundary.
 - API keys are stored only as SHA-256 hashes and shown once. A key scoped to
   `own` reaches only the identities it created and their mail; no key can
-  create, list, or revoke API keys. A request that presents a key never falls
+  manage API keys or connected apps. A request that presents a key never falls
   back to the session cookie.
-- `/mcp` accepts only API keys, never the session cookie, so no web page can
-  call tools as a signed-in user. MCP calls go through the same services,
+- `/mcp` accepts only API keys and connected apps' OAuth tokens, never the session
+  cookie, so no web page can call tools as a signed-in user. MCP calls go through the same services,
   ownership checks, and rate limits as the HTTP API.
+- An app connects over OAuth only after the user allows it on a page that no site can
+  frame, every time it asks. By default it reaches only the identities it created. The
+  page says whether a domain vouches for the app: anyone can register one under any
+  name. Its metadata file is downloaded from public addresses only, without redirects.
+- A connected app's token works only on `/mcp`, for one hour. Each request also checks
+  that the user still allows the app, so disconnecting it takes effect at once.
+  Refresh tokens are stored hashed and replaced on every use. Changing the password
+  doesn't disconnect apps or revoke API keys.
+- The dashboard refuses forms sent by other sites. Requests without both an `Origin`
+  and cookies pass, because apps call the OAuth endpoints that way.
 - Signing in with GitHub or Discord joins an existing account only when both
   sides verified the same email. Provider access tokens are never stored.
 - A password reset link works once, for one hour, and signs out every device. Its
@@ -80,7 +90,7 @@ explicit discussion in the pull request.
 - Webhook destinations must use a public HTTPS URL, checked when created and
   again on every send. Each delivery is signed with a per-destination secret
   that is generated server-side, shown once, stored encrypted, and rotatable.
-- Rate limits protect authentication, identity creation, test
+- Rate limits protect authentication, app registration, identity creation, test
   notifications, and remote images, and fail closed if the limiter is unavailable.
 
 ### Secrets and data
@@ -93,13 +103,14 @@ explicit discussion in the pull request.
 - Logs never contain message bodies, raw MIME, credentials, tokens, or
   decrypted configuration.
 - Data is kept only as long as needed: messages are deleted when their
-  identity's retention runs out (24 hours by default for identities created with
-  an API key, 30 days otherwise), and expired identities and completed
+  identity's retention runs out (24 hours by default for identities created by
+  an agent, 30 days otherwise), and expired identities and completed
   notification records after 30 days, by the scheduled cleanup. Torched identities are kept as tombstones so their addresses stay
   retired.
 - Deleting an account needs the password or, for accounts without one, a sign-in
   within the last 10 minutes. It erases the user's stored mail,
-  identities, domains, credentials, and API keys, tombstones included. It is
+  identities, domains, credentials, API keys, and connections to apps, tombstones
+  included. It is
   refused while other accounts have identities on a domain the user owns.
 
 When convenience conflicts with privacy, Nymveil keeps less data, exposes less

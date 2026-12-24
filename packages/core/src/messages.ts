@@ -12,7 +12,9 @@ export const AGENT_MESSAGE_RETENTION_HOURS = 24;
 export const DEFAULT_MESSAGE_RETENTION_MS = MAX_MESSAGE_RETENTION_HOURS * HOUR_MS;
 
 export function defaultMessageRetentionHours(caller: Caller): number {
-  return caller.apiKeyId ? AGENT_MESSAGE_RETENTION_HOURS : MAX_MESSAGE_RETENTION_HOURS;
+  return caller.apiKeyId || caller.clientId
+    ? AGENT_MESSAGE_RETENTION_HOURS
+    : MAX_MESSAGE_RETENTION_HOURS;
 }
 
 export function normalizeMessageRetentionHours(hours: number): number {

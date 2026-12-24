@@ -40,15 +40,30 @@ export async function readFromAuth<T>(
   return schema.parse(await response.json());
 }
 
+/**
+ * Answers an app that asked to connect. Returns the address that takes the user back to it, or
+ * null when the request has expired. `scope` lists what the app gets.
+ */
+export async function answerConnectRequest(
+  event: Pick<RequestEvent, "fetch">,
+  query: string,
+  answer: { accept: true; scope: string } | { accept: false },
+): Promise<string | null> {
+  const response = await postToAuth(event, "oauth2/consent", { ...answer, oauth_query: query });
+  if (!response.ok) return null;
+  return z.object({ url: z.url() }).parse(await response.json()).url;
+}
+
 /** The provider's page to send the visitor to, or null when it can't be used. */
 export async function startSocialSignIn(
   event: Pick<RequestEvent, "fetch">,
   provider: SignInProvider,
+  paths: { done: string; failed: string },
 ): Promise<string | null> {
   const response = await postToAuth(event, "sign-in/social", {
     provider,
-    callbackURL: "/inbox",
-    errorCallbackURL: "/login",
+    callbackURL: paths.done,
+    errorCallbackURL: paths.failed,
   });
   if (!response.ok) return null;
   return z.object({ url: z.url() }).parse(await response.json()).url;

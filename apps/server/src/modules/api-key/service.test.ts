@@ -57,6 +57,7 @@ describe("api key service", () => {
     expect(result?.caller).toEqual({
       userId: "user-1",
       apiKeyId: created.id,
+      clientId: null,
       ownIdentitiesOnly: true,
     });
   });

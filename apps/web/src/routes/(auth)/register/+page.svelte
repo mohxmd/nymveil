@@ -82,9 +82,14 @@
   </Form.Button>
 </form>
 
-<SocialSignIn providers={data.providers} />
+<SocialSignIn providers={data.providers} connectQuery={data.connectQuery} />
 
 <p class="text-center text-sm text-muted-foreground">
   Already have an account?
-  <a href="/login" class="font-medium text-foreground hover:underline">Sign in</a>
+  <a
+    href="/login{data.connectQuery && `?${data.connectQuery}`}"
+    class="font-medium text-foreground hover:underline"
+  >
+    Sign in
+  </a>
 </p>

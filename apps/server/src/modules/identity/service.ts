@@ -152,6 +152,7 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
             expiresAt,
             torchedAt: null,
             createdByApiKeyId: caller.apiKeyId,
+            createdByClientId: caller.clientId,
             messageRetentionHours,
             createdAt: current,
             updatedAt: current,

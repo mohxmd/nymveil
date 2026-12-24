@@ -3,7 +3,6 @@ import { describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 
 import { createAccountDeletion } from "#modules/account/deletion";
-import { createAuth } from "@nymveil/auth";
 import {
   apiKey,
   destination,
@@ -15,17 +14,16 @@ import {
 } from "@nymveil/db";
 import { createTestDb } from "@nymveil/db/testing";
 
-const origin = "http://localhost:5173";
+import { createTestAuth, webOrigin as origin } from "./_helpers";
+
 const password = "correct-horse-1";
 const now = new Date("2026-12-01T12:00:00.000Z");
 
 async function createContext() {
   const db = await createTestDb();
   const deletedKeys: string[] = [];
-  const auth = createAuth({
+  const auth = createTestAuth({
     db,
-    secret: "a-test-secret-with-at-least-32-characters",
-    webOrigin: origin,
     beforeDeleteUser: createAccountDeletion({
       db,
       messageBucket: { delete: async (keys) => void deletedKeys.push(...keys) },

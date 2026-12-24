@@ -10,8 +10,11 @@ export interface RateLimiter {
   limit(input: { key: string }): Promise<{ success: boolean }>;
 }
 
-/** Better Auth endpoints that take a password or send email: targets for guessing and spam. */
-const credentialPaths = new Set(
+/**
+ * Better Auth endpoints that take a password, send email, or let anyone register an app:
+ * targets for guessing and spam.
+ */
+const strictPaths = new Set(
   [
     "/sign-in/email",
     "/sign-up/email",
@@ -21,6 +24,7 @@ const credentialPaths = new Set(
     "/request-password-reset",
     "/reset-password",
     "/send-verification-email",
+    "/oauth2/register",
   ].map((path) => `${AUTH_BASE_PATH}${path}`),
 );
 
@@ -73,10 +77,10 @@ export function createUserRateLimitMiddleware(limiter: RateLimiter, scope: strin
   });
 }
 
-/** Stricter per-IP limit for credential endpoints, on top of the general API limit. */
+/** Stricter per-IP limit for the endpoints above, on top of the general API limit. */
 export function createAuthRateLimitMiddleware(limiter: RateLimiter) {
   return createMiddleware<AppEnv>(async (c, next) => {
-    if (c.req.method === "POST" && credentialPaths.has(c.req.path)) {
+    if (c.req.method === "POST" && strictPaths.has(c.req.path)) {
       await enforceRateLimit(c, limiter, `auth:ip:${clientIp(c)}`);
     }
     await next();

@@ -2,6 +2,7 @@ export const defaultCleanupPolicy = {
   batchSize: 100,
   expiredIdentityRetentionMs: 30 * 24 * 60 * 60 * 1000,
   expiredApiKeyRetentionMs: 30 * 24 * 60 * 60 * 1000,
+  unusedOauthClientRetentionMs: 30 * 24 * 60 * 60 * 1000,
   usageCounterRetentionMs: 35 * 24 * 60 * 60 * 1000,
   notificationRetentionMs: 30 * 24 * 60 * 60 * 1000,
 } as const;
@@ -16,6 +17,8 @@ export interface CleanupRunResult {
   deletedNotificationAttemptCount: number;
   deletedMessageCount: number;
   deletedApiKeyCount: number;
+  deletedRefreshTokenCount: number;
+  deletedOauthClientCount: number;
   deletedUsageCounterCount: number;
 }
 

@@ -8,7 +8,7 @@ over HTTP, and holds no domain logic.
 ```text
 apps/web/src/
   app.css           Imports Tailwind and @nymveil/ui
-  hooks.server.ts   Security headers, logging, session, and access to route groups
+  hooks.server.ts   Security headers, logging, cross-site checks, session, and access to route groups
   lib/
     api/            Types inferred from the API
     components/     Components used by two or more routes
@@ -16,7 +16,7 @@ apps/web/src/
   routes/
     (auth)/         Sign-in screens and the pages that account emails link to
     (app)/          Signed-in screens; everyone else is sent to /login
-    api/[...path]/  Proxy to the API Worker
+    api/[...path]/  Proxy to the API Worker; `mcp/` and `.well-known/` are too
 ```
 
 A new screen is protected by putting it in `(app)`. Keep its form schemas beside
@@ -31,6 +31,12 @@ when a second route needs them.
 - Validate forms with Superforms and Zod, and render them with the `form`
   components from `@nymveil/ui`.
 - Don't use remote functions: they are still experimental in SvelteKit.
+
+## Connecting apps
+
+An app that wants to use the MCP server sends its user to `/login` or `/connect`
+with a signed request in the address. The sign-in pages pass that request along
+(`lib/server/auth/connect-request.ts`) until `/connect` asks the user to allow it.
 
 ## Components and theme
 

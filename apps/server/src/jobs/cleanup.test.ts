@@ -1,6 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
-import { domain, identity, message, user } from "@nymveil/db";
+import {
+  domain,
+  identity,
+  message,
+  oauthClient,
+  oauthConsent,
+  oauthRefreshToken,
+  user,
+} from "@nymveil/db";
 import { createTestDb } from "@nymveil/db/testing";
 
 import { runExpirationCleanup } from "./cleanup";
@@ -67,6 +75,47 @@ describe("expiration cleanup", () => {
     expect(result.deletedMessageCount).toBe(1);
     expect(deleted).toEqual(["messages/user-1/expired.eml"]);
     expect((await db.select().from(message)).map((row) => row.id)).toEqual(["current"]);
+  });
+
+  test("deletes apps nobody uses, and refresh tokens that have expired", async () => {
+    const db = await createSeededDb();
+    const client = (clientId: string, age: number) => ({
+      id: clientId,
+      clientId,
+      redirectUris: "[]",
+      createdAt: new Date(now.getTime() - age * day),
+    });
+    await db
+      .insert(oauthClient)
+      .values([
+        client("unused", 31),
+        client("new", 1),
+        client("connected", 31),
+        client("known", 31),
+      ]);
+    await db
+      .insert(oauthConsent)
+      .values({ id: "consent-1", clientId: "connected", userId: "user-1", scopes: "[]" });
+    await db
+      .update(identity)
+      .set({ createdByClientId: "known", status: "active", expiresAt: null });
+    const token = (id: string, days: number) => ({
+      id,
+      token: id,
+      clientId: "connected",
+      userId: "user-1",
+      scopes: "[]",
+      expiresAt: new Date(now.getTime() + days * day),
+    });
+    await db.insert(oauthRefreshToken).values([token("expired", -1), token("current", 1)]);
+    const { bucket } = createFakeBucket();
+
+    const result = await runExpirationCleanup({ db, messageBucket: bucket }, { now: () => now });
+
+    expect(result).toMatchObject({ deletedRefreshTokenCount: 1, deletedOauthClientCount: 1 });
+    const clients = await db.select().from(oauthClient);
+    expect(clients.map((row) => row.id).sort()).toEqual(["connected", "known", "new"]);
+    expect((await db.select().from(oauthRefreshToken)).map((row) => row.id)).toEqual(["current"]);
   });
 
   test("keeps an expired identity until its messages are gone", async () => {

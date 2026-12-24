@@ -4,12 +4,16 @@ import { expect, mock, test } from "bun:test";
 let user: { id: string } | null = null;
 mock.module("#lib/server/auth/session.ts", () => ({ getCurrentUser: async () => user }));
 
-const { authenticationHandle, handleFetch, securityHeadersHandle } =
+const { authenticationHandle, crossSiteHandle, handleFetch, securityHeadersHandle } =
   await import("../src/hooks.server");
 
-async function visit(routeId: string, signedIn: boolean): Promise<unknown> {
+async function visit(routeId: string, signedIn: boolean, query = ""): Promise<unknown> {
   user = signedIn ? { id: "user-1" } : null;
-  const input = { event: { route: { id: routeId }, locals: {} }, resolve: async () => "page" };
+  const url = new URL(`https://web.test/${query}`);
+  const input = {
+    event: { route: { id: routeId }, locals: {}, url },
+    resolve: async () => "page",
+  };
 
   try {
     return await authenticationHandle(input as never);
@@ -26,6 +30,38 @@ test("app routes need a session", async () => {
 test("sign-in routes are for signed-out visitors", async () => {
   expect(await visit("/(auth)/login", true)).toBe("/inbox");
   expect(await visit("/(auth)/login", false)).toBe("page");
+});
+
+test("an app's request is kept when its user is already signed in", async () => {
+  const request = "client_id=app&redirect_uri=http%3A%2F%2F127.0.0.1%2F&sig=abc%2B";
+  expect(await visit("/(auth)/login", true, `?/password&${request}&error=x`)).toBe(
+    "/connect?error",
+  );
+  expect(await visit("/(auth)/login", true, `?${request}`)).toBe(`/connect?${request}`);
+  expect(await visit("/(auth)/login", true, "?client_id=app")).toBe("/inbox");
+});
+
+test("other sites can't send forms, but apps without a browser can", async () => {
+  const form = "application/x-www-form-urlencoded";
+  const send = async (headers: Record<string, string>, method = "POST") => {
+    const request = new Request("https://web.test/api/auth/oauth2/token", { method, headers });
+    const event = { request, url: new URL(request.url) };
+    const resolve = async () => new Response("done");
+    return (await crossSiteHandle({ event, resolve } as never)).status;
+  };
+  const cookie = "session=abc";
+  const own = "https://web.test";
+
+  expect(await send({ "content-type": form, origin: own, cookie })).toBe(200);
+  expect(await send({ "content-type": form })).toBe(200);
+  expect(await send({ "content-type": "application/json" })).toBe(200);
+
+  for (const type of [form, "multipart/form-data; boundary=x", "text/plain", "TEXT/PLAIN"]) {
+    expect(await send({ "content-type": type, origin: "https://evil.test" })).toBe(403);
+    expect(await send({ "content-type": type, origin: "null", cookie })).toBe(403);
+    expect(await send({ "content-type": type, cookie })).toBe(403);
+  }
+  expect(await send({ origin: "https://evil.test", cookie }, "DELETE")).toBe(403);
 });
 
 test("links from account emails open with or without a session", async () => {

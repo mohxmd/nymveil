@@ -3,6 +3,7 @@ import { fail, message, superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 
 import { startSocialSignIn, submitToAuth } from "#lib/server/auth/account.ts";
+import { afterSignIn, connectQuery } from "#lib/server/auth/connect-request.ts";
 
 import { loginSchema, socialSchema } from "../schema";
 import type { Actions, PageServerLoad } from "./$types";
@@ -18,6 +19,7 @@ export const load: PageServerLoad = async ({ url }) => {
   const error = url.searchParams.get("error");
   return {
     form: await superValidate(zod4(loginSchema)),
+    connectQuery: connectQuery(url),
     passwordChanged: url.searchParams.has("password-changed"),
     socialError: error && (socialErrors[error] ?? "That didn't work. Please try again."),
   };
@@ -25,8 +27,14 @@ export const load: PageServerLoad = async ({ url }) => {
 
 export const actions: Actions = {
   social: async (event) => {
+    const query = connectQuery(event.url);
     const { data } = socialSchema.safeParse(Object.fromEntries(await event.request.formData()));
-    const url = data && (await startSocialSignIn(event, data.provider));
+    const url =
+      data &&
+      (await startSocialSignIn(event, data.provider, {
+        done: afterSignIn(event.url),
+        failed: query ? `/login?${query}` : "/login",
+      }));
     if (!url) redirect(303, "/login?error=unavailable");
     // The address comes from the API, never from the visitor.
     redirect(303, url, { external: true });
@@ -41,6 +49,6 @@ export const actions: Actions = {
     const error = await submitToAuth(event, "sign-in/email", credentials);
     if (error) return message(form, error, { status: 400 });
 
-    redirect(303, "/inbox");
+    redirect(303, afterSignIn(event.url));
   },
 };

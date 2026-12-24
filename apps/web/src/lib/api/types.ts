@@ -21,6 +21,8 @@ export type MessageContent = Body<ApiClient["messages"][":messageId"]["$get"]>["
 
 export type ApiKey = Body<ApiClient["api-keys"]["$get"]>["apiKeys"][number];
 
+export type ConnectedApp = Body<ApiClient["connected-apps"]["$get"]>["connectedApps"][number];
+
 export type Destination = Body<ApiClient["destinations"]["$get"]>["destinations"][number];
 export type IdentityDestinationOption = Body<
   ApiClient["identities"][":identityId"]["destinations"]["$get"]

@@ -29,7 +29,12 @@ describe("messageExpiresAt", () => {
 describe("message retention", () => {
   test("agents default to a day, people to the maximum", () => {
     expect(
-      defaultMessageRetentionHours({ userId: "u", apiKeyId: "k", ownIdentitiesOnly: true }),
+      defaultMessageRetentionHours({
+        userId: "u",
+        apiKeyId: "k",
+        clientId: null,
+        ownIdentitiesOnly: true,
+      }),
     ).toBe(AGENT_MESSAGE_RETENTION_HOURS);
     expect(defaultMessageRetentionHours(sessionCaller("u"))).toBe(MAX_MESSAGE_RETENTION_HOURS);
   });

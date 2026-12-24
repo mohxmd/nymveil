@@ -1,6 +1,7 @@
 import { and, asc, count, eq } from "drizzle-orm";
 
 import { encodeBase64Url, encodeHex, randomBytes, sha256 } from "#lib/crypto";
+import { shouldUpdateLastUsed } from "#lib/last-used";
 import type { AuthUser } from "#lib/router";
 import {
   normalizeLabel,
@@ -20,8 +21,6 @@ const KEY_LENGTH = API_KEY_PREFIX.length + 43;
 const START_LENGTH = API_KEY_PREFIX.length + 6;
 const MAX_API_KEYS_PER_USER = 25;
 const DAY_MS = 24 * 60 * 60 * 1000;
-// Writing on every request would cost a D1 write per agent call; minutes are precise enough.
-const LAST_USED_RESOLUTION_MS = 5 * 60 * 1000;
 
 export interface ApiKeyServiceOptions {
   now?: () => Date;
@@ -117,8 +116,7 @@ export function createApiKeyService(db: Database, options: ApiKeyServiceOptions 
       const current = now();
       if (!row || (row.apiKey.expiresAt && row.apiKey.expiresAt <= current)) return null;
 
-      const { lastUsedAt } = row.apiKey;
-      if (!lastUsedAt || current.getTime() - lastUsedAt.getTime() >= LAST_USED_RESOLUTION_MS) {
+      if (shouldUpdateLastUsed(row.apiKey.lastUsedAt, current)) {
         await db.update(apiKey).set({ lastUsedAt: current }).where(eq(apiKey.id, row.apiKey.id));
       }
 
@@ -127,6 +125,7 @@ export function createApiKeyService(db: Database, options: ApiKeyServiceOptions 
         caller: {
           userId: row.apiKey.userId,
           apiKeyId: row.apiKey.id,
+          clientId: null,
           ownIdentitiesOnly: row.apiKey.scope === "own",
         },
       };

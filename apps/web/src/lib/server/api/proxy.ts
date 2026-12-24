@@ -1,0 +1,31 @@
+import type { RequestHandler } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
+
+import { PUBLIC_SERVER_URL } from "$app/env/public";
+
+/** Passes a request on to the API Worker, at the same path. */
+export const proxyToApi: RequestHandler = async (event) => {
+  const headers = new Headers(event.request.headers);
+  headers.delete("host");
+
+  const url = new URL(event.url.pathname + event.url.search, PUBLIC_SERVER_URL);
+  const init = {
+    method: event.request.method,
+    headers,
+    body: ["GET", "HEAD"].includes(event.request.method) ? undefined : event.request.body,
+    redirect: "manual",
+    // Node (`vite dev`) refuses to send a streamed body without this.
+    duplex: "half",
+  } as RequestInit;
+
+  // Deployed: the service binding keeps the request inside Cloudflare, so the API
+  // sees the caller's cf-connecting-ip instead of this Worker's. `vite dev` has no
+  // bindings and goes over the network.
+  const response = env.SERVER ? await env.SERVER.fetch(url, init) : await event.fetch(url, init);
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+};

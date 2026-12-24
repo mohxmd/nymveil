@@ -1,4 +1,5 @@
 export * from "./cleanup";
+export * from "./connected-apps";
 export * from "./errors";
 export * from "./message-search";
 export * from "./messages";

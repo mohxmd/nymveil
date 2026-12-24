@@ -27,7 +27,7 @@
 
 <h1 class="text-center text-xl font-semibold tracking-tight">Sign in to Nymveil</h1>
 
-<form method="POST" action="?/password" class="grid gap-4" {@attach fromAction(enhance)}>
+<form method="POST" action="?/password&{data.connectQuery}" class="grid gap-4" {@attach fromAction(enhance)}>
   {#if error}
     <Alert.Root variant="destructive"><Alert.Description>{error}</Alert.Description></Alert.Root>
   {:else if data.passwordChanged}
@@ -81,9 +81,14 @@
   </Form.Button>
 </form>
 
-<SocialSignIn providers={data.providers} />
+<SocialSignIn providers={data.providers} connectQuery={data.connectQuery} />
 
 <p class="text-center text-sm text-muted-foreground">
   New to Nymveil?
-  <a href="/register" class="font-medium text-foreground hover:underline">Create an account</a>
+  <a
+    href="/register{data.connectQuery && `?${data.connectQuery}`}"
+    class="font-medium text-foreground hover:underline"
+  >
+    Create an account
+  </a>
 </p>

@@ -3,9 +3,11 @@ import { createMiddleware } from "hono/factory";
 
 import { ApiError } from "#lib/errors";
 import type { AppContext, AppEnv, AuthInstance, AuthUser } from "#lib/router";
+import { API_KEY_PREFIX } from "#modules/api-key/service";
 import { sessionCaller, type Caller } from "@nymveil/core";
 
 export const AUTH_BASE_PATH = "/api/auth";
+export const MCP_PATH = "/mcp";
 
 export function isAuthPath(path: string): boolean {
   return path === AUTH_BASE_PATH || path.startsWith(`${AUTH_BASE_PATH}/`);
@@ -20,19 +22,35 @@ export interface ApiKeyAuthenticator {
   authenticate(key: string): Promise<RequestCaller | null>;
 }
 
+export interface ConnectedAppAuthenticator {
+  authenticate(headers: Headers, method: string): Promise<RequestCaller | null>;
+}
+
 export type CallerResolver = (c: AppContext) => Promise<RequestCaller | null>;
 
 /**
  * Resolves who is calling at most once per request: an API key from
  * `Authorization: Bearer`, otherwise the session cookie. A request that presents a key
- * never falls back to the cookie, so a bad key is always a 401.
+ * never falls back to the cookie, so a bad key is always a 401. Connected apps' OAuth
+ * tokens are read only on the MCP path, so they are worth nothing anywhere else.
  */
 export function createCallerResolver(
   auth: AuthInstance,
   apiKeys?: ApiKeyAuthenticator,
+  connectedApps?: ConnectedAppAuthenticator,
 ): CallerResolver {
   async function resolve(c: AppContext): Promise<RequestCaller | null> {
     const authorization = c.req.header("authorization");
+    if (
+      c.req.path === MCP_PATH &&
+      authorization &&
+      !authorization.startsWith(`Bearer ${API_KEY_PREFIX}`)
+    ) {
+      const result = (await connectedApps?.authenticate(c.req.raw.headers, c.req.method)) ?? null;
+      if (result)
+        c.get("log")?.set({ auth: { method: "oauth", clientId: result.caller.clientId } });
+      return result;
+    }
     if (authorization?.startsWith("Bearer ")) {
       const result = (await apiKeys?.authenticate(authorization.slice(7).trim())) ?? null;
       if (result)
@@ -55,8 +73,8 @@ export function createCallerResolver(
   };
 }
 
-// API keys never manage API keys, so a leaked key cannot mint more.
-const KEY_MANAGEMENT = /^\/api\/api-keys(\/|$)/;
+// API keys never manage what has access to the account, so a leaked key cannot mint more.
+const ACCESS_MANAGEMENT = /^\/api\/(api-keys|connected-apps)(\/|$)/;
 
 /** What an `own`-scoped key may reach: its identities, their mail, and what it needs to create one. */
 const OWN_SCOPE_ROUTES: readonly (readonly [method: string | null, path: RegExp])[] = [
@@ -69,7 +87,7 @@ const OWN_SCOPE_ROUTES: readonly (readonly [method: string | null, path: RegExp]
 ];
 
 export function isAllowedForApiKey(method: string, path: string, ownIdentitiesOnly: boolean) {
-  if (KEY_MANAGEMENT.test(path)) return false;
+  if (ACCESS_MANAGEMENT.test(path)) return false;
   if (!ownIdentitiesOnly) return true;
   return OWN_SCOPE_ROUTES.some(
     ([allowedMethod, pattern]) =>

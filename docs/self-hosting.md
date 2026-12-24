@@ -36,6 +36,10 @@ Store both encryption keys somewhere safe. Losing `DESTINATION_ENCRYPTION_KEY`
 makes every saved Discord and Telegram credential unreadable; losing
 `MESSAGE_ENCRYPTION_KEY` makes every stored message unreadable.
 
+Changing `BETTER_AUTH_SECRET` signs everyone out. It also encrypts the key that signs
+connected apps' tokens, so delete the rows of the `jwks` table when you change it;
+otherwise no app can connect.
+
 ## 2. Deploy
 
 ```bash

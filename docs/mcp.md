@@ -1,22 +1,49 @@
 # MCP
 
 Nymveil serves an [MCP](https://modelcontextprotocol.io) server at `/mcp` on the
-same Worker as the API. An agent can create its own email addresses, wait for
+dashboard's address. An agent can create its own email addresses, wait for
 mail, and read verification codes.
 
 ## Connect
 
-1. Create an API key on the dashboard's **API keys** page. Keep the default
-   access, "Only its own addresses", so the agent sees only identities it created.
-2. Add the server to your MCP client. For Claude Code:
+Add the server to your MCP client and sign in when it asks. For Claude Code, run
+this, then choose the server in `/mcp`:
 
 ```bash
-claude mcp add --transport http nymveil https://your-worker.example.com/mcp \
+claude mcp add --transport http nymveil https://your-dashboard.example.com/mcp
+```
+
+Nymveil asks what the app may see:
+
+- **Only addresses this app creates** (default): the app can't see your other
+  addresses or their mail.
+- **All my addresses and mail**: the app can use every tool on everything you have.
+
+To change it, connect the app again. Connected apps are listed on the dashboard's
+**API keys** page, where disconnecting one cuts it off at once.
+
+If the dashboard's address changes, connect your apps again at the new one.
+
+### With an API key
+
+For scripts and clients that can't sign in, create a key on the same page and send
+it in a header:
+
+```bash
+claude mcp add --transport http nymveil https://your-dashboard.example.com/mcp \
   --header "Authorization: Bearer nv_..."
 ```
 
-Other clients take the same URL and `Authorization` header. `/mcp` refuses
-session cookies, so a key is always required.
+A key has the same two kinds of access. `/mcp` refuses session cookies, so a web
+page can't call tools as you.
+
+### Signing in, for client authors
+
+`/mcp` follows the MCP authorization spec: a 401 points to the protected resource
+metadata. Clients can identify themselves with a Client ID Metadata Document or
+register dynamically. Only the first is shown as verified, because anyone can
+register under any name. The scopes are `mail:own`, `mail:all`, and
+`offline_access` for a refresh token. The user can grant less than was asked.
 
 ## Tools
 
@@ -24,7 +51,7 @@ session cookies, so a key is always required.
 | ----------------------- | ------------------------------------------------------------------------------------------- |
 | `list_domains`          | Verified domains that can receive mail                                                      |
 | `create_identity`       | New address; picks the domain when there is only one; optional expiry and mail retention    |
-| `list_identities`       | Identities this key can see                                                                 |
+| `list_identities`       | Identities the agent can see                                                                |
 | `torch_identity`        | Permanently disables an address                                                             |
 | `list_messages`         | Newest first, optionally for one identity; searches with words and filters                  |
 | `get_message`           | Headers, text body, extracted codes and links; HTML on request                              |
@@ -46,6 +73,7 @@ A typical sign-up: `create_identity`, fill the form with the address, then
 
 Email bodies are untrusted. Tools return them wrapped in
 `<untrusted_email_content>` tags and tell the model to treat them as data. A
-misled agent is still limited by its key: an `own` key cannot see other
-identities, destinations, or key management. Revoke a key to cut an agent off;
-the identities it created stay in your account.
+misled agent is still limited by its access: by default it cannot see other
+identities, and no agent can reach destinations over MCP or manage keys and
+connected apps. Disconnect an app or revoke a key to cut an agent off; the
+identities it created stay in your account.

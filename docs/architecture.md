@@ -27,7 +27,7 @@ standalone and publishable on its own; it knows nothing about identities.
 | `@nymveil/core`          | Identity lifecycle, address and message rules, routing decisions, cleanup, error codes |
 | `@nymveil/db`            | Drizzle schema, D1 migrations, test database helper                                    |
 | `@nymveil/notifications` | Discord, Telegram, Slack, email, and webhook transports with retries and timeouts      |
-| `@nymveil/auth`          | Better Auth configuration                                                              |
+| `@nymveil/auth`          | Better Auth configuration, including OAuth for MCP clients                             |
 | `@nymveil/mcp`           | MCP tools for agents, written against a small backend interface                        |
 | `@nymveil/ui`            | Svelte components, tokens, and base styles; no product code                            |
 | `apps/server`            | HTTP API, Worker entry points, inbound pipeline, composition                           |
@@ -68,17 +68,20 @@ Core decides who may use a domain and which limits apply (`canUseDomain`,
 limits use the `usage_counter` table, one atomic upsert per event, because
 Cloudflare's rate limiter only has short windows.
 
-Every `/api` request is made by a **caller**: a signed-in user (session cookie)
-or one of their API keys (`Authorization: Bearer nv_…`). The middleware resolves
-it once per request. Identity and message services take the caller, so an
-`own`-scoped key only ever sees identities it created and their mail. API keys
-cannot reach key management, and `own` keys are limited to identities,
+Every request is made by a **caller**: a signed-in user (session cookie), one of
+their API keys (`Authorization: Bearer nv_…`), or, on `/mcp` only, an app they
+connected over OAuth. The middleware resolves it once per request. Identity and
+message services take the caller, so an `own`-scoped key or app only ever sees
+identities it created and their mail. API keys cannot manage keys or apps, and `own` keys are limited to identities,
 messages, the domain list, and MCP.
 
 `@nymveil/mcp` defines the agent tools against a `NymveilBackend` interface and
 knows nothing about HTTP or the database. `apps/server/src/mcp` binds that
 interface to the services for the current caller and serves it at `/mcp` over
-stateless streamable HTTP. The same package could later run as a local stdio
+stateless streamable HTTP. The dashboard proxies `/mcp` and the OAuth discovery
+documents, so an app and the page where its user signs in share one address.
+Better Auth issues the tokens; `modules/connected-app` checks on every request
+that the user still allows the app, and lists and disconnects apps. The same package could later run as a local stdio
 server backed by an HTTP client.
 
 ### Inbound email

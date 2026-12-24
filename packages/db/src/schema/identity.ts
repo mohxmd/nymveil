@@ -8,6 +8,7 @@ import { apiKey } from "./api-key";
 import { user } from "./auth";
 import { domain } from "./domain";
 import { identityDestination } from "./identity-destination";
+import { oauthClient } from "./oauth";
 
 /** Torched rows are kept forever, so their address is never reused. */
 export const identity = sqliteTable(
@@ -30,6 +31,8 @@ export const identity = sqliteTable(
     torchedAt: integer({ mode: "timestamp_ms" }),
     // Cleared when the key is deleted; the identity stays in the user's account.
     createdByApiKeyId: text().references(() => apiKey.id, { onDelete: "set null" }),
+    // The connected app that created it, by OAuth client id.
+    createdByClientId: text().references(() => oauthClient.clientId, { onDelete: "set null" }),
     messageRetentionHours: integer().notNull().default(720),
     ...timestamps(),
   },
@@ -40,6 +43,7 @@ export const identity = sqliteTable(
     index("idx_identity_domain_id").on(table.domainId),
     index("idx_identity_status_expires_at").on(table.status, table.expiresAt),
     index("idx_identity_created_by_api_key_id").on(table.createdByApiKeyId),
+    index("idx_identity_created_by_client_id").on(table.createdByClientId),
     check("chk_identity_status", inList(table.status, identityStatuses)),
     check(
       "chk_identity_torched_at",

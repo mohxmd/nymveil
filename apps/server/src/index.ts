@@ -2,17 +2,21 @@ import { env, waitUntil } from "cloudflare:workers";
 import { initLogger } from "evlog";
 
 import { createAuth, socialProviders } from "@nymveil/auth";
+import { createMcpTokenReader } from "@nymveil/auth/mcp";
 import { createDb } from "@nymveil/db";
 import { createCloudflareSender, createEmails } from "@nymveil/email";
+import { safeFetch } from "@nymveil/notifications";
 
 import { createApp } from "./app";
 import { createTestNotifier, createWorkerEmailHandler } from "./inbound";
 import { createScheduledCleanupHandler } from "./jobs/cleanup";
 import { createCloudflareTxtResolver } from "./lib/dns";
+import { mcpAddress } from "./mcp";
 import { createAccountDeletion } from "./modules/account/deletion";
 import { createAccountEmails } from "./modules/account/emails";
 import { parseSocialProviders } from "./modules/account/social";
 import { createApiKeyService } from "./modules/api-key/service";
+import { createConnectedAppService } from "./modules/connected-app/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
 import { createDestinationService } from "./modules/destination/service";
 import { createDomainService } from "./modules/domain/service";
@@ -30,11 +34,16 @@ const emails = env.EMAIL_FROM
   ? createEmails(createCloudflareSender(env.EMAIL, env.EMAIL_FROM))
   : undefined;
 const social = parseSocialProviders(env);
+const mcpResource = mcpAddress(env.CORS_ORIGIN);
 const auth = createAuth({
   db,
   secret: env.BETTER_AUTH_SECRET,
   webOrigin: env.CORS_ORIGIN,
   social,
+  mcp: {
+    resource: mcpResource,
+    fetchClientMetadata: (url, init) => safeFetch(String(url), init),
+  },
   emails: emails && createAccountEmails(db, emails),
   runInBackground: waitUntil,
   beforeDeleteUser: createAccountDeletion({ db, messageBucket: env.MESSAGES }),
@@ -55,6 +64,9 @@ const app = createApp({
   remoteImagesRateLimiter: env.REMOTE_IMAGES_RATE_LIMITER,
 
   apiKeys: createApiKeyService(db),
+  connectedApps: createConnectedAppService(db, {
+    readToken: createMcpTokenReader(auth, mcpResource),
+  }),
   identities: createIdentityService(db, { sharedDomains }),
   domains: createDomainService(db, { resolveTxt: createCloudflareTxtResolver(), sharedDomains }),
   destinations: createDestinationService(db, {

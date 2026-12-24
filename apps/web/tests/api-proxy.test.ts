@@ -22,7 +22,6 @@ function createEvent(fetch: (input: RequestInfo | URL, init?: RequestInit) => Pr
   return {
     request,
     url: new URL(request.url),
-    params: { path: "auth/sign-in/email" },
     fetch,
   } as unknown as Parameters<typeof POST>[0];
 }

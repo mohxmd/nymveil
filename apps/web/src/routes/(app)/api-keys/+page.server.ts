@@ -3,16 +3,20 @@ import { message, superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 
 import { ApiRequestError, createApiClient, pathParams, unwrap } from "#lib/server/api/client.ts";
-import { PUBLIC_SERVER_URL } from "$app/env/public";
 
 import type { Actions, PageServerLoad } from "./$types";
 import { apiKeySchema } from "./schema";
 
 export const load: PageServerLoad = async (event) => {
-  const { apiKeys } = await unwrap(createApiClient(event)["api-keys"].$get());
+  const api = createApiClient(event);
+  const [{ apiKeys }, { connectedApps }] = await Promise.all([
+    unwrap(api["api-keys"].$get()),
+    unwrap(api["connected-apps"].$get()),
+  ]);
   return {
     apiKeys,
-    mcpUrl: new URL("/mcp", PUBLIC_SERVER_URL).href,
+    connectedApps,
+    mcpUrl: new URL("/mcp", event.url).href,
     form: await superValidate(zod4(apiKeySchema)),
   };
 };
@@ -33,6 +37,21 @@ export const actions: Actions = {
     } catch (cause) {
       if (!(cause instanceof ApiRequestError)) throw cause;
       return message(form, cause.message, { status: 400 });
+    }
+  },
+
+  disconnect: async (event) => {
+    const appId = String((await event.request.formData()).get("id"));
+
+    try {
+      await unwrap(
+        createApiClient(event)["connected-apps"][":appId"].$delete({
+          param: pathParams({ appId }),
+        }),
+      );
+    } catch (cause) {
+      if (!(cause instanceof ApiRequestError)) throw cause;
+      return fail(cause.status, { message: cause.message });
     }
   },
 
