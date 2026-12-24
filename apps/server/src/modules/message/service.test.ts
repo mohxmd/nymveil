@@ -206,6 +206,33 @@ describe("message service", () => {
     expect(await search(" ")).toHaveLength(2);
   });
 
+  test("narrows a search with filters", async () => {
+    const context = await createContext();
+    const caller = sessionCaller("user-1");
+    await context.addMessage("old", { createdAt: new Date("2026-11-01T00:00:00.000Z") });
+    await context.addMessage("new", { identityId: "identity-2" });
+    await context.addMessage("foreign", { userId: "user-2", identityId: "identity-3" });
+    await context.db
+      .update(message)
+      .set({ fromAddress: "hi@news.test", subject: null, attachmentCount: 0 })
+      .where(eq(message.id, "new"));
+    await context.service.update(caller, "old", { read: true });
+    const search = async (q: string) =>
+      (await context.service.list(caller, { q, limit: 10 })).messages.map((row) => row.id);
+
+    expect(await search("from:NEWS")).toEqual(["new"]);
+    expect(await search("to:identity-2@")).toEqual(["new"]);
+    expect(await search("to:identity-3")).toEqual([]);
+    expect(await search('subject:"your order"')).toEqual(["old"]);
+    expect(await search("is:unread")).toEqual(["new"]);
+    expect(await search("is:read")).toEqual(["old"]);
+    expect(await search("has:attachment")).toEqual(["old"]);
+    expect(await search("after:2026-11-01")).toEqual(["new", "old"]);
+    expect(await search("before:2026-11-01")).toEqual([]);
+    expect(await search("before:2026-11-02 order")).toEqual(["old"]);
+    expect(await search("from:news has:attachment")).toEqual([]);
+  });
+
   test("an own-scoped key sees only mail for identities it created", async () => {
     const context = await createContext();
     await context.db.insert(apiKey).values({

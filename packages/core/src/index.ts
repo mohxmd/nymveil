@@ -1,5 +1,6 @@
 export * from "./cleanup";
 export * from "./errors";
+export * from "./message-search";
 export * from "./messages";
 export * from "./quotas";
 export * from "./routing";

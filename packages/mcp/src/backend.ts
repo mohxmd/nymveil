@@ -23,6 +23,8 @@ export interface NymveilBackend {
   torchIdentity(identityId: string): Promise<IdentityRecord>;
   listMessages(input: {
     identityId?: string;
+    /** Words and filters, as `parseMessageSearch` in core reads them. */
+    q?: string;
     cursor?: string;
     limit: number;
   }): Promise<{ messages: MessageRecord[]; nextCursor: string | null }>;

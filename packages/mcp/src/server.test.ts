@@ -221,6 +221,21 @@ describe("nymveil MCP server", () => {
     expect(json()).toMatchObject({ message: { id: "new" } });
   });
 
+  test("passes a search on to the backend", async () => {
+    let received: unknown;
+    const { call } = await connect({
+      listMessages: async (input) => {
+        received = input;
+        return { messages: [message("found", start)], nextCursor: null };
+      },
+    });
+
+    const { json } = await call("list_messages", { query: "from:github is:unread" });
+
+    expect(received).toEqual({ q: "from:github is:unread", limit: 20 });
+    expect(json()).toMatchObject({ messages: [{ id: "found" }] });
+  });
+
   test("gives up after the timeout", async () => {
     let polls = 0;
     const { call } = await connect({

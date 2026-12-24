@@ -31,6 +31,8 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Message storage: metadata in the database, the raw message encrypted in
   R2, kept 30 days; every identity routes to a system-managed inbox by default
 - ✅ Messages API: list, read, mark read, delete
+- ✅ Search with filters (`from:`, `is:unread`, `has:attachment`, dates) in the
+  dashboard, API and MCP
 - ✅ HTML sanitized on the server: scripts, forms, and event handlers removed;
   remote images and trackers blocked by default; inline images kept
 - ✅ Unified inbox in the dashboard, rendering HTML in a sandboxed iframe with
@@ -82,6 +84,7 @@ limits are designed before its features.
 
 ## Later
 
+- AI features in the dashboard
 - Teams and shared domains
 - More notification providers (Slack, email forwarding)
 - Hosted plans and billing

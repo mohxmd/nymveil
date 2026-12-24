@@ -26,11 +26,15 @@ session cookies, so a key is always required.
 | `create_identity`       | New address; picks the domain when there is only one; optional expiry and mail retention    |
 | `list_identities`       | Identities this key can see                                                                 |
 | `torch_identity`        | Permanently disables an address                                                             |
-| `list_messages`         | Newest first, optionally for one identity                                                   |
+| `list_messages`         | Newest first, optionally for one identity; searches with words and filters                  |
 | `get_message`           | Headers, text body, extracted codes and links; HTML on request                              |
 | `get_attachment`        | One attachment: images as images, text as untrusted text, other files as a blob; up to 1 MB |
 | `wait_for_message`      | Waits up to 60 seconds for new mail                                                         |
 | `get_verification_code` | The latest code or verification link, optionally waiting for it to arrive                   |
+
+`list_messages` takes the same search as the inbox: words from the sender, subject
+and first lines, plus `from:`, `to:`, `subject:`, `is:unread`, `is:read`,
+`has:attachment`, `after:2026-12-01` and `before:2026-12-24` (UTC).
 
 Mail to identities an agent creates is deleted after 24 hours unless
 `messageRetentionHours` says otherwise (up to 720).

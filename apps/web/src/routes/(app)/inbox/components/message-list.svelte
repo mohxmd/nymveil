@@ -117,7 +117,10 @@
         {#if search}No matches{:else if unreadOnly}No unread messages{:else}No messages yet{/if}
       </Empty.Title>
       {#if search}
-        <Empty.Description>Search looks at the sender, subject and first lines.</Empty.Description>
+        <Empty.Description>
+          Search looks at the sender, subject and first lines. Narrow it with from:github,
+          to:shop, is:unread, has:attachment or after:2026-12-01.
+        </Empty.Description>
       {:else if !unreadOnly}
         <Empty.Description>
           {identityId

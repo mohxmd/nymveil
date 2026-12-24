@@ -1,4 +1,18 @@
-import { and, count, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  or,
+  sql,
+  type SQLWrapper,
+} from "drizzle-orm";
 import PostalMime, { type Attachment, type Email } from "postal-mime";
 
 import {
@@ -15,6 +29,7 @@ import {
   extractVerificationDetails,
   normalizeRequiredId,
   NymveilError,
+  parseMessageSearch,
   type Caller,
   type MessageContent,
   type MessageRecord,
@@ -67,13 +82,9 @@ function decodeCursor(cursor: string): { createdAt: Date; id: string } {
   throw invalidCursor();
 }
 
-/** Matches rows that contain every word. Not `LIKE`: D1 caps its patterns at 50 bytes. */
-function containsWords(search: string) {
-  const text = sql`lower(${message.fromAddress} || ' ' || coalesce(${message.subject}, '') || ' ' || coalesce(${message.preview}, ''))`;
-  return search
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => sql`instr(${text}, lower(${word})) > 0`);
+/** Case-insensitive. Not `LIKE`: D1 caps its patterns at 50 bytes. */
+function contains(text: SQLWrapper, value: string) {
+  return sql`instr(lower(${text}), lower(${value})) > 0`;
 }
 
 function attachmentBytes(attachment: Attachment): Uint8Array {
@@ -125,6 +136,40 @@ export function createMessageService(db: Database, options: MessageServiceOption
       );
     }
     return conditions;
+  }
+
+  function matchesSearch(caller: Caller, input: string) {
+    const search = parseMessageSearch(input);
+    const text = sql`${message.fromAddress} || ' ' || coalesce(${message.subject}, '') || ' ' || coalesce(${message.preview}, '')`;
+
+    return [
+      ...search.words.map((word) => contains(text, word)),
+      ...search.from.map((value) => contains(message.fromAddress, value)),
+      ...search.subject.map((value) => contains(sql`coalesce(${message.subject}, '')`, value)),
+      // The identity that received the mail: the `To` header is whatever the sender wrote.
+      search.to.length > 0
+        ? inArray(
+            message.identityId,
+            db
+              .select({ id: identity.id })
+              .from(identity)
+              .where(
+                and(
+                  ...identitiesVisibleTo(caller),
+                  ...search.to.map((value) => contains(identity.address, value)),
+                ),
+              ),
+          )
+        : undefined,
+      search.unread === null
+        ? undefined
+        : search.unread
+          ? isNull(message.readAt)
+          : isNotNull(message.readAt),
+      search.hasAttachment ? gt(message.attachmentCount, 0) : undefined,
+      search.after ? gte(message.createdAt, search.after) : undefined,
+      search.before ? lt(message.createdAt, search.before) : undefined,
+    ];
   }
 
   async function getOwned(caller: Caller, messageId: string): Promise<MessageRecord> {
@@ -193,7 +238,7 @@ export function createMessageService(db: Database, options: MessageServiceOption
             ...visibleTo(caller),
             query.identityId ? eq(message.identityId, query.identityId) : undefined,
             query.unread ? isNull(message.readAt) : undefined,
-            ...containsWords(query.q ?? ""),
+            ...matchesSearch(caller, query.q ?? ""),
             after
               ? or(
                   lt(message.createdAt, after.createdAt),

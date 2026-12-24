@@ -103,7 +103,7 @@ export const MessageModel = {
       .openapi({
         param: { name: "q", in: "query" },
         description:
-          "Returns messages whose sender, subject, and preview contain every word. Bodies are encrypted and not searched.",
+          'Returns messages whose sender, subject, and preview contain every word. Bodies are encrypted and not searched. Filters: `from:`, `to:`, `subject:`, `is:read`, `is:unread`, `has:attachment`, `after:2026-12-01` and `before:2026-12-24` (UTC). Quote phrases: `subject:"your order"`.',
       }),
     cursor: z
       .string()

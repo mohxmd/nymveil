@@ -7,6 +7,7 @@ import { formatMessageSummary, json, untrusted } from "../format";
 import { run, type ToolContext } from "./context";
 
 const MAX_WAIT_SECONDS = 60;
+const MAX_SEARCH_LENGTH = 100;
 const POLL_PAGE_SIZE = 10;
 /** Without an explicit `after`, codes older than this are treated as stale. */
 const DEFAULT_CODE_WINDOW_MS = 15 * 60_000;
@@ -67,17 +68,24 @@ export function registerMessageTools(server: McpServer, ctx: ToolContext): void 
     "list_messages",
     {
       title: "List messages",
-      description: "List received messages, newest first, optionally for one identity.",
+      description: "List or search received messages, newest first, optionally for one identity.",
       inputSchema: z.object({
         identityId: z.string().min(1).optional(),
+        query: z
+          .string()
+          .max(MAX_SEARCH_LENGTH)
+          .optional()
+          .describe(
+            'Words to find in the sender, subject and first lines, not the full body. Filters: from:, to:, subject:, is:unread, is:read, has:attachment, after:2026-12-01, before:2026-12-24 (UTC). Example: from:github subject:"your code"',
+          ),
         limit: z.number().int().min(1).max(50).default(20),
         cursor: z.string().optional().describe("nextCursor from a previous call."),
       }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    ({ identityId, limit, cursor }) =>
+    ({ identityId, query, limit, cursor }) =>
       run(async () => {
-        const page = await ctx.backend.listMessages({ identityId, limit, cursor });
+        const page = await ctx.backend.listMessages({ identityId, q: query, limit, cursor });
         return json({
           messages: page.messages.map(formatMessageSummary),
           nextCursor: page.nextCursor,
