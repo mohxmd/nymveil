@@ -52,7 +52,7 @@
     "rolldown": "1.2.0",
     "typescript": "catalog:",
     "varlock": "catalog:",
-    "vite-plus": "0.2.6"
+    "vite-plus": "1.11.1"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@0.2.6"
