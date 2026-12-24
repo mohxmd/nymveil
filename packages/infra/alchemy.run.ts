@@ -9,6 +9,11 @@ import * as Redacted from "effect/Redacted";
 // ignore the deployed PUBLIC_SERVER_URL that Alchemy passes them.
 delete process.env.__VARLOCK_ENV;
 
+// The website has no Worker code to give bindings to, so its build reads this from the environment.
+process.env.PUBLIC_DASHBOARD_URL = process.env.CORS_ORIGIN;
+
+const siteUrl = process.env.PUBLIC_SITE_URL ? new URL(process.env.PUBLIC_SITE_URL) : undefined;
+
 const optionalSecret = (name: string) =>
   Config.redacted(name).pipe(Config.withDefault(Redacted.make("")));
 
@@ -129,9 +134,21 @@ export default Alchemy.Stack(
       },
     });
 
+    const siteWorker = siteUrl
+      ? yield* Cloudflare.Website.StaticSite("site", {
+          cwd: "../../apps/docs",
+          domain: siteUrl.hostname.endsWith(".workers.dev") ? undefined : siteUrl.hostname,
+          command: "bun run build",
+          memo: false,
+          outdir: "dist",
+          assets: { notFoundHandling: "404-page" },
+        })
+      : undefined;
+
     return {
       web: webWorker.url,
       server: serverWorker.url,
+      site: siteWorker?.url,
     };
   }),
 );

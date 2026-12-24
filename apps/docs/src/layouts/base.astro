@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { title, description, solidHeader } = Astro.props;
-const path = Astro.url.pathname.replace(/\.html$/, "");
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/^\/index$/, "/");
 const url = new URL(path, Astro.site).href;
 
 // Astro doesn't hash inline scripts for the CSP.
@@ -33,7 +33,11 @@ Astro.csp?.insertScriptHash(`sha256-${createHash("sha256").update(themeScript).d
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={new URL("/share.jpg", Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Nymveil: email addresses for you and your AI agents" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline set:html={themeScript} />
     <slot name="head" />
