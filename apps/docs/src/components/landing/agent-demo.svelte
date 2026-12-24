@@ -12,7 +12,6 @@
   let step = $state(0);
   let timer: ReturnType<typeof setInterval> | undefined;
 
-  // Plays once and stops, so nothing keeps moving while people read.
   onMount(() => {
     if (prefersReducedMotion.current) {
       step = lastStep;
@@ -30,7 +29,6 @@
     step = index;
   }
 
-  // Later steps keep their space, so the demo never changes height.
   const from = (index: number) => [
     "transition-opacity duration-200 motion-reduce:transition-none",
     step < index && "invisible opacity-0",

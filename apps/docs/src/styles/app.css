@@ -16,12 +16,10 @@
   }
 }
 
-/* The shared page width, so the menu, sections, and footer line up. */
 @utility page-width {
   @apply mx-auto w-full max-w-400 px-4 sm:px-14 lg:px-20;
 }
 
-/* Bright marks on the four corners of a box. The mask hides the rest of the border. */
 @utility corner-marks {
   position: relative;
 
@@ -43,7 +41,6 @@
   }
 }
 
-/* Add a mask to fade the lines out. */
 @utility grid-lines {
   background-image:
     linear-gradient(to right, var(--border) 1px, transparent 1px),
@@ -51,7 +48,6 @@
   background-size: var(--grid-size, 30px) var(--grid-size, 30px);
 }
 
-/* The teal of the footer photo, and the purple the theme already uses. */
 @utility hero-glow {
   --strength: 24%;
   background-image:

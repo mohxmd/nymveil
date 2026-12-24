@@ -9,9 +9,11 @@ const { handle: evlogHandle, handleError } = createEvlogHooks();
 
 // The content security policy is in vite.config.ts, where SvelteKit adds nonces to it.
 const securityHeaders = {
+  "permissions-policy": "camera=(), geolocation=(), microphone=()",
   "referrer-policy": "same-origin",
   "strict-transport-security": "max-age=31536000",
   "x-content-type-options": "nosniff",
+  "x-robots-tag": "noindex",
 };
 
 export const securityHeadersHandle: Handle = async ({ event, resolve }) => {

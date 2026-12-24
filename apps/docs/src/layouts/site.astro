@@ -1,7 +1,11 @@
 ---
+import { createHash } from "node:crypto";
+
 import "#styles/app.css";
 import Footer from "#components/footer.astro";
 import Header from "#components/header.astro";
+
+import themeScript from "./theme.js?raw";
 
 interface Props {
   title: string;
@@ -9,6 +13,10 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+// Astro doesn't hash inline scripts for the CSP.
+Astro.csp?.insertScriptHash(`sha256-${createHash("sha256").update(themeScript).digest("base64")}`);
 ---
 
 <!doctype html>
@@ -18,19 +26,15 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nymveil" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script is:inline>
-      // Follows the system theme. Inline, so it applies before the first paint.
-      {
-        const dark = matchMedia("(prefers-color-scheme: dark)");
-        const apply = () => {
-          document.documentElement.classList.toggle("dark", dark.matches);
-          document.documentElement.style.colorScheme = dark.matches ? "dark" : "light";
-        };
-        apply();
-        dark.addEventListener("change", apply);
-      }
-    </script>
+    <script is:inline set:html={themeScript} />
   </head>
   <body class="flex min-h-svh flex-col">
     <a
