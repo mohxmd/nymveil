@@ -1,0 +1,62 @@
+---
+import { markdownPath, type DocsPage } from "#docs/pages.ts";
+import { repositoryUrl } from "#links.ts";
+import { buttonVariants } from "@nymveil/ui/button";
+
+import CopyIcon from "./copy-icon.astro";
+
+interface Props {
+  page: DocsPage;
+}
+
+const { page } = Astro.props;
+const linkClass = buttonVariants({ variant: "ghost", size: "sm" });
+---
+
+<div class="mt-5 flex flex-wrap items-center gap-1 border-b pb-5">
+  <button
+    type="button"
+    data-copy-page={markdownPath(page)}
+    class={buttonVariants({ variant: "secondary", size: "sm" })}
+  >
+    <CopyIcon />
+    Copy as Markdown
+  </button>
+  <a href={markdownPath(page)} class={linkClass}>
+    View Markdown
+  </a>
+  <a href={`${repositoryUrl}/edit/main/apps/docs/src/content/docs/${page.id}.md`} class={linkClass}>
+    Edit on GitHub
+  </a>
+</div>
+
+<template data-copy-code>
+  <button
+    type="button"
+    aria-label="Copy code"
+    class={buttonVariants({
+      variant: "ghost",
+      size: "icon-sm",
+      class: "absolute top-1.5 right-1.5 bg-card",
+    })}
+  >
+    <CopyIcon />
+  </button>
+</template>
+
+<script>
+  import { copyFromButton } from "#docs/copy.ts";
+
+  const button = document.querySelector<HTMLElement>("[data-copy-page]");
+  const path = button?.dataset.copyPage;
+
+  if (button && path) {
+    button.addEventListener("click", () =>
+      copyFromButton(button, async () => {
+        const response = await fetch(path);
+        if (!response.ok) throw new Error(`Couldn't load ${path}`);
+        return response.text();
+      }),
+    );
+  }
+</script>

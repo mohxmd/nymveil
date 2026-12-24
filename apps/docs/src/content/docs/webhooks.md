@@ -1,4 +1,7 @@
-# Webhooks
+---
+title: Webhooks
+description: Send a signed request to your own app each time mail arrives.
+---
 
 A webhook destination sends a signed `POST` to your HTTPS endpoint each time an
 identity attached to it receives mail. It follows the
@@ -7,19 +10,25 @@ libraries can verify the requests.
 
 ## Create one
 
+In the dashboard, open **Destinations → Add destination** and choose **Webhook**. You get
+a signing secret (`whsec_...`) that is shown only once. Then open an address under
+**Identities** and turn the destination on under **Where its mail goes**.
+
+With the API, use a key that has access to everything:
+
 ```bash
-curl -X POST https://your-worker.example.com/api/destinations \
-  -H "Content-Type: application/json" --cookie "..." \
+curl -X POST https://app.example.com/api/destinations \
+  -H "Authorization: Bearer nv_..." \
+  -H "Content-Type: application/json" \
   -d '{"provider":"webhook","label":"My app","config":{"url":"https://example.com/hooks/nymveil"}}'
 ```
 
-The response includes `signingSecret` (`whsec_...`). It is shown only once.
-Then attach the destination to identities with
+The response includes `signingSecret`. Attach the destination to an address with
 `PUT /api/identities/{identityId}/destinations/{destinationId}`.
 
-If the secret leaks, rotate it with
-`POST /api/destinations/{destinationId}/signing-secret`. The old secret stops
-working immediately.
+If the secret leaks, get a new one from the destination's menu, or with
+`POST /api/destinations/{destinationId}/signing-secret`. The old secret stops working
+immediately.
 
 ## Payload
 
@@ -28,7 +37,7 @@ working immediately.
   "type": "message.received",
   "timestamp": "2026-12-22T10:00:00.000Z",
   "data": {
-    "identity": { "id": "...", "address": "shop-k2x9@example.com", "label": "Shop" },
+    "identity": { "id": "...", "address": "k2x9m4q7pa@example.com", "label": "Shop" },
     "message": {
       "from": "orders@shop.test",
       "subject": "Your order",

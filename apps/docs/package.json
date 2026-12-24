@@ -10,7 +10,8 @@
     "build": "astro build",
     "check-types": "astro check",
     "dev": "astro dev",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "bun test ./src"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -19,11 +20,14 @@
     "@nymveil/ui": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
+    "minisearch": "^7.3.0",
     "svelte": "catalog:",
     "tailwindcss": "catalog:"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@tailwindcss/typography": "^0.5.20",
+    "@types/bun": "^1.4.0",
     "simple-icons": "^16.41.0",
     "typescript": "catalog:"
   }

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@nymveil/ui/styles.css";
+@plugin "@tailwindcss/typography";
 
 @theme {
   --animate-glitch: glitch 0.6s ease-in-out;
@@ -64,5 +65,52 @@
 
   @variant dark {
     --strength: 38%;
+  }
+}
+
+@utility docs-prose {
+  @apply prose max-w-none wrap-break-word;
+
+  --tw-prose-body: var(--muted-foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-links: var(--foreground);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--muted-foreground);
+  --tw-prose-hr: var(--border);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+
+  & :is(h2, h3) {
+    @apply scroll-mt-32 font-semibold tracking-tight md:scroll-mt-20;
+  }
+
+  & a {
+    @apply rounded-sm underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring/60;
+  }
+
+  & :not(pre) > code {
+    @apply rounded-sm bg-secondary px-1 py-0.5 font-medium before:content-none after:content-none;
+  }
+
+  & pre {
+    @apply rounded-lg border bg-card py-3 pr-12 text-[13px] leading-relaxed;
+  }
+
+  & .astro-code span {
+    color: var(--shiki-light);
+
+    @variant dark {
+      color: var(--shiki-dark);
+    }
+  }
+
+  & table {
+    @apply block overflow-x-auto;
+  }
+
+  & th {
+    @apply whitespace-nowrap;
   }
 }

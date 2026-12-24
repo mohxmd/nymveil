@@ -5,18 +5,20 @@ export interface SiteLink {
   href: string;
 }
 
+export const siteDescription =
+  "Email addresses for you and your AI agents. Give every service its own address, read the mail in one inbox, and turn any address off.";
+
 export const repositoryUrl = "https://github.com/mohxmd/nymveil";
 export const signInUrl = new URL("/login", PUBLIC_DASHBOARD_URL).href;
 export const registerUrl = new URL("/register", PUBLIC_DASHBOARD_URL).href;
 
-const guide = (name: string) => `${repositoryUrl}/blob/main/docs/${name}.md`;
-
-export const agentGuideUrl = guide("mcp");
-export const selfHostingGuideUrl = guide("self-hosting");
+export const agentGuideUrl = "/docs/connect-an-agent";
+export const selfHostingGuideUrl = "/docs/self-hosting";
 
 export const menuLinks: SiteLink[] = [
+  { label: "Docs", href: "/docs" },
   { label: "Agents", href: agentGuideUrl },
-  { label: "Webhooks", href: guide("webhooks") },
+  { label: "API", href: "/docs/api" },
   { label: "Self-hosting", href: selfHostingGuideUrl },
 ];
 
@@ -26,14 +28,15 @@ export const footerSections: { title: string; links: SiteLink[] }[] = [
     links: [
       { label: "Create an account", href: registerUrl },
       { label: "Sign in", href: signInUrl },
-      { label: "Roadmap", href: guide("roadmap") },
+      { label: "Roadmap", href: `${repositoryUrl}/blob/main/docs/roadmap.md` },
     ],
   },
   {
     title: "Guides",
     links: [
+      { label: "Get started", href: "/docs" },
       { label: "Connect an agent", href: agentGuideUrl },
-      { label: "Webhooks", href: guide("webhooks") },
+      { label: "Webhooks", href: "/docs/webhooks" },
       { label: "Self-hosting", href: selfHostingGuideUrl },
     ],
   },

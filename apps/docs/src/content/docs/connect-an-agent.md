@@ -1,4 +1,7 @@
-# MCP
+---
+title: Connect an agent
+description: Let Claude, Cursor or any other MCP client create addresses and read codes.
+---
 
 Nymveil serves an [MCP](https://modelcontextprotocol.io) server at `/mcp` on the
 dashboard's address. An agent can create its own email addresses, wait for
@@ -10,7 +13,7 @@ Add the server to your MCP client and sign in when it asks. For Claude Code, run
 this, then choose the server in `/mcp`:
 
 ```bash
-claude mcp add --transport http nymveil https://your-dashboard.example.com/mcp
+claude mcp add --transport http nymveil https://app.example.com/mcp
 ```
 
 Nymveil asks what the app may see:
@@ -30,7 +33,7 @@ For scripts and clients that can't sign in, create a key under
 **Settings → API keys** and send it in a header:
 
 ```bash
-claude mcp add --transport http nymveil https://your-dashboard.example.com/mcp \
+claude mcp add --transport http nymveil https://app.example.com/mcp \
   --header "Authorization: Bearer nv_..."
 ```
 

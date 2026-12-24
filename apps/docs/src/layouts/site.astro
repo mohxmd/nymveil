@@ -1,52 +1,17 @@
 ---
-import { createHash } from "node:crypto";
-
-import "#styles/app.css";
 import Footer from "#components/footer.astro";
-import Header from "#components/header.astro";
 
-import themeScript from "./theme.js?raw";
+import BaseLayout from "./base.astro";
 
 interface Props {
   title: string;
   description: string;
 }
-
-const { title, description } = Astro.props;
-const url = new URL(Astro.url.pathname, Astro.site).href;
-
-// Astro doesn't hash inline scripts for the CSP.
-Astro.csp?.insertScriptHash(`sha256-${createHash("sha256").update(themeScript).digest("base64")}`);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={url} />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Nymveil" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={url} />
-    <meta name="twitter:card" content="summary" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script is:inline set:html={themeScript} />
-  </head>
-  <body class="flex min-h-svh flex-col">
-    <a
-      href="#content"
-      class="sr-only z-50 rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
-    >
-      Skip to content
-    </a>
-    <Header />
-    <main id="content" class="flex-1">
-      <slot />
-    </main>
-    <Footer />
-  </body>
-</html>
+<BaseLayout {...Astro.props}>
+  <main id="content" class="flex-1">
+    <slot />
+  </main>
+  <Footer />
+</BaseLayout>

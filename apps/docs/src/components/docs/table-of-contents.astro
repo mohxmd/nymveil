@@ -1,0 +1,65 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+<aside class="hidden w-52 shrink-0 xl:block">
+  {headings.length > 1 && (
+    <nav
+      aria-labelledby="toc-title"
+      class="sticky top-22 max-h-[calc(100dvh-7rem)] overflow-y-auto text-sm"
+    >
+      <h2 id="toc-title" class="mb-3 font-medium">
+        On this page
+      </h2>
+      <ul class="border-l">
+        {headings.map(({ slug, text, depth }) => (
+          <li>
+            <a
+              data-toc-link
+              href={`#${slug}`}
+              class:list={[
+                "-ml-px block border-l border-transparent py-1 pr-2 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset aria-[current]:border-foreground aria-[current]:text-foreground",
+                depth > 2 ? "pl-7" : "pl-4",
+              ]}
+            >
+              {text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+</aside>
+
+<script>
+  const items = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")].flatMap(
+    (link) => {
+      const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      return heading ? [{ link, heading }] : [];
+    },
+  );
+
+  function markCurrent() {
+    const atEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
+    const current =
+      atEnd && window.scrollY > 0
+        ? items.at(-1)
+        : items.findLast(({ heading }) => heading.getBoundingClientRect().top < 120);
+
+    for (const item of items) {
+      if (item === current) item.link.setAttribute("aria-current", "location");
+      else item.link.removeAttribute("aria-current");
+    }
+  }
+
+  if (items.length > 0) {
+    markCurrent();
+    window.addEventListener("scroll", markCurrent, { passive: true });
+  }
+</script>

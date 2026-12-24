@@ -75,7 +75,7 @@ bun run dev   # API, dashboard, and a local D1 database with migrations applied
 
 The [contributing guide](./CONTRIBUTING.md) covers secrets, tests, and the full
 development workflow. To run your own instance, follow
-[self-hosting](./docs/self-hosting.md).
+[self-hosting](./apps/docs/src/content/docs/self-hosting.md).
 
 ## Contributing
 

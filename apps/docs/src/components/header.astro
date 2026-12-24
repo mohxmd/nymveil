@@ -7,11 +7,23 @@ import { buttonVariants } from "@nymveil/ui/button";
 import BrandIcon from "./brand-icon.astro";
 import Logo from "./logo.astro";
 import MobileMenu from "./mobile-menu.svelte";
+
+interface Props {
+  path: string;
+  solid?: boolean;
+}
+
+const { path, solid = false } = Astro.props;
 ---
 
 <header
-  data-site-header
-  class="sticky top-0 z-40 border-b border-transparent transition-colors duration-200 data-scrolled:border-border data-scrolled:bg-background"
+  data-site-header={solid ? undefined : ""}
+  class:list={[
+    "sticky top-0 z-40 border-b",
+    solid
+      ? "bg-background"
+      : "border-transparent transition-colors duration-200 data-scrolled:border-border data-scrolled:bg-background",
+  ]}
 >
   <div class="page-width flex h-14 items-center gap-4">
     <Logo />
@@ -20,7 +32,12 @@ import MobileMenu from "./mobile-menu.svelte";
       {menuLinks.map(({ label, href }) => (
         <a
           href={href}
-          class={buttonVariants({ variant: "ghost", size: "sm", class: "text-sm font-medium" })}
+          aria-current={href === path ? "page" : undefined}
+          class={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            class: "text-sm font-medium aria-[current]:text-foreground",
+          })}
         >
           {label}
         </a>

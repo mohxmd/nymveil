@@ -1,0 +1,26 @@
+---
+import Sidebar from "#components/docs/sidebar.astro";
+import type { DocsPage } from "#docs/pages.ts";
+
+import BaseLayout from "./base.astro";
+
+interface Props {
+  page: DocsPage;
+}
+
+const { page } = Astro.props;
+---
+
+<BaseLayout
+  title={`${page.data.title} · Nymveil docs`}
+  description={page.data.description}
+  solidHeader
+>
+  <slot name="head" slot="head" />
+  <div class="flex flex-1 flex-col md:flex-row md:items-start">
+    <Sidebar page={page} />
+    <main id="content" class="min-w-0 flex-1">
+      <slot />
+    </main>
+  </div>
+</BaseLayout>

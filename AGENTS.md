@@ -27,7 +27,7 @@ apps/server/src/
   lib/          Helpers with no domain knowledge (crypto, streams, errors)
   middleware/   Auth and rate limiting
 apps/web/       SvelteKit dashboard; read docs/web.md before adding a screen
-apps/docs/      Astro website: landing page and user docs
+apps/docs/      Astro website: landing page and user docs (src/content/docs)
 packages/
   core/         Domain rules. No framework, database, or provider imports
   db/           Drizzle schema, migrations, createTestDb()

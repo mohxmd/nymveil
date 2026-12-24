@@ -1,0 +1,31 @@
+---
+import ChevronLeftIcon from "@lucide/svelte/icons/chevron-left";
+import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
+
+import { docsPages, docsPath, type DocsPage } from "#docs/pages.ts";
+
+interface Props {
+  page: DocsPage;
+}
+
+const index = docsPages.findIndex(({ id }) => id === Astro.props.page.id);
+const previous = docsPages[index - 1];
+const next = docsPages[index + 1];
+const linkClass =
+  "flex items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm font-medium outline-none hover:bg-interactive-hover focus-visible:ring-2 focus-visible:ring-ring/60 [&_svg]:size-4 [&_svg]:text-muted-foreground";
+---
+
+<nav aria-label="More pages" class="mt-12 grid grid-cols-1 gap-3 border-t pt-6 sm:grid-cols-2">
+  {previous && (
+    <a href={docsPath(previous)} rel="prev" class={linkClass}>
+      <ChevronLeftIcon aria-hidden="true" />
+      {previous.data.title}
+    </a>
+  )}
+  {next && (
+    <a href={docsPath(next)} rel="next" class={`${linkClass} justify-end sm:col-start-2`}>
+      {next.data.title}
+      <ChevronRightIcon aria-hidden="true" />
+    </a>
+  )}
+</nav>

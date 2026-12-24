@@ -1,4 +1,7 @@
-# Self-hosting
+---
+title: Self-hosting
+description: Run Nymveil in your own Cloudflare account.
+---
 
 Nymveil deploys to your own Cloudflare account with the Alchemy stack in
 `packages/infra/alchemy.run.ts`. One deploy creates the API Worker, the
@@ -100,7 +103,7 @@ Both send email, so they stay off until you set a sending address:
    again.
 
 To send through another provider, add it to
-[`@nymveil/email`](../packages/email/README.md) and use it in `apps/server/src/index.ts`.
+[`@nymveil/email`](https://github.com/mohxmd/nymveil/blob/main/packages/email/README.md) and use it in `apps/server/src/index.ts`.
 
 ## 3. Route email to Nymveil
 

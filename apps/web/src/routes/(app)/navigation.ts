@@ -73,7 +73,7 @@ export const settings: NavigationItem = {
 export const help: NavigationItem[] = [
   {
     title: "Docs",
-    href: "https://github.com/mohxmd/nymveil/tree/main/docs",
+    href: "https://github.com/mohxmd/nymveil/tree/main/apps/docs/src/content/docs",
     icon: BookOpenIcon,
     external: true,
   },

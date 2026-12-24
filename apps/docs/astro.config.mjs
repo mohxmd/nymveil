@@ -7,8 +7,16 @@ import { defineConfig, envField } from "astro/config";
 
 export default defineConfig({
   site: process.env.PUBLIC_SITE_URL || "http://localhost:4321",
+  trailingSlash: "never",
+  build: { format: "file" },
   integrations: [sitemap(), svelte()],
   vite: { plugins: [tailwindcss()] },
+  markdown: {
+    shikiConfig: {
+      themes: { light: "github-light-high-contrast", dark: "github-dark-default" },
+      defaultColor: false,
+    },
+  },
   security: {
     csp: {
       directives: [

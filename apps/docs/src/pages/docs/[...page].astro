@@ -1,0 +1,55 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+
+import PageActions from "#components/docs/page-actions.astro";
+import PageLinks from "#components/docs/page-links.astro";
+import TableOfContents from "#components/docs/table-of-contents.astro";
+import { docsPages, markdownPath, withDashboardUrl } from "#docs/pages.ts";
+import DocsLayout from "#layouts/docs.astro";
+
+export const getStaticPaths = (() =>
+  docsPages.map((page) => ({
+    params: { page: page.id === "index" ? undefined : page.id },
+    props: { page },
+  }))) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { title, description } = page.data;
+const { headings } = await render(page);
+const html = withDashboardUrl(page.rendered?.html ?? "");
+---
+
+<DocsLayout page={page}>
+  <link slot="head" rel="alternate" type="text/markdown" href={markdownPath(page)} />
+
+  <div class="mx-auto flex w-full max-w-6xl gap-10 px-4 py-8 sm:px-8 lg:py-12">
+    <div class="mx-auto w-full max-w-3xl min-w-0">
+      <article>
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+        <p class="mt-3 text-base text-muted-foreground sm:text-lg">{description}</p>
+        <PageActions page={page} />
+        <div data-docs-content class="docs-prose mt-8" set:html={html} />
+      </article>
+      <PageLinks page={page} />
+    </div>
+    <TableOfContents headings={headings} />
+  </div>
+</DocsLayout>
+
+<script>
+  import { copyFromButton } from "#docs/copy.ts";
+
+  const template = document.querySelector<HTMLTemplateElement>("[data-copy-code]");
+
+  for (const pre of document.querySelectorAll<HTMLElement>("[data-docs-content] pre")) {
+    const button = template?.content.firstElementChild?.cloneNode(true);
+    if (!(button instanceof HTMLButtonElement)) continue;
+
+    const frame = document.createElement("div");
+    frame.className = "group/code relative";
+    pre.replaceWith(frame);
+    frame.append(pre, button);
+    button.addEventListener("click", () => copyFromButton(button, async () => pre.innerText));
+  }
+</script>
