@@ -1,14 +1,16 @@
-import { env } from "cloudflare:workers";
+import { env, waitUntil } from "cloudflare:workers";
 import { initLogger } from "evlog";
 
 import { createAuth, socialProviders } from "@nymveil/auth";
 import { createDb } from "@nymveil/db";
+import { createCloudflareSender, createEmails } from "@nymveil/email";
 
 import { createApp } from "./app";
 import { createTestNotifier, createWorkerEmailHandler } from "./inbound";
 import { createScheduledCleanupHandler } from "./jobs/cleanup";
 import { createCloudflareTxtResolver } from "./lib/dns";
 import { createAccountDeletion } from "./modules/account/deletion";
+import { createAccountEmails } from "./modules/account/emails";
 import { parseSocialProviders } from "./modules/account/social";
 import { createApiKeyService } from "./modules/api-key/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
@@ -24,12 +26,17 @@ import { createUsageService } from "./modules/usage/service";
 initLogger({ env: { service: "nymveil-server" } });
 
 const db = createDb(env.DB);
+const emails = env.EMAIL_FROM
+  ? createEmails(createCloudflareSender(env.EMAIL, env.EMAIL_FROM))
+  : undefined;
 const social = parseSocialProviders(env);
 const auth = createAuth({
   db,
   secret: env.BETTER_AUTH_SECRET,
   webOrigin: env.CORS_ORIGIN,
   social,
+  emails: emails && createAccountEmails(db, emails),
+  runInBackground: waitUntil,
   beforeDeleteUser: createAccountDeletion({ db, messageBucket: env.MESSAGES }),
 });
 const destinationCredentials = createDestinationCredentialStore(db, env.DESTINATION_ENCRYPTION_KEY);
@@ -38,6 +45,7 @@ const sharedDomains = parseSharedDomainPolicy(env);
 const app = createApp({
   auth,
   signInProviders: socialProviders.filter((provider) => social[provider]),
+  emailEnabled: Boolean(emails),
   corsOrigin: env.CORS_ORIGIN,
 
   apiRateLimiter: env.API_RATE_LIMITER,

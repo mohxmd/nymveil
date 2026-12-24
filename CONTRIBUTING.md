@@ -48,6 +48,11 @@ Never commit `.env` files or put real values in a `.env.schema`.
 the Worker starts. The data stays on your machine; nothing is created in your
 Cloudflare account.
 
+### Email
+
+`bun run dev` never delivers mail. Password reset and verification emails are saved as
+`.eml` files in `packages/infra/.alchemy/local/email`; open one to get its link.
+
 ## Commands
 
 | Command                       | Purpose                                 |

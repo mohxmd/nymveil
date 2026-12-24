@@ -14,7 +14,7 @@ apps/web/src/
     components/     Components used by two or more routes
     server/         API client and session
   routes/
-    (auth)/         Signed-out screens; signed-in visitors are redirected
+    (auth)/         Sign-in screens and the pages that account emails link to
     (app)/          Signed-in screens; everyone else is sent to /login
     api/[...path]/  Proxy to the API Worker
 ```

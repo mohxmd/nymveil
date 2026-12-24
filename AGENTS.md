@@ -30,6 +30,7 @@ apps/web/       SvelteKit dashboard; read docs/web.md before adding a screen
 packages/
   core/         Domain rules. No framework, database, or provider imports
   db/           Drizzle schema, migrations, createTestDb()
+  email/        Emails Nymveil sends (React Email) and their delivery providers
   notifications/  Standalone notification providers, publishable on its own
   ui/           Svelte components and theme; read its README before changing one
   auth/ infra/ config/
@@ -40,6 +41,10 @@ packages/
 **Dependencies point inward.** `core` imports nothing from other workspaces.
 `apps/server` composes everything. Product rules (lifecycle, routing
 decisions, retention) belong in `core` as pure functions.
+
+**Packages.** Make one when the code does a single job that can be described
+without Nymveil's screens or routes, and another project could use it by
+changing only settings or branding. Everything else is a folder.
 
 **Imports.** Use `#` subpath imports across folders in `apps/server`
 (`#lib/crypto`, `#modules/destination/credentials`) and relative imports inside

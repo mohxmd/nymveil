@@ -64,6 +64,12 @@ explicit discussion in the pull request.
   ownership checks, and rate limits as the HTTP API.
 - Signing in with GitHub or Discord joins an existing account only when both
   sides verified the same email. Provider access tokens are never stored.
+- A password reset link works once, for one hour, and signs out every device. Its
+  token sits after the `#`, so it never reaches a request log. The response never says whether the address has an account.
+- A verification link works only while its account is signed in. Otherwise its owner
+  could, with one click, verify an account a stranger opened with their address.
+- One person gets at most five password reset and five verification emails a day,
+  whoever asks, so nobody can flood an inbox through Nymveil.
 - Not-found and forbidden responses look the same, so identities cannot be
   enumerated.
 - Torched addresses are permanently invalid and never reused.

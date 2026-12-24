@@ -22,6 +22,9 @@ export const securityHeadersHandle: Handle = async ({ event, resolve }) => {
   return response;
 };
 
+// Pointless when signed in, unlike the links from account emails, which work either way.
+const signedOutRoutes = new Set(["/(auth)/login", "/(auth)/register", "/(auth)/forgot-password"]);
+
 // Access is checked here because form actions run before any layout load.
 export const authenticationHandle: Handle = async ({ event, resolve }) => {
   const inApp = event.route.id?.startsWith("/(app)") ?? false;
@@ -30,7 +33,7 @@ export const authenticationHandle: Handle = async ({ event, resolve }) => {
   event.locals.user = inApp || inAuth ? await getCurrentUser(event) : null;
 
   if (inApp && !event.locals.user) redirect(303, "/login");
-  if (inAuth && event.locals.user) redirect(303, "/inbox");
+  if (event.locals.user && signedOutRoutes.has(event.route.id ?? "")) redirect(303, "/inbox");
 
   return resolve(event);
 };

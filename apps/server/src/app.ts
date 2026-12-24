@@ -34,6 +34,8 @@ import type { UsageService } from "./modules/usage/service";
 export interface AppDependencies {
   auth: AuthInstance;
   signInProviders?: SocialProvider[];
+  /** False when no sending address is set, so the web app hides what needs email. */
+  emailEnabled?: boolean;
   corsOrigin: string;
   apiRateLimiter?: RateLimiter;
   authRateLimiter?: RateLimiter;
@@ -52,6 +54,7 @@ export interface AppDependencies {
 export function createApp({
   auth,
   signInProviders = [],
+  emailEnabled = false,
   corsOrigin,
   apiRateLimiter,
   authRateLimiter,
@@ -91,8 +94,8 @@ export function createApp({
 
   // Public routes must be registered before requireCaller.
   app.all(`${AUTH_BASE_PATH}/*`, (c) => auth.handler(c.req.raw));
-  const publicRoutes = app.get("/api/sign-in-providers", (c) =>
-    c.json({ providers: signInProviders }, 200),
+  const publicRoutes = app.get("/api/sign-in-options", (c) =>
+    c.json({ providers: signInProviders, emailEnabled }, 200),
   );
   app.use("/api/*", requireCaller(resolveCaller));
   app.use(MCP_PATH, requireCaller(resolveCaller));

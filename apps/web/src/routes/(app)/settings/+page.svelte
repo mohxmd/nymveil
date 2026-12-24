@@ -8,6 +8,7 @@
   import DeviceItem from "./components/device-item.svelte";
   import PasswordForm from "./components/password-form.svelte";
   import ProfileForm from "./components/profile-form.svelte";
+  import VerifyEmail from "./components/verify-email.svelte";
 
   let { data }: PageProps = $props();
 
@@ -25,6 +26,9 @@
     <Card.Header>
       <Card.Title>Profile</Card.Title>
     </Card.Header>
+    {#if data.canVerifyEmail}
+      <VerifyEmail />
+    {/if}
     <ProfileForm data={data.profileForm} email={data.user.email} />
   </Card.Root>
 

@@ -23,9 +23,16 @@ test("app routes need a session", async () => {
   expect(await visit("/(app)/inbox", true)).toBe("page");
 });
 
-test("auth routes are for signed-out visitors", async () => {
+test("sign-in routes are for signed-out visitors", async () => {
   expect(await visit("/(auth)/login", true)).toBe("/inbox");
   expect(await visit("/(auth)/login", false)).toBe("page");
+});
+
+test("links from account emails open with or without a session", async () => {
+  for (const route of ["/(auth)/reset-password", "/(auth)/email-verified"]) {
+    expect(await visit(route, true)).toBe("page");
+    expect(await visit(route, false)).toBe("page");
+  }
 });
 
 test("api requests carry the visitor's ip and browser, other hosts don't get them", async () => {

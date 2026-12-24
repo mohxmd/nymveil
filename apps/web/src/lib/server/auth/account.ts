@@ -11,12 +11,14 @@ const errorSchema = z.union([
 
 const messages: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "Wrong email or password.",
+  INVALID_TOKEN: "This link has expired or was already used.",
   INVALID_PASSWORD: "Wrong password.",
   PASSWORD_REQUIRED: "Enter your password.",
   RECENT_SIGN_IN_REQUIRED:
     "To confirm it's you, sign out, sign in again, and delete your account within 10 minutes.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "An account with this email already exists.",
   DOMAIN_IN_USE: "Other people have addresses on a domain you own, so it can't be deleted yet.",
+  EMAIL_LIMIT_REACHED: "That's enough emails for today. Try again tomorrow.",
   rate_limited: "Too many attempts. Wait a minute and try again.",
 };
 
@@ -74,7 +76,10 @@ export async function submitToAuth(
     | "update-user"
     | "change-password"
     | "revoke-session"
-    | "delete-user",
+    | "delete-user"
+    | "request-password-reset"
+    | "reset-password"
+    | "send-verification-email",
   body: Record<string, unknown>,
 ): Promise<string | null> {
   const response = await postToAuth(event, path, body);

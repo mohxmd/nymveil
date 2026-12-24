@@ -2,6 +2,7 @@
   "extends": "@nymveil/config/tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    "jsx": "react-jsx",
     "types": ["node", "bun", "@cloudflare/workers-types"]
   }
 }

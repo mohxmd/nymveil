@@ -1,0 +1,28 @@
+{
+  "name": "@nymveil/email",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The emails Nymveil sends, and the providers that can deliver them.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "preview": "email dev --dir src/emails --port 3030",
+    "test": "bun test ./src"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-email": "^6.11.23"
+  },
+  "devDependencies": {
+    "@nymveil/config": "workspace:*",
+    "@react-email/ui": "^6.11.23",
+    "@types/bun": "^1.4.0",
+    "@types/node": "catalog:",
+    "@types/react": "^19.3.4",
+    "typescript": "catalog:"
+  }
+}

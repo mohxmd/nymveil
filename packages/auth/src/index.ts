@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { verifyJWT } from "better-auth/crypto";
 
 import type { Database } from "@nymveil/db";
 import * as schema from "@nymveil/db/schema/auth";
@@ -10,6 +11,21 @@ export type SocialProvider = (typeof socialProviders)[number];
 
 /** How recently someone without a password must have signed in to delete their account. */
 const RECENT_SIGN_IN_MS = 10 * 60 * 1000;
+
+/** An email whose link only the owner of the address may see. */
+interface AccountEmail {
+  userId: string;
+  to: string;
+  url: string;
+}
+
+export interface AccountEmails {
+  sendPasswordReset(email: AccountEmail): Promise<void>;
+  sendVerification(email: AccountEmail): Promise<void>;
+}
+
+/** The web page that shows how verification went, with `?error=` when it failed. */
+const VERIFIED_PATH = "/email-verified";
 
 export interface AuthConfig {
   db: Database;
@@ -22,11 +38,26 @@ export interface AuthConfig {
   webOrigin: string;
   /** Providers to offer, with the credentials of their OAuth apps. */
   social?: Partial<Record<SocialProvider, { clientId: string; clientSecret: string }>>;
+  /** Without it, password reset and email verification are off. */
+  emails?: AccountEmails;
+  /**
+   * Keeps work alive after the response, such as Workers' `waitUntil`. Without it, a password
+   * reset answers slower for addresses that have an account, which reveals them.
+   */
+  runInBackground?: (work: Promise<unknown>) => void;
   /** Removes the user's data that the database can't cascade. Throw to refuse the deletion. */
   beforeDeleteUser?: (userId: string) => Promise<void>;
 }
 
-export function createAuth({ db, secret, webOrigin, social, beforeDeleteUser }: AuthConfig) {
+export function createAuth({
+  db,
+  secret,
+  webOrigin,
+  social,
+  emails,
+  runInBackground,
+  beforeDeleteUser,
+}: AuthConfig) {
   if (!secret) {
     throw new Error("Auth secret is required.");
   }
@@ -35,7 +66,30 @@ export function createAuth({ db, secret, webOrigin, social, beforeDeleteUser }: 
     database: drizzleAdapter(db, { provider: "sqlite", schema }),
     secret,
     baseURL: webOrigin,
-    emailAndPassword: { enabled: true },
+    emailAndPassword: {
+      enabled: true,
+      revokeSessionsOnPasswordReset: true,
+      // After the "#", which browsers never send, so the token can't end up in request logs.
+      sendResetPassword:
+        emails &&
+        (({ user, token }) =>
+          emails.sendPasswordReset({
+            userId: user.id,
+            to: user.email,
+            url: `${webOrigin}/reset-password#${token}`,
+          })),
+    },
+    emailVerification: {
+      sendOnSignUp: Boolean(emails),
+      sendVerificationEmail:
+        emails &&
+        (({ user, token }) =>
+          emails.sendVerification({
+            userId: user.id,
+            to: user.email,
+            url: `${webOrigin}/api/auth/verify-email?token=${token}&callbackURL=${VERIFIED_PATH}`,
+          })),
+    },
     socialProviders: social,
     onAPIError: { errorURL: `${webOrigin}/login` },
     account: { updateAccountOnSignIn: false },
@@ -60,6 +114,24 @@ export function createAuth({ db, secret, webOrigin, social, beforeDeleteUser }: 
     session: { freshAge: 0 },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // Someone can sign up with an address that isn't theirs. If a click by its owner were
+        // enough, it would verify the stranger's account, so the account must be signed in too.
+        if (ctx.path === "/verify-email") {
+          const claims = await verifyJWT<{ email: string }>(ctx.query?.token ?? "", secret);
+          if (!claims) return; // Better Auth reports what is wrong with the link.
+          const current = await getSessionFromCtx(ctx);
+          if (current?.user.email !== claims.email) {
+            throw ctx.redirect(`${webOrigin}${VERIFIED_PATH}?error=SIGN_IN_REQUIRED`);
+          }
+          return;
+        }
+
+        // Better Auth also answers signed-out callers, for whom a failure here, such as the
+        // daily limit, would reveal that the address has an account.
+        if (ctx.path === "/send-verification-email" && !(await getSessionFromCtx(ctx))) {
+          throw new APIError("UNAUTHORIZED");
+        }
+
         // Better Auth checks a password when one is sent, but doesn't insist on it.
         if (ctx.path !== "/delete-user" || ctx.body?.password) return;
         const current = await getSessionFromCtx(ctx);
@@ -83,6 +155,7 @@ export function createAuth({ db, secret, webOrigin, social, beforeDeleteUser }: 
     // enforces limits with Cloudflare rate-limit bindings instead.
     rateLimit: { enabled: false },
     advanced: {
+      backgroundTasks: runInBackground && { handler: runInBackground },
       // Sessions don't need the client IP; rate limiting reads cf-connecting-ip itself.
       ipAddress: { disableIpTracking: true },
       defaultCookieAttributes: { sameSite: "lax", httpOnly: true },

@@ -11,6 +11,7 @@ self-hosted release and the hosted service on Cloudflare.
 ### Identities
 
 - ✅ Accounts and sessions (Better Auth), with optional GitHub and Discord sign-in
+- ✅ Password reset and email verification, when a sending address is configured
 - ✅ Custom domains with TXT verification
 - ✅ Identities with labels, expiry, and permanent torch
 - ✅ Scheduled expiry and retention cleanup

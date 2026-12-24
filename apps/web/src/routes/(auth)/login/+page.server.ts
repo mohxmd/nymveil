@@ -18,6 +18,7 @@ export const load: PageServerLoad = async ({ url }) => {
   const error = url.searchParams.get("error");
   return {
     form: await superValidate(zod4(loginSchema)),
+    passwordChanged: url.searchParams.has("password-changed"),
     socialError: error && (socialErrors[error] ?? "That didn't work. Please try again."),
   };
 };

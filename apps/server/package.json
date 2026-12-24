@@ -23,6 +23,7 @@
     "@nymveil/auth": "workspace:*",
     "@nymveil/core": "workspace:*",
     "@nymveil/db": "workspace:*",
+    "@nymveil/email": "workspace:*",
     "@nymveil/mcp": "workspace:*",
     "@nymveil/notifications": "workspace:*",
     "@scalar/hono-api-reference": "^0.12.33",

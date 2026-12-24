@@ -77,6 +77,18 @@ Create an OAuth app with the provider, using this callback URL:
 Set its `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (or `DISCORD_…`) and deploy
 again. The button appears once both are set.
 
+### Optional: password reset and email verification
+
+Both send email, so they stay off until you set a sending address:
+
+1. In Cloudflare, open **Email Service → Email Sending**, onboard your domain, and
+   wait until it is active.
+2. Set `EMAIL_FROM` to an address on it, such as `noreply@example.com`, and deploy
+   again.
+
+To send through another provider, add it to
+[`@nymveil/email`](../packages/email/README.md) and use it in `apps/server/src/index.ts`.
+
 ## 3. Route email to Nymveil
 
 1. In the dashboard, add your domain and publish the TXT record it shows

@@ -30,6 +30,10 @@
 <form method="POST" action="?/password" class="grid gap-4" {@attach fromAction(enhance)}>
   {#if error}
     <Alert.Root variant="destructive"><Alert.Description>{error}</Alert.Description></Alert.Root>
+  {:else if data.passwordChanged}
+    <Alert.Root role="status">
+      <Alert.Description>Password changed. Sign in with the new one.</Alert.Description>
+    </Alert.Root>
   {/if}
 
   <Form.Field {form} name="email">
@@ -62,6 +66,15 @@
     </Form.Control>
     <Form.FieldErrors />
   </Form.Field>
+
+  {#if data.emailEnabled}
+    <a
+      href="/forgot-password"
+      class="justify-self-end text-xs text-muted-foreground hover:text-foreground hover:underline"
+    >
+      Forgot your password?
+    </a>
+  {/if}
 
   <Form.Button class="w-full" loading={$submitting}>
     Sign in
