@@ -7,7 +7,6 @@
   import * as Alert from "@nymveil/ui/alert";
   import * as Form from "@nymveil/ui/form";
   import { Input } from "@nymveil/ui/input";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   import type { PageProps } from "./$types";
 
@@ -40,7 +39,6 @@
           {...props}
           autocomplete="name"
           placeholder="Your name"
-          class="h-9"
           bind:value={$fields.name}
         />
       {/snippet}
@@ -57,7 +55,6 @@
           type="email"
           autocomplete="email"
           placeholder="you@example.com"
-          class="h-9"
           bind:value={$fields.email}
         />
       {/snippet}
@@ -80,8 +77,7 @@
     <Form.FieldErrors />
   </Form.Field>
 
-  <Form.Button size="lg" class="w-full" disabled={$submitting}>
-    {#if $submitting}<Spinner />{/if}
+  <Form.Button class="w-full" loading={$submitting}>
     Create account
   </Form.Button>
 </form>

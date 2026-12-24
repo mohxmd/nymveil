@@ -11,7 +11,6 @@
   import * as Dialog from "@nymveil/ui/dialog";
   import * as Form from "@nymveil/ui/form";
   import { Input } from "@nymveil/ui/input";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   import { editDestinationSchema } from "../schema";
   import IncludeCodeField from "./include-code-field.svelte";
@@ -82,8 +81,7 @@
       </Form.Field>
 
       <Dialog.Footer>
-        <Form.Button disabled={$submitting}>
-          {#if $submitting}<Spinner />{/if}
+        <Form.Button loading={$submitting}>
           Save
         </Form.Button>
       </Dialog.Footer>

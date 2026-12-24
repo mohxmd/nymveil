@@ -135,6 +135,15 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Diagonal lines for the footers of dialogs and cards. */
+@utility hatched {
+  background-image: repeating-linear-gradient(
+    -50deg,
+    color-mix(in srgb, var(--foreground) 10%, transparent) 0 1px,
+    transparent 1px 5px
+  );
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -8,7 +8,6 @@
   import * as AlertDialog from "@nymveil/ui/alert-dialog";
   import { buttonVariants } from "@nymveil/ui/button";
   import * as Form from "@nymveil/ui/form";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   import { deleteAccountSchema } from "../schema";
 
@@ -64,8 +63,7 @@
 
       <AlertDialog.Footer>
         <AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>
-        <Form.Button variant="destructive" disabled={$submitting}>
-          {#if $submitting}<Spinner />{/if}
+        <Form.Button variant="destructive" loading={$submitting}>
           Delete account
         </Form.Button>
       </AlertDialog.Footer>

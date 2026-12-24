@@ -4,7 +4,6 @@
   import { enhance } from "$app/forms";
   import type { Destination } from "#lib/api/types.ts";
   import { Button } from "@nymveil/ui/button";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   let { destination }: { destination: Destination } = $props();
 
@@ -29,10 +28,9 @@
     type="submit"
     variant="outline"
     size="sm"
-    disabled={sending}
+    loading={sending}
     aria-label={`Send a test to ${destination.label}`}
   >
-    {#if sending}<Spinner />{/if}
     Test
   </Button>
 </form>

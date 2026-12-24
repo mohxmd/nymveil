@@ -7,7 +7,6 @@
   import * as Alert from "@nymveil/ui/alert";
   import * as Form from "@nymveil/ui/form";
   import { Input } from "@nymveil/ui/input";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   import { profileSchema } from "../schema";
 
@@ -39,7 +38,7 @@
     <Form.Control>
       {#snippet children({ props })}
         <Form.Label>Name</Form.Label>
-        <Input {...props} autocomplete="name" class="h-9" bind:value={$fields.name} />
+        <Input {...props} autocomplete="name" bind:value={$fields.name} />
       {/snippet}
     </Form.Control>
     <Form.FieldErrors />
@@ -50,8 +49,7 @@
     <span class="break-all text-muted-foreground">{email}</span>
   </div>
 
-  <Form.Button class="w-auto!" disabled={$submitting}>
-    {#if $submitting}<Spinner />{/if}
+  <Form.Button class="w-auto!" loading={$submitting}>
     Save name
   </Form.Button>
 </form>

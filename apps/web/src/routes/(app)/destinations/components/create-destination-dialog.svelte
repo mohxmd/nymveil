@@ -11,7 +11,6 @@
   import * as Form from "@nymveil/ui/form";
   import { Input } from "@nymveil/ui/input";
   import * as NativeSelect from "@nymveil/ui/native-select";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   import { createDestinationSchema, providers } from "../schema";
   import IncludeCodeField from "./include-code-field.svelte";
@@ -162,8 +161,7 @@
       </Form.Field>
 
       <Dialog.Footer>
-        <Form.Button disabled={$submitting}>
-          {#if $submitting}<Spinner />{/if}
+        <Form.Button loading={$submitting}>
           Add
         </Form.Button>
       </Dialog.Footer>

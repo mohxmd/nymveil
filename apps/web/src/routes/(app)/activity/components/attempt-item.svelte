@@ -1,6 +1,7 @@
 <script lang="ts">
   import ProviderIcon from "#lib/components/provider-icon.svelte";
   import { Badge } from "@nymveil/ui/badge";
+  import { StatusDot } from "@nymveil/ui/status-dot";
   import { failureMessages } from "#lib/notification-failures.ts";
   import { relativeTime } from "#lib/relative-time.ts";
 
@@ -26,6 +27,6 @@
   {:else if attempt.status === "failed"}
     <Badge variant="destructive">Failed</Badge>
   {:else}
-    <Badge variant="outline">Sending</Badge>
+    <Badge variant="outline"><StatusDot color="warning" pulse />Sending</Badge>
   {/if}
 </li>

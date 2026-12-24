@@ -6,9 +6,9 @@
   import { invalidate } from "$app/navigation";
   import { page } from "$app/state";
   import type { Identity, MessageSummary } from "#lib/api/types.ts";
-  import { Badge } from "@nymveil/ui/badge";
   import { Button } from "@nymveil/ui/button";
   import * as Empty from "@nymveil/ui/empty";
+  import * as SegmentedControl from "@nymveil/ui/segmented-control";
 
   import { inboxHref } from "../inbox-href";
   import IdentityFilter from "./identity-filter.svelte";
@@ -46,27 +46,17 @@
 </script>
 
 <div class="flex h-12 shrink-0 items-center gap-1 border-b px-3">
-  <nav aria-label="Filter messages" class="flex flex-1 gap-1">
-    <Button
-      href={hrefWith({ unread: null, cursor: null })}
-      variant={unreadOnly ? "ghost" : "secondary"}
-      size="sm"
-      aria-current={unreadOnly ? undefined : "true"}
-    >
-      All
-    </Button>
-    <Button
-      href={hrefWith({ unread: "true", cursor: null })}
-      variant={unreadOnly ? "secondary" : "ghost"}
-      size="sm"
-      aria-current={unreadOnly ? "true" : undefined}
-    >
-      Unread
-      {#if unreadCount > 0}
-        <Badge variant="outline" class="tabular-nums">{unreadCount}</Badge>
-      {/if}
-    </Button>
-  </nav>
+  <div class="flex-1">
+    <SegmentedControl.Root aria-label="Filter messages">
+      <SegmentedControl.Item href={hrefWith({ unread: null, cursor: null })} active={!unreadOnly}>
+        All
+      </SegmentedControl.Item>
+      <SegmentedControl.Item href={hrefWith({ unread: "true", cursor: null })} active={unreadOnly}>
+        Unread
+        {#if unreadCount > 0}<span class="tabular-nums">{unreadCount}</span>{/if}
+      </SegmentedControl.Item>
+    </SegmentedControl.Root>
+  </div>
   <Button
     variant="ghost"
     size="icon-sm"

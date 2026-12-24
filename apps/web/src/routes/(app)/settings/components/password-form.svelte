@@ -7,7 +7,6 @@
   import PasswordInput from "#lib/components/password-input.svelte";
   import * as Alert from "@nymveil/ui/alert";
   import * as Form from "@nymveil/ui/form";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   import { passwordSchema } from "../schema";
 
@@ -62,8 +61,7 @@
     <Form.FieldErrors />
   </Form.Field>
 
-  <Form.Button class="w-auto!" disabled={$submitting}>
-    {#if $submitting}<Spinner />{/if}
+  <Form.Button class="w-auto!" loading={$submitting}>
     Change password
   </Form.Button>
 </form>

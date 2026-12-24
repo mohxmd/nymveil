@@ -52,7 +52,7 @@
         {/snippet}
       </DropdownMenu.Trigger>
       <DropdownMenu.Content side={sidebar.isMobile ? "top" : "right"} align="end" class="w-48">
-        <div class="flex items-center justify-between py-1 pr-1 pl-1.5 text-sm">
+        <div class="flex items-center justify-between py-1 pr-1 pl-2.5 text-[13px]">
           Theme
           <DropdownMenu.RadioGroup
             aria-label="Theme"

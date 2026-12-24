@@ -10,7 +10,6 @@
   import * as Form from "@nymveil/ui/form";
   import { Input } from "@nymveil/ui/input";
   import * as NativeSelect from "@nymveil/ui/native-select";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   import { apiKeySchema, lifetimes, scopes } from "../schema";
 
@@ -99,8 +98,7 @@
       </Form.Field>
 
       <Dialog.Footer>
-        <Form.Button disabled={$submitting}>
-          {#if $submitting}<Spinner />{/if}
+        <Form.Button loading={$submitting}>
           Create
         </Form.Button>
       </Dialog.Footer>

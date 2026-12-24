@@ -6,7 +6,6 @@
   import { applyAction } from "$app/forms";
   import * as Form from "@nymveil/ui/form";
   import { Input } from "@nymveil/ui/input";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   import { domainSchema } from "../schema";
 
@@ -36,11 +35,9 @@
             autocomplete="off"
             autocapitalize="none"
             spellcheck={false}
-            class="h-9"
             bind:value={$fields.hostname}
           />
-          <Form.Button size="lg" disabled={$submitting}>
-            {#if $submitting}<Spinner />{/if}
+          <Form.Button size="sm" class="h-9 md:h-8" loading={$submitting}>
             Add
           </Form.Button>
         </div>

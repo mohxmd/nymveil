@@ -18,7 +18,7 @@
 <div
 	bind:this={ref}
 	data-slot="dialog-footer"
-	class={cn("-mx-4 -mb-4 rounded-b-lg bg-muted/50 px-4 py-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+	class={cn("hatched -mx-5 -mb-5 rounded-b-lg bg-muted px-5 py-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
 	{...restProps}
 >
 	{@render children?.()}

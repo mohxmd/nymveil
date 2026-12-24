@@ -13,7 +13,7 @@
   let visible = $state(false);
 </script>
 
-<InputGroup.Root class="h-9">
+<InputGroup.Root>
   <InputGroup.Input {...props} type={visible ? "text" : "password"} bind:value />
   <InputGroup.Addon align="inline-end">
     <InputGroup.Button

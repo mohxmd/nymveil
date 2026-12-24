@@ -5,7 +5,6 @@
   import type { Domain, VerificationRecord } from "#lib/api/types.ts";
   import { Badge } from "@nymveil/ui/badge";
   import { Button } from "@nymveil/ui/button";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   import DnsRecord from "./dns-record.svelte";
   import NewRecordDialog from "./new-record-dialog.svelte";
@@ -48,8 +47,7 @@
           })}
         >
           <input type="hidden" name="domainId" value={domain.id} />
-          <Button type="submit" size="sm" disabled={verifying}>
-            {#if verifying}<Spinner />{/if}
+          <Button type="submit" size="sm" loading={verifying}>
             Verify
           </Button>
         </form>

@@ -13,7 +13,7 @@
 <div
 	bind:this={ref}
 	data-slot="sheet-footer"
-	class={cn("gap-2 bg-muted/50 px-4 py-3 mt-auto flex flex-col", className)}
+	class={cn("gap-2 bg-muted px-5 py-3 mt-auto flex flex-col", className)}
 	{...restProps}
 >
 	{@render children?.()}

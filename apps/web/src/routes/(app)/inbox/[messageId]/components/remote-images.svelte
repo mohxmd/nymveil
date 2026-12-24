@@ -5,7 +5,6 @@
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
   import { Button } from "@nymveil/ui/button";
-  import { Spinner } from "@nymveil/ui/spinner";
 
   // How many images failed to load, or undefined before the user asks for them.
   let { blocked }: { blocked: number | undefined } = $props();
@@ -31,8 +30,7 @@
       <ShieldIcon class="size-4 shrink-0" aria-hidden="true" />
       Remote images are blocked so the sender can't see that you opened this.
     </p>
-    <Button type="submit" variant="outline" size="sm" disabled={loading}>
-      {#if loading}<Spinner />{/if}
+    <Button type="submit" variant="outline" size="sm" loading={loading}>
       Load images
     </Button>
   </form>

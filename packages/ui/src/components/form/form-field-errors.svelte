@@ -15,7 +15,7 @@
 
 <FormPrimitive.FieldErrors
 	bind:ref
-	class={cn("text-sm font-medium text-destructive", className)}
+	class={cn("text-[11px] text-destructive", className)}
 	{...restProps}
 >
 	{#snippet children({ errors, errorProps })}

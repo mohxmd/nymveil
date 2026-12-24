@@ -5,6 +5,7 @@
   import type { MessageSummary } from "#lib/api/types.ts";
   import * as Avatar from "@nymveil/ui/avatar";
   import { Badge } from "@nymveil/ui/badge";
+  import { StatusDot } from "@nymveil/ui/status-dot";
   import { relativeTime } from "#lib/relative-time.ts";
 
   import { inboxHref } from "../inbox-href";
@@ -23,7 +24,7 @@
     class="relative flex gap-3 py-3 pr-4 pl-5 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset aria-[current=page]:bg-muted"
   >
     {#if unread}
-      <span class="absolute top-6 left-2 size-1.5 rounded-full bg-primary"></span>
+      <StatusDot color="primary" class="absolute top-6 left-2" />
       <span class="sr-only">Unread</span>
     {/if}
     <Avatar.Root aria-hidden="true">

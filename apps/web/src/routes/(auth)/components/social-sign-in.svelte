@@ -19,7 +19,7 @@
   <!-- Not enhanced: it leaves for the provider's site. -->
   <form method="POST" action="/login?/social" class="grid gap-2">
     {#each providers as provider (provider)}
-      <Button type="submit" name="provider" value={provider} variant="outline" size="lg">
+      <Button type="submit" name="provider" value={provider} variant="outline">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d={logos[provider]} />
         </svg>
