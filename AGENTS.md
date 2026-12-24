@@ -26,7 +26,8 @@ apps/server/src/
   jobs/         Scheduled jobs
   lib/          Helpers with no domain knowledge (crypto, streams, errors)
   middleware/   Auth and rate limiting
-apps/web/       SvelteKit dashboard; read docs/web.md before adding a screen
+apps/web/       SvelteKit dashboard; read docs/web.md before adding a screen,
+                docs/design-system.md before adding a component
 packages/
   core/         Domain rules. No framework, database, or provider imports
   db/           Drizzle schema, migrations, createTestDb()

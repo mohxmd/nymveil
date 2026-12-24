@@ -65,7 +65,7 @@
                 aria-label={label}
                 title={label}
                 closeOnSelect={false}
-                class="grid size-7 place-items-center rounded-full text-muted-foreground outline-hidden data-highlighted:text-foreground data-highlighted:ring-2 data-highlighted:ring-ring/50 data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-sm"
+                class="grid size-7 place-items-center rounded-full text-muted-foreground outline-hidden data-highlighted:text-foreground data-highlighted:ring-2 data-highlighted:ring-ring/60 data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-sm"
               >
                 <Icon class="size-4" aria-hidden="true" />
               </DropdownMenuPrimitive.RadioItem>

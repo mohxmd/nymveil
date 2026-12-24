@@ -15,14 +15,14 @@
   let verifying = $state(false);
 </script>
 
-<li class="grid gap-4 rounded-lg border p-4">
+<li class="grid gap-4 rounded-lg border border-border/60 bg-card p-4">
   <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
     <span class="min-w-0 font-medium break-all">{domain.hostname}</span>
     {#if domain.shared}<Badge variant="outline">Shared</Badge>{/if}
     {#if domain.status === "verified"}
-      <Badge variant="secondary">Verified</Badge>
+      <Badge variant="success">Verified</Badge>
     {:else if domain.status === "pending"}
-      <Badge variant="outline">Pending</Badge>
+      <Badge variant="warning">Pending</Badge>
     {:else}
       <Badge variant="destructive">Revoked</Badge>
     {/if}

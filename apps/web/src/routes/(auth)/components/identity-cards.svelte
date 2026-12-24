@@ -20,7 +20,7 @@
   <div class="relative -mt-1 grid gap-5 rounded-xl bg-card p-5 text-card-foreground shadow-2xl">
     <div class="flex items-center justify-between gap-3">
       <span class="truncate font-mono text-sm">github-k7x2@yourdomain.com</span>
-      <Badge variant="outline">Active</Badge>
+      <Badge variant="success">Active</Badge>
     </div>
     <div class="grid gap-1 border-t pt-5">
       <div class="flex justify-between text-sm">

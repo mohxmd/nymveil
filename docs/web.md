@@ -35,10 +35,7 @@ when a second route needs them.
 
 ## Components and theme
 
-- Add shadcn components from `apps/web` with
-  `bun x shadcn-svelte@latest add <name>`. Keep product code out of
-  `components/ui`; `add --overwrite` replaces local fixes, so check the diff.
-- Use token classes such as `bg-background`, never fixed colors or `dark:` color
-  variants. Add a missing color to `:root`, `.dark`, and `@theme inline` in
-  `app.css`.
+- Follow the [design system](./design-system.md) when adding or changing a
+  component.
+- Keep product code out of `components/ui`.
 - Check every screen in light and dark.
