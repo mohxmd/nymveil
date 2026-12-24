@@ -67,8 +67,8 @@ and first lines, plus `from:`, `to:`, `subject:`, `is:unread`, `is:read`,
 An address an agent creates stops receiving mail after 24 hours, unless the agent
 asks for another expiry. Its mail is deleted after 24 hours too, unless
 `messageRetentionHours` says otherwise (up to 720). To keep an address for an account
-you'll use again, open it under **Identities**, where you also see which agent made
-it. An expired address can be brought back for 30 days.
+you'll use again, or its mail for longer, open it under **Identities**, where you also
+see which agent made it. An expired address can be brought back for 30 days.
 
 A typical sign-up: `create_identity`, fill the form with the address, then
 `get_verification_code` with a timeout.

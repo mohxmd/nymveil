@@ -13,6 +13,16 @@ const lifetime = z.enum(lifetimes.map(({ value }) => value)).default("never");
 
 export const expirySchema = z.object({ lifetime });
 
+/** How long an address can keep its mail. The API takes any whole hour up to 30 days. */
+export const retentions = [
+  { hours: 1, label: "1 hour" },
+  { hours: 24, label: "1 day" },
+  { hours: 168, label: "7 days" },
+  { hours: 720, label: "30 days" },
+];
+
+export const retentionSchema = z.object({ hours: z.number().int().min(1).max(720) });
+
 export const identitySchema = z.object({
   label: z.string().trim().min(1, "Enter a label.").max(120, "Use 120 characters or fewer."),
   domainId: z.string().min(1, "Choose a domain."),

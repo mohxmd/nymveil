@@ -11,6 +11,7 @@
   import type { PageProps } from "./$types";
 
   import ExpiryForm from "./components/expiry-form.svelte";
+  import RetentionForm from "./components/retention-form.svelte";
 
   let { data }: PageProps = $props();
 
@@ -42,6 +43,7 @@
   {/if}
 
   {#if identity.status === "active"}
+    <RetentionForm data={data.retentionForm} current={identity.messageRetentionHours} />
     <Card.Root>
       <Card.Header>
         <Card.Title aria-level={3}>Where its mail goes</Card.Title>
