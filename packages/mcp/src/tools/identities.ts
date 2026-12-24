@@ -1,14 +1,25 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod";
 
-import { MAX_LABEL_LENGTH, MAX_MESSAGE_RETENTION_HOURS, NymveilError } from "@nymveil/core";
+import {
+  AGENT_IDENTITY_LIFETIME_HOURS,
+  AGENT_MESSAGE_RETENTION_HOURS,
+  MAX_LABEL_LENGTH,
+  MAX_MESSAGE_RETENTION_HOURS,
+  NymveilError,
+} from "@nymveil/core";
 
 import { formatIdentity, json } from "../format";
 import { run, type ToolContext } from "./context";
 
 const MAX_EXPIRY_MINUTES = 365 * 24 * 60;
 
+const expiresInMinutes = z.number().int().min(1).max(MAX_EXPIRY_MINUTES).nullable();
+
 export function registerIdentityTools(server: McpServer, ctx: ToolContext): void {
+  const expiryDate = (minutes: number | null) =>
+    minutes === null ? null : new Date(ctx.now().getTime() + minutes * 60_000).toISOString();
+
   server.registerTool(
     "list_domains",
     {
@@ -24,8 +35,7 @@ export function registerIdentityTools(server: McpServer, ctx: ToolContext): void
     "create_identity",
     {
       title: "Create identity",
-      description:
-        "Create a new email address for a sign-up or a single task. Mail to it lands in the inbox, where list_messages, wait_for_message, and get_verification_code can read it. Give it a short expiry when the address is throwaway.",
+      description: `Create a new email address for a sign-up or a single task. Mail to it lands in the inbox, where list_messages, wait_for_message, and get_verification_code can read it. It stops receiving mail after ${AGENT_IDENTITY_LIFETIME_HOURS} hours unless you choose another expiry: ask for longer when the account it signs up for will be used again, because password resets go to this address.`,
       inputSchema: z.object({
         label: z
           .string()
@@ -36,20 +46,20 @@ export function registerIdentityTools(server: McpServer, ctx: ToolContext): void
           .string()
           .optional()
           .describe("Domain to use; may be omitted when there is exactly one."),
-        expiresInMinutes: z
-          .number()
-          .int()
-          .min(1)
-          .max(MAX_EXPIRY_MINUTES)
+        expiresInMinutes: expiresInMinutes
           .optional()
-          .describe("Stop accepting mail after this many minutes. Omit to keep it until torched."),
+          .describe(
+            `Stop receiving mail after this many minutes, or null to keep it until torched. Defaults to ${AGENT_IDENTITY_LIFETIME_HOURS} hours.`,
+          ),
         messageRetentionHours: z
           .number()
           .int()
           .min(1)
           .max(MAX_MESSAGE_RETENTION_HOURS)
           .optional()
-          .describe("Delete received mail after this many hours. Defaults to 24."),
+          .describe(
+            `Delete received mail after this many hours. Defaults to ${AGENT_MESSAGE_RETENTION_HOURS}.`,
+          ),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
@@ -69,13 +79,10 @@ export function registerIdentityTools(server: McpServer, ctx: ToolContext): void
           chosen = domains[0]?.id;
         }
 
-        const expiresAt = expiresInMinutes
-          ? new Date(ctx.now().getTime() + expiresInMinutes * 60_000).toISOString()
-          : null;
         const created = await ctx.backend.createIdentity({
           domainId: chosen ?? "",
           label,
-          expiresAt,
+          expiresAt: expiresInMinutes === undefined ? undefined : expiryDate(expiresInMinutes),
           messageRetentionHours,
         });
         return json({ identity: formatIdentity(created) });
@@ -95,6 +102,30 @@ export function registerIdentityTools(server: McpServer, ctx: ToolContext): void
         const identities = await ctx.backend.listIdentities();
         return json({ identities: identities.map(formatIdentity) });
       }),
+  );
+
+  server.registerTool(
+    "extend_identity",
+    {
+      title: "Extend identity",
+      description:
+        "Change when an identity stops receiving mail. Also brings back an expired one for up to 30 days, but mail sent in between is lost.",
+      inputSchema: z.object({
+        identityId: z.string().min(1),
+        expiresInMinutes: expiresInMinutes.describe(
+          "Minutes from now, or null to keep it until torched.",
+        ),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    ({ identityId, expiresInMinutes }) =>
+      run(async () =>
+        json({
+          identity: formatIdentity(
+            await ctx.backend.setIdentityExpiry(identityId, expiryDate(expiresInMinutes)),
+          ),
+        }),
+      ),
   );
 
   server.registerTool(

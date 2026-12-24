@@ -9,8 +9,18 @@ export const lifetimes = [
   { value: "720", label: "In 30 days" },
 ] as const;
 
+const lifetime = z.enum(lifetimes.map(({ value }) => value)).default("never");
+
+export const expirySchema = z.object({ lifetime });
+
 export const identitySchema = z.object({
   label: z.string().trim().min(1, "Enter a label.").max(120, "Use 120 characters or fewer."),
   domainId: z.string().min(1, "Choose a domain."),
-  lifetime: z.enum(lifetimes.map(({ value }) => value)).default("never"),
+  lifetime,
 });
+
+/** The moment a chosen lifetime ends, as the API takes it. */
+export function lifetimeEnd(lifetime: z.infer<typeof expirySchema>["lifetime"]): string | null {
+  if (lifetime === "never") return null;
+  return new Date(Date.now() + Number(lifetime) * 60 * 60 * 1000).toISOString();
+}

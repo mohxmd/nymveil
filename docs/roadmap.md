@@ -18,7 +18,8 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Rate limits on auth and identity creation
 - ✅ Shared mail domains, so new users and agents get an identity without DNS
   setup, with per-account quotas (identities, daily mail, retention)
-- ⬜ Agent-owned identities with short default lifetimes
+- ✅ Agent-owned identities: 24 hours by default, marked with the agent's name, and
+  easy to keep or bring back
 
 ### Receiving
 

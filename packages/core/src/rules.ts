@@ -1,11 +1,14 @@
 import { NymveilError } from "./errors";
-import type { DestinationProvider, IdentityRecord } from "./types";
+import { isAgent, type Caller, type DestinationProvider, type IdentityRecord } from "./types";
 
 export const MAX_LABEL_LENGTH = 120;
 export const MAX_LOCAL_PART_LENGTH = 64;
 export const MAX_IDENTITY_ADDRESS_LENGTH = 254;
 export const MAX_DESTINATION_TARGET_LENGTH = 256;
 export const MAX_ADDRESS_ALLOCATION_ATTEMPTS = 5;
+
+/** Agents create an address per task and rarely clean up, so theirs end on their own. */
+export const AGENT_IDENTITY_LIFETIME_HOURS = 24;
 
 const localPartPattern = /^[a-z0-9](?:[a-z0-9.!#$%&'*+\-/=?^_`{|}~]*[a-z0-9])?$/;
 const hostnameLabelPattern = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
@@ -88,6 +91,18 @@ export function normalizeExpiration(expiresAt: Date | null | undefined, now: Dat
   }
 
   return new Date(expiresAt);
+}
+
+/** When a new identity expires. `null` keeps it until torched; `undefined` means nobody chose. */
+export function resolveIdentityExpiration(
+  requested: Date | null | undefined,
+  caller: Caller,
+  now: Date,
+): Date | null {
+  if (requested === undefined && isAgent(caller)) {
+    return new Date(now.getTime() + AGENT_IDENTITY_LIFETIME_HOURS * 60 * 60 * 1000);
+  }
+  return normalizeExpiration(requested, now);
 }
 
 export function hasExpired(identity: Pick<IdentityRecord, "expiresAt">, now: Date): boolean {

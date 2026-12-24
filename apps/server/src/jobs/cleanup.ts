@@ -119,7 +119,10 @@ export async function runExpirationCleanup(
 
   const expiredIds = expiredToDelete.map((row) => row.id);
   if (expiredIds.length > 0) {
-    await db.delete(identity).where(inArray(identity.id, expiredIds));
+    // Its owner may have brought one back since it was read.
+    await db
+      .delete(identity)
+      .where(and(inArray(identity.id, expiredIds), eq(identity.status, "expired")));
   }
 
   const notificationCutoff = new Date(current.getTime() - policy.notificationRetentionMs);

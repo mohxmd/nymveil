@@ -1,4 +1,4 @@
-import { and, desc, eq, lte, sql } from "drizzle-orm";
+import { and, desc, eq, lte, ne, sql } from "drizzle-orm";
 
 import { ensureInbox } from "#modules/destination/inbox";
 import {
@@ -12,6 +12,7 @@ import {
   generateLocalPart,
   hasExpired,
   MAX_ADDRESS_ALLOCATION_ATTEMPTS,
+  MAX_LABEL_LENGTH,
   normalizeAddress,
   normalizeExpiration,
   normalizeLabel,
@@ -19,10 +20,19 @@ import {
   normalizeMessageRetentionHours,
   normalizeRequiredId,
   NymveilError,
+  resolveIdentityExpiration,
   type Caller,
   type IdentityRecord,
 } from "@nymveil/core";
-import { domain, identity, identityDestination, message, type Database } from "@nymveil/db";
+import {
+  apiKey,
+  domain,
+  identity,
+  identityDestination,
+  message,
+  oauthClient,
+  type Database,
+} from "@nymveil/db";
 
 import { identitiesVisibleTo } from "./access";
 import type { IdentityModel } from "./model";
@@ -80,6 +90,8 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
           eq(identity.id, record.id),
           eq(identity.userId, record.userId),
           eq(identity.status, "active"),
+          // It may have been extended since it was read.
+          lte(identity.expiresAt, current),
         ),
       )
       .returning();
@@ -94,11 +106,37 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
     const [updated] = await db
       .update(identity)
       .set(values)
-      .where(and(eq(identity.id, record.id), eq(identity.userId, record.userId)))
+      .where(
+        and(
+          eq(identity.id, record.id),
+          eq(identity.userId, record.userId),
+          // Torching is permanent, even when it happens during this change.
+          ne(identity.status, "torched"),
+        ),
+      )
       .returning();
 
     if (!updated) throw identityNotFound();
     return updated;
+  }
+
+  async function getCreatorName(caller: Caller): Promise<string | null> {
+    if (caller.apiKeyId) {
+      const [key] = await db
+        .select({ name: apiKey.name })
+        .from(apiKey)
+        .where(eq(apiKey.id, caller.apiKeyId));
+      return key?.name ?? null;
+    }
+    if (caller.clientId) {
+      const [client] = await db
+        .select({ name: oauthClient.name })
+        .from(oauthClient)
+        .where(eq(oauthClient.clientId, caller.clientId));
+      // Anyone can register an app, under a name of any length.
+      return client?.name?.slice(0, MAX_LABEL_LENGTH) || "Unnamed app";
+    }
+    return null;
   }
 
   return {
@@ -107,7 +145,11 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
       const domainId = normalizeRequiredId(input.domainId, "domainId");
       const label = normalizeLabel(input.label);
       const current = now();
-      const expiresAt = normalizeExpiration(parseOptionalDate(input.expiresAt), current);
+      const expiresAt = resolveIdentityExpiration(
+        parseOptionalDate(input.expiresAt),
+        caller,
+        current,
+      );
 
       const [parentDomain] = await db.select().from(domain).where(eq(domain.id, domainId)).limit(1);
 
@@ -134,6 +176,8 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
         );
       }
 
+      const createdByName = await getCreatorName(caller);
+
       // Random local parts keep addresses unguessable; retry on the rare unique-index collision.
       for (let attempt = 0; attempt < MAX_ADDRESS_ALLOCATION_ATTEMPTS; attempt += 1) {
         const address = normalizeAddress(`${nextLocalPart()}@${parentDomain.hostname}`);
@@ -153,6 +197,7 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
             torchedAt: null,
             createdByApiKeyId: caller.apiKeyId,
             createdByClientId: caller.clientId,
+            createdByName,
             messageRetentionHours,
             createdAt: current,
             updatedAt: current,
@@ -208,33 +253,56 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
     ): Promise<IdentityRecord> {
       const record = await materializeExpiration(await getOwnedIdentity(caller, identityId));
 
-      if (record.status !== "active") {
-        throw new NymveilError("invalid_state", "Only an active identity can be updated.");
-      }
       const { label, expiresAt, messageRetentionHours } = input;
+      const renewing = record.status === "expired";
+
+      if (record.status === "torched") {
+        throw new NymveilError("invalid_state", "A torched identity cannot be changed.");
+      }
+      if (renewing && expiresAt === undefined) {
+        throw new NymveilError(
+          "invalid_state",
+          "This identity has expired. Set a new expiry to use it again.",
+        );
+      }
       if (label === undefined && expiresAt === undefined && messageRetentionHours === undefined) {
         throw new NymveilError("invalid_input", "At least one identity field is required.");
       }
 
-      if (messageRetentionHours !== undefined) {
+      const current = now();
+      if (renewing || messageRetentionHours !== undefined) {
         const [parentDomain] = await db
           .select()
           .from(domain)
           .where(eq(domain.id, record.domainId))
           .limit(1);
+        if (
+          renewing &&
+          (!parentDomain || !canUseDomain(parentDomain, record.userId, sharedDomains))
+        ) {
+          throw new NymveilError("invalid_input", "This identity's domain cannot be used.");
+        }
         if (parentDomain && isLimitedSharedUse(parentDomain, record.userId, sharedDomains)) {
-          resolveSharedRetentionHours(
-            messageRetentionHours,
-            messageRetentionHours,
-            sharedDomains.limits,
-          );
+          if (renewing) {
+            checkSharedIdentityQuota(
+              await countActiveSharedIdentities(db, record.userId, sharedDomains, current),
+              sharedDomains.limits,
+            );
+          }
+          if (messageRetentionHours !== undefined) {
+            resolveSharedRetentionHours(
+              messageRetentionHours,
+              messageRetentionHours,
+              sharedDomains.limits,
+            );
+          }
         }
       }
 
-      const current = now();
       const updated = await updateOwned(record, {
         ...(label !== undefined && { label: normalizeLabel(label) }),
         ...(expiresAt !== undefined && {
+          status: "active" as const,
           expiresAt: normalizeExpiration(parseOptionalDate(expiresAt), current),
         }),
         ...(messageRetentionHours !== undefined && {

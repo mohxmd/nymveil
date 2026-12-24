@@ -10,6 +10,8 @@
 
   import type { PageProps } from "./$types";
 
+  import ExpiryForm from "./components/expiry-form.svelte";
+
   let { data }: PageProps = $props();
 
   const identity = $derived(data.identity);
@@ -27,12 +29,19 @@
         <span class="font-mono text-xs break-all text-muted-foreground">{identity.address}</span>
         <CopyButton label="Address" value={identity.address} />
       </div>
+      {#if identity.createdByName}
+        <p class="text-xs wrap-anywhere text-muted-foreground">Created by {identity.createdByName}</p>
+      {/if}
     </div>
   </div>
 
-  {#if identity.status !== "active"}
+  {#if identity.status === "torched"}
     <p class="text-sm text-muted-foreground">This address no longer receives mail.</p>
   {:else}
+    <ExpiryForm data={data.expiryForm} {identity} />
+  {/if}
+
+  {#if identity.status === "active"}
     <Card.Root>
       <Card.Header>
         <Card.Title aria-level={3}>Where its mail goes</Card.Title>

@@ -5,9 +5,7 @@ import { zod4 } from "sveltekit-superforms/adapters";
 import { ApiRequestError, createApiClient, pathParams, unwrap } from "#lib/server/api/client.ts";
 
 import type { Actions, PageServerLoad } from "./$types";
-import { identitySchema } from "./schema";
-
-const HOUR_MS = 60 * 60 * 1000;
+import { identitySchema, lifetimeEnd } from "./schema";
 
 export const load: PageServerLoad = async (event) => {
   const api = createApiClient(event);
@@ -32,8 +30,7 @@ export const actions: Actions = {
     if (!form.valid) return fail(400, { form });
 
     const { label, domainId, lifetime } = form.data;
-    const expiresAt =
-      lifetime === "never" ? null : new Date(Date.now() + Number(lifetime) * HOUR_MS).toISOString();
+    const expiresAt = lifetimeEnd(lifetime);
 
     try {
       await unwrap(

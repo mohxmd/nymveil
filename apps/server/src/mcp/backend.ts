@@ -45,6 +45,8 @@ export function createMcpBackend(
     },
 
     listIdentities: () => identities.list(caller),
+    setIdentityExpiry: (identityId, expiresAt) =>
+      identities.update(caller, identityId, { expiresAt }),
     torchIdentity: (identityId) => identities.torch(caller, identityId),
     listMessages: (input) => messages.list(caller, input),
     getMessage: (messageId) => messages.getWithContent(caller, messageId),

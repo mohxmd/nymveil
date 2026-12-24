@@ -50,8 +50,9 @@ register under any name. The scopes are `mail:own`, `mail:all`, and
 | Tool                    | What it does                                                                                |
 | ----------------------- | ------------------------------------------------------------------------------------------- |
 | `list_domains`          | Verified domains that can receive mail                                                      |
-| `create_identity`       | New address; picks the domain when there is only one; optional expiry and mail retention    |
+| `create_identity`       | New address; picks the domain when there is only one; lasts 24 hours unless told otherwise  |
 | `list_identities`       | Identities the agent can see                                                                |
+| `extend_identity`       | Keeps an address longer, or brings back an expired one                                      |
 | `torch_identity`        | Permanently disables an address                                                             |
 | `list_messages`         | Newest first, optionally for one identity; searches with words and filters                  |
 | `get_message`           | Headers, text body, extracted codes and links; HTML on request                              |
@@ -63,8 +64,11 @@ register under any name. The scopes are `mail:own`, `mail:all`, and
 and first lines, plus `from:`, `to:`, `subject:`, `is:unread`, `is:read`,
 `has:attachment`, `after:2026-12-01` and `before:2026-12-24` (UTC).
 
-Mail to identities an agent creates is deleted after 24 hours unless
-`messageRetentionHours` says otherwise (up to 720).
+An address an agent creates stops receiving mail after 24 hours, unless the agent
+asks for another expiry. Its mail is deleted after 24 hours too, unless
+`messageRetentionHours` says otherwise (up to 720). To keep an address for an account
+you'll use again, open it under **Identities**, where you also see which agent made
+it. An expired address can be brought back for 30 days.
 
 A typical sign-up: `create_identity`, fill the form with the address, then
 `get_verification_code` with a timeout.

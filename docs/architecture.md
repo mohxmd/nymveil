@@ -154,7 +154,8 @@ The schema in `packages/db/src/schema` is the source of truth.
 **Invariants**
 
 - An identity address is unique forever. Torched addresses are never reused.
-- Identity status is `active`, `expired`, or `torched`. Torching is permanent.
+- Identity status is `active`, `expired`, or `torched`. An expired identity can be
+  given a new expiry until cleanup deletes it; torching is permanent.
 - Messages route only to destinations that are enabled, owned by the identity's
   user, and explicitly selected for that identity. Nothing is broadcast.
 - Each user has exactly one inbox destination, created by the system. New

@@ -1,0 +1,1 @@
+ALTER TABLE `identity` ADD `created_by_name` text;

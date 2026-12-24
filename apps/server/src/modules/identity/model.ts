@@ -13,6 +13,11 @@ const messageRetentionHours = z.number().int().min(1).max(MAX_MESSAGE_RETENTION_
   description: "Hours received mail is kept. Defaults to 24 for API keys, 720 otherwise.",
 });
 
+const createExpiresAt = timestamp.nullable().optional().openapi({
+  description:
+    "When the address stops receiving mail; `null` keeps it until torched. Defaults to 24 hours from now for API keys, `null` otherwise.",
+});
+
 const identity = z
   .object({
     id: z.string(),
@@ -25,6 +30,9 @@ const identity = z
     expiresAt: timestamp.nullable(),
     torchedAt: timestamp.nullable(),
     messageRetentionHours: z.number().int(),
+    createdByName: z.string().nullable().openapi({
+      description: "Name of the API key or connected app that created it; `null` for people.",
+    }),
     createdAt: timestamp,
     updatedAt: timestamp,
   })
@@ -42,7 +50,7 @@ export const IdentityModel = {
   createBody: z.object({
     domainId: z.string().trim().min(1).max(128),
     label,
-    expiresAt: timestamp.nullable().optional(),
+    expiresAt: createExpiresAt,
     messageRetentionHours: messageRetentionHours.optional(),
   }),
   updateBody: z
@@ -74,6 +82,7 @@ export function serializeIdentity(record: IdentityRecord) {
     expiresAt: record.expiresAt?.toISOString() ?? null,
     torchedAt: record.torchedAt?.toISOString() ?? null,
     messageRetentionHours: record.messageRetentionHours,
+    createdByName: record.createdByName,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };

@@ -33,6 +33,8 @@ export const identity = sqliteTable(
     createdByApiKeyId: text().references(() => apiKey.id, { onDelete: "set null" }),
     // The connected app that created it, by OAuth client id.
     createdByClientId: text().references(() => oauthClient.clientId, { onDelete: "set null" }),
+    // Copied, so it still says who made the address after the key or app is gone.
+    createdByName: text(),
     messageRetentionHours: integer().notNull().default(720),
     ...timestamps(),
   },

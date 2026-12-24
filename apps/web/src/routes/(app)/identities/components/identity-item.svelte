@@ -1,5 +1,5 @@
 <script lang="ts">
-  import RouteIcon from "@lucide/svelte/icons/route";
+  import SettingsIcon from "@lucide/svelte/icons/settings-2";
 
   import type { Identity } from "#lib/api/types.ts";
   import CopyButton from "#lib/components/copy-button.svelte";
@@ -32,18 +32,27 @@
     >
       {identity.address}
     </span>
+    {#if identity.createdByName}
+      <span class="text-xs wrap-anywhere text-muted-foreground">
+        Created by {identity.createdByName}
+      </span>
+    {/if}
   </div>
 
   {#if identity.status === "active"}
     <CopyButton label="Address" value={identity.address} />
+  {/if}
+  {#if identity.status !== "torched"}
     <Button
       href={`/identities/${identity.id}`}
       variant="ghost"
       size="icon-sm"
-      aria-label={`Choose destinations for ${identity.label}`}
+      aria-label={`Manage ${identity.label}`}
     >
-      <RouteIcon />
+      <SettingsIcon />
     </Button>
+  {/if}
+  {#if identity.status === "active"}
     <TorchDialog {identity} />
   {/if}
 </li>

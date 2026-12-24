@@ -51,6 +51,8 @@ export interface IdentityRecord {
   createdByApiKeyId: string | null;
   /** The connected app that created it, if any, as its OAuth client id. */
   createdByClientId: string | null;
+  /** What that key or app was called at the time. Apps choose their own name. */
+  createdByName: string | null;
   /** How long received mail is kept before cleanup deletes it. */
   messageRetentionHours: number;
   createdAt: Date;
@@ -165,6 +167,10 @@ export interface Caller {
   clientId: string | null;
   /** True for `own`-scoped keys and apps: only identities they created are visible. */
   ownIdentitiesOnly: boolean;
+}
+
+export function isAgent(caller: Caller): boolean {
+  return caller.apiKeyId !== null || caller.clientId !== null;
 }
 
 export function sessionCaller(userId: string): Caller {

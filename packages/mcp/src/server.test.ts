@@ -28,6 +28,7 @@ function identity(overrides: Partial<IdentityRecord> = {}): IdentityRecord {
     torchedAt: null,
     createdByApiKeyId: "key-1",
     createdByClientId: null,
+    createdByName: null,
     messageRetentionHours: 24,
     createdAt: start,
     updatedAt: start,
@@ -107,6 +108,7 @@ describe("nymveil MCP server", () => {
 
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       "create_identity",
+      "extend_identity",
       "get_attachment",
       "get_message",
       "get_verification_code",
@@ -139,6 +141,40 @@ describe("nymveil MCP server", () => {
       expiresAt: "2026-12-22T10:30:00.000Z",
     });
     expect(json()).toMatchObject({ identity: { address: "agent1@example.com" } });
+  });
+
+  test("leaves the expiry to the server unless the agent chooses", async () => {
+    const received: unknown[] = [];
+    const { call } = await connect({
+      listDomains: async () => [{ id: "domain-1", hostname: "example.com" }],
+      createIdentity: async ({ expiresAt }) => {
+        received.push(expiresAt);
+        return identity();
+      },
+    });
+
+    await call("create_identity", { label: "a" });
+    await call("create_identity", { label: "b", expiresInMinutes: null });
+
+    expect(received).toEqual([undefined, null]);
+  });
+
+  test("extends an identity", async () => {
+    const received: unknown[] = [];
+    const { call } = await connect({
+      setIdentityExpiry: async (...args) => {
+        received.push(args);
+        return identity();
+      },
+    });
+
+    await call("extend_identity", { identityId: "identity-1", expiresInMinutes: 60 });
+    await call("extend_identity", { identityId: "identity-1", expiresInMinutes: null });
+
+    expect(received).toEqual([
+      ["identity-1", "2026-12-22T11:00:00.000Z"],
+      ["identity-1", null],
+    ]);
   });
 
   test("asks for a domain when there are several", async () => {

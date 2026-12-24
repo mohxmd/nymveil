@@ -47,6 +47,8 @@ export const updateIdentityRoute = createRoute({
   path: "/{id}",
   tags: ["Identities"],
   summary: "Update identity label, expiration, or retention",
+  description:
+    "An expired identity comes back when it gets a new `expiresAt`, until it is deleted 30 days after expiring.",
   request: {
     params: IdentityModel.idParam,
     body: jsonBody(IdentityModel.updateBody),

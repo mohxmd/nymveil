@@ -15,11 +15,14 @@ export interface NymveilBackend {
   createIdentity(input: {
     domainId: string;
     label: string;
-    expiresAt: string | null;
+    /** `null` keeps it until torched. Omitted means the server default for the caller. */
+    expiresAt?: string | null;
     /** Omitted means the server default for the caller (24 hours for API keys). */
     messageRetentionHours?: number;
   }): Promise<IdentityRecord>;
   listIdentities(): Promise<IdentityRecord[]>;
+  /** Also brings back an expired identity. */
+  setIdentityExpiry(identityId: string, expiresAt: string | null): Promise<IdentityRecord>;
   torchIdentity(identityId: string): Promise<IdentityRecord>;
   listMessages(input: {
     identityId?: string;

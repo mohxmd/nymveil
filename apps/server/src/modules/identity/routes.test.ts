@@ -19,6 +19,7 @@ const identity: IdentityRecord = {
   torchedAt: null,
   createdByApiKeyId: null,
   createdByClientId: null,
+  createdByName: null,
   messageRetentionHours: 720,
   createdAt: new Date("2026-08-30T12:00:00.000Z"),
   updatedAt: new Date("2026-08-30T12:00:00.000Z"),

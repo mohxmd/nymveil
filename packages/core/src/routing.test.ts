@@ -23,6 +23,7 @@ const identity: IdentityRecord = {
   torchedAt: null,
   createdByApiKeyId: null,
   createdByClientId: null,
+  createdByName: null,
   messageRetentionHours: 720,
   createdAt: now,
   updatedAt: now,

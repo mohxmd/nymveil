@@ -1,7 +1,10 @@
 import { error, fail } from "@sveltejs/kit";
+import { message, superValidate } from "sveltekit-superforms";
+import { zod4 } from "sveltekit-superforms/adapters";
 
 import { ApiRequestError, createApiClient, pathParams, unwrap } from "#lib/server/api/client.ts";
 
+import { expirySchema, lifetimeEnd } from "../schema";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async (event) => {
@@ -13,7 +16,7 @@ export const load: PageServerLoad = async (event) => {
       unwrap(identities[":id"].$get({ param: pathParams({ id: identityId }) })),
       unwrap(identities[":identityId"].destinations.$get({ param: pathParams({ identityId }) })),
     ]);
-    return { identity, destinations };
+    return { identity, destinations, expiryForm: await superValidate(zod4(expirySchema)) };
   } catch (cause) {
     if (!(cause instanceof ApiRequestError)) throw cause;
     error(cause.status, cause.message);
@@ -21,6 +24,24 @@ export const load: PageServerLoad = async (event) => {
 };
 
 export const actions: Actions = {
+  expiry: async (event) => {
+    const form = await superValidate(event, zod4(expirySchema));
+    if (!form.valid) return fail(400, { form });
+
+    try {
+      await unwrap(
+        createApiClient(event).identities[":id"].$patch({
+          param: pathParams({ id: event.params.identityId }),
+          json: { expiresAt: lifetimeEnd(form.data.lifetime) },
+        }),
+      );
+      return { form };
+    } catch (cause) {
+      if (!(cause instanceof ApiRequestError)) throw cause;
+      return message(form, cause.message, { status: 400 });
+    }
+  },
+
   route: async (event) => {
     const fields = await event.request.formData();
     const param = pathParams({
