@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "@nymveil/ui/styles.css";
+
+/* The shared page width, so the menu, sections, and footer line up. */
+@utility page-width {
+  @apply mx-auto w-full max-w-400 px-4 sm:px-14 lg:px-20;
+}

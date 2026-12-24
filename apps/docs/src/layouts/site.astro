@@ -1,0 +1,48 @@
+---
+import "#styles/app.css";
+import Footer from "#components/footer.astro";
+import Header from "#components/header.astro";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      // Follows the system theme. Inline, so it applies before the first paint.
+      {
+        const dark = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+          document.documentElement.classList.toggle("dark", dark.matches);
+          document.documentElement.style.colorScheme = dark.matches ? "dark" : "light";
+        };
+        apply();
+        dark.addEventListener("change", apply);
+      }
+    </script>
+  </head>
+  <body class="flex min-h-svh flex-col">
+    <a
+      href="#content"
+      class="sr-only z-50 rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="content" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

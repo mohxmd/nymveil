@@ -1,0 +1,67 @@
+---
+import { menuLinks, registerUrl, repositoryUrl, signInUrl } from "#links.ts";
+import { buttonVariants } from "@nymveil/ui/button";
+
+import GithubIcon from "./github-icon.astro";
+import Logo from "./logo.astro";
+import MobileMenu from "./mobile-menu.svelte";
+---
+
+<header
+  data-site-header
+  class="sticky top-0 z-40 border-b border-transparent bg-background transition-colors duration-200 data-scrolled:border-border"
+>
+  <div class="page-width flex h-14 items-center gap-4">
+    <Logo />
+
+    <nav aria-label="Main" class="hidden flex-1 justify-center gap-0.5 md:flex">
+      {menuLinks.map(({ label, href }) => (
+        <a
+          href={href}
+          class={buttonVariants({ variant: "ghost", size: "sm", class: "text-sm font-medium" })}
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1 md:ml-0">
+      <a
+        href={repositoryUrl}
+        aria-label="Nymveil on GitHub"
+        class={buttonVariants({ variant: "ghost", size: "icon-sm", class: "max-md:hidden" })}
+      >
+        <GithubIcon />
+      </a>
+      <a
+        href={signInUrl}
+        class={buttonVariants({
+          variant: "ghost",
+          size: "sm",
+          class: "text-sm font-medium max-md:hidden",
+        })}
+      >
+        Sign in
+      </a>
+      <a href={registerUrl} class={buttonVariants({ size: "sm" })}>
+        Start free
+      </a>
+      <MobileMenu
+        client:media="(width < 48rem)"
+        links={[
+          ...menuLinks,
+          { label: "GitHub", href: repositoryUrl },
+          { label: "Sign in", href: signInUrl },
+        ]}
+      />
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector("[data-site-header]");
+  const update = () => header?.toggleAttribute("data-scrolled", window.scrollY > 8);
+
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+</script>

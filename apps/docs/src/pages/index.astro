@@ -1,16 +1,14 @@
 ---
+import SiteLayout from "#layouts/site.astro";
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>Astro</title>
-  </head>
-  <body>
-    <h1>Astro</h1>
-  </body>
-</html>
+<SiteLayout
+  title="Nymveil: email addresses for you and your AI agents"
+  description="Give every sign-up and every AI agent its own email address, and turn it off when you're done."
+>
+  <section class="page-width py-24 sm:py-32">
+    <h1 class="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+      Email addresses for you and your AI agents
+    </h1>
+  </section>
+</SiteLayout>
