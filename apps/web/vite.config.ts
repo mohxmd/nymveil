@@ -14,7 +14,9 @@ export default defineConfig({
       csp: {
         directives: {
           "default-src": ["self"],
-          "script-src": ["self"],
+          // Cloudflare Turnstile checks sign-ups for bots with a script and a frame.
+          "script-src": ["self", "https://challenges.cloudflare.com"],
+          "frame-src": ["self", "https://challenges.cloudflare.com"],
           // Message frames inherit this policy, and email is styled inline.
           "style-src": ["self", "unsafe-inline"],
           "img-src": ["self", "data:"],

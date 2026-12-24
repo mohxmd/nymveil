@@ -12,4 +12,7 @@ export const resetPasswordSchema = z.object({ newPassword, token: z.string() });
 
 export const socialSchema = z.object({ provider: z.enum(["github", "discord"]) });
 
+/** The form field with the proof that the visitor isn't a bot. */
+export const captchaField = "captcha";
+
 export const registerSchema = z.object({ name, email, password: newPassword });

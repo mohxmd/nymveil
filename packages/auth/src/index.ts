@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { verifyJWT } from "better-auth/crypto";
+import { captcha } from "better-auth/plugins";
 
 import type { Database } from "@nymveil/db";
 import * as schema from "@nymveil/db/schema/auth";
@@ -42,6 +43,8 @@ export interface AuthConfig {
   /** Providers to offer, with the credentials of their OAuth apps. */
   social?: Partial<Record<SocialProvider, { clientId: string; clientSecret: string }>>;
   mcp: McpConfig;
+  /** Secret key of a Cloudflare Turnstile widget. Without it, bots can sign up. */
+  turnstileSecretKey?: string;
   /** Without it, password reset and email verification are off. */
   emails?: AccountEmails;
   /**
@@ -59,6 +62,7 @@ export function createAuth({
   webOrigin,
   social,
   mcp,
+  turnstileSecretKey,
   emails,
   runInBackground,
   beforeDeleteUser,
@@ -71,7 +75,18 @@ export function createAuth({
     database: drizzleAdapter(db, { provider: "sqlite", schema: { ...schema, ...oauthSchema } }),
     secret,
     baseURL: webOrigin,
-    plugins: createMcpPlugins(mcp),
+    plugins: [
+      ...createMcpPlugins(mcp),
+      ...(turnstileSecretKey
+        ? [
+            captcha({
+              provider: "cloudflare-turnstile",
+              secretKey: turnstileSecretKey,
+              endpoints: ["/sign-up/email"],
+            }),
+          ]
+        : []),
+    ],
     disabledPaths: unusedMcpPaths,
     emailAndPassword: {
       enabled: true,

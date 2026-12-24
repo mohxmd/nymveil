@@ -11,12 +11,21 @@
   import type { PageProps } from "./$types";
 
   import SocialSignIn from "../components/social-sign-in.svelte";
-  import { registerSchema } from "../schema";
+  import Turnstile from "../components/turnstile.svelte";
+  import { captchaField, registerSchema } from "../schema";
 
   let { data }: PageProps = $props();
 
+  let turnstile = $state<Turnstile>();
+  let passed = $state(false);
+
   // svelte-ignore state_referenced_locally (superForm tracks later updates itself)
-  const form = superForm(data.form, { validators: zod4Client(registerSchema) });
+  const form = superForm(data.form, {
+    validators: zod4Client(registerSchema),
+    onResult: ({ result }) => {
+      if (result.type !== "redirect") turnstile?.reset();
+    },
+  });
   const { form: fields, enhance, message, submitting } = form;
 </script>
 
@@ -77,7 +86,20 @@
     <Form.FieldErrors />
   </Form.Field>
 
-  <Form.Button class="w-full" loading={$submitting}>
+  {#if data.captchaSiteKey}
+    <Turnstile
+      bind:this={turnstile}
+      bind:passed
+      siteKey={data.captchaSiteKey}
+      name={captchaField}
+    />
+  {/if}
+
+  <Form.Button
+    class="w-full"
+    loading={$submitting}
+    disabled={Boolean(data.captchaSiteKey) && !passed}
+  >
     Create account
   </Form.Button>
 </form>

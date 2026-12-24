@@ -42,7 +42,8 @@ explicit discussion in the pull request.
   count, size, and time limits, and embeds them as `data:` URLs. The sender
   learns that the message was opened, but not the reader's IP address.
 - The dashboard's content security policy allows only its own scripts and
-  connections, and no site may show it in a frame.
+  connections, plus Cloudflare Turnstile's script and frame, and no site may show
+  it in a frame.
 - Decrypted messages are served with `Cache-Control: private, no-store`.
 - Attachments are always downloaded as `application/octet-stream` with
   `Content-Disposition: attachment`, `nosniff`, and a sandbox CSP, so a
@@ -74,6 +75,8 @@ explicit discussion in the pull request.
   and cookies pass, because apps call the OAuth endpoints that way.
 - Signing in with GitHub or Discord joins an existing account only when both
   sides verified the same email. Provider access tokens are never stored.
+- When Turnstile is configured, creating an account with a password needs a token
+  that the API checks with Cloudflare. If the check can't be made, sign-up is refused.
 - A password reset link works once, for one hour, and signs out every device. Its
   token sits after the `#`, so it never reaches a request log. The response never says whether the address has an account.
 - A verification link works only while its account is signed in. Otherwise its owner

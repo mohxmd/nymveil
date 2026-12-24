@@ -19,13 +19,20 @@ const messages: Record<string, string> = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "An account with this email already exists.",
   DOMAIN_IN_USE: "Other people have addresses on a domain you own, so it can't be deleted yet.",
   EMAIL_LIMIT_REACHED: "That's enough emails for today. Try again tomorrow.",
+  MISSING_RESPONSE: "Wait for the check that you're not a bot, then try again.",
+  VERIFICATION_FAILED: "We couldn't confirm that you're not a bot. Please try again.",
   rate_limited: "Too many attempts. Wait a minute and try again.",
 };
 
-function postToAuth(event: Pick<RequestEvent, "fetch">, path: string, body: unknown) {
+function postToAuth(
+  event: Pick<RequestEvent, "fetch">,
+  path: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+) {
   return event.fetch(`/api/auth/${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { ...headers, "content-type": "application/json" },
     body: JSON.stringify(body),
   });
 }
@@ -96,8 +103,9 @@ export async function submitToAuth(
     | "reset-password"
     | "send-verification-email",
   body: Record<string, unknown>,
+  headers?: Record<string, string>,
 ): Promise<string | null> {
-  const response = await postToAuth(event, path, body);
+  const response = await postToAuth(event, path, body, headers);
   if (response.ok) return null;
 
   const failure = errorSchema.safeParse(await response.json().catch(() => null));

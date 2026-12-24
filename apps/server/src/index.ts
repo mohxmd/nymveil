@@ -34,6 +34,8 @@ const emails = env.EMAIL_FROM
   ? createEmails(createCloudflareSender(env.EMAIL, env.EMAIL_FROM))
   : undefined;
 const social = parseSocialProviders(env);
+// With only one of the keys, nobody could sign up.
+const captchaEnabled = Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY);
 const mcpResource = mcpAddress(env.CORS_ORIGIN);
 const auth = createAuth({
   db,
@@ -44,6 +46,7 @@ const auth = createAuth({
     resource: mcpResource,
     fetchClientMetadata: (url, init) => safeFetch(String(url), init),
   },
+  turnstileSecretKey: captchaEnabled ? env.TURNSTILE_SECRET_KEY : undefined,
   emails: emails && createAccountEmails(db, emails),
   runInBackground: waitUntil,
   beforeDeleteUser: createAccountDeletion({ db, messageBucket: env.MESSAGES }),
@@ -55,6 +58,7 @@ const app = createApp({
   auth,
   signInProviders: socialProviders.filter((provider) => social[provider]),
   emailEnabled: Boolean(emails),
+  captchaSiteKey: captchaEnabled ? env.TURNSTILE_SITE_KEY : null,
   corsOrigin: env.CORS_ORIGIN,
 
   apiRateLimiter: env.API_RATE_LIMITER,

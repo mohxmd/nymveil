@@ -50,6 +50,9 @@ export const server = Cloudflare.Worker("server", {
     GITHUB_CLIENT_SECRET: optionalSecret("GITHUB_CLIENT_SECRET"),
     DISCORD_CLIENT_ID: Config.string("DISCORD_CLIENT_ID").pipe(Config.withDefault("")),
     DISCORD_CLIENT_SECRET: optionalSecret("DISCORD_CLIENT_SECRET"),
+    // Cloudflare Turnstile, which checks sign-ups for bots. Empty turns it off.
+    TURNSTILE_SITE_KEY: Config.string("TURNSTILE_SITE_KEY").pipe(Config.withDefault("")),
+    TURNSTILE_SECRET_KEY: optionalSecret("TURNSTILE_SECRET_KEY"),
     // Shared mail domains and their limits. Empty means none, and no limits.
     SHARED_MAIL_DOMAINS: Config.string("SHARED_MAIL_DOMAINS").pipe(Config.withDefault("")),
     SHARED_MAX_IDENTITIES: Config.string("SHARED_MAX_IDENTITIES").pipe(Config.withDefault("")),

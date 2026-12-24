@@ -93,6 +93,18 @@ Create an OAuth app with the provider, using this callback URL:
 Set its `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (or `DISCORD_…`) and deploy
 again. The button appears once both are set.
 
+### Optional: stop bots from signing up
+
+Anyone who can open the dashboard can create an account. To keep bots out, use Cloudflare
+Turnstile, which most people never notice:
+
+1. In Cloudflare, open **Turnstile**, add a widget in **Managed** mode, and enter the
+   dashboard's hostname.
+2. Set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` to its keys and deploy again.
+
+When the dashboard's address changes, add the new hostname to the widget first. Otherwise
+nobody can sign up with a password. Signing up with GitHub or Discord isn't checked.
+
 ### Optional: password reset and email verification
 
 Both send email, so they stay off until you set a sending address:
