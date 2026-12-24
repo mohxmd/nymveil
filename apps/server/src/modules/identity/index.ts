@@ -1,10 +1,3 @@
-/**
- * Identities API module (`/api/identities`).
- *
- * Manages user-owned email aliases on verified domains: creation (rate-limited),
- * listing/reading with lazy expiration, label/expiry updates, and permanent torching.
- * All routes require an authenticated session.
- */
 import { createRouter } from "#lib/router";
 import { createUserRateLimitMiddleware, type RateLimiter } from "#middleware";
 

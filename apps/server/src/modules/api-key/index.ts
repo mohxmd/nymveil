@@ -1,9 +1,3 @@
-/**
- * API keys module (`/api/api-keys`).
- *
- * Creates, lists, and revokes keys for agents and scripts. Session only: a request
- * made with an API key can never manage keys.
- */
 import { createRouter } from "#lib/router";
 
 import { serializeApiKey } from "./model";

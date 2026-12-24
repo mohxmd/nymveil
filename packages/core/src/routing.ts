@@ -72,8 +72,8 @@ export interface EvaluateInboundRouteInput {
 }
 
 /**
- * Evaluates inbound routing invariants before parsing untrusted message content.
- * Rejection reasons are strictly internal; unauthenticated senders must not observe them.
+ * Runs before the untrusted message content is read. Rejection reasons are internal:
+ * senders must never see them.
  */
 export function decideInboundRoute({
   identity,

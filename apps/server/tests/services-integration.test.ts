@@ -88,7 +88,7 @@ describe("server services integration", () => {
     });
     expect(await notifications.listRecentAttempts("user-1", 10)).toHaveLength(1);
 
-    // Advance past expiration and confirm routing rejects + cleanup materializes & purges.
+    // Once expired, the identity gets no mail and cleanup deletes it.
     current = new Date("2026-10-01T12:00:00.000Z");
     expect(await routing.route({ recipient: createdIdentity.address })).toEqual({
       accepted: false,

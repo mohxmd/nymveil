@@ -1,9 +1,3 @@
-/**
- * Notifications API module (`/api/notification-attempts`).
- *
- * Exposes read-only, privacy-safe notification status metadata (no email bodies,
- * notification keys, or provider secrets). Requires an authenticated session.
- */
 import { createRouter } from "#lib/router";
 
 import { serializeNotificationAttempt } from "./model";

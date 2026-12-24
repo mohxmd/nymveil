@@ -53,6 +53,9 @@ Each feature in `modules/` has the same four files:
 - `service.ts`: business operations, ownership checks, database access
 - `index.ts`: the Hono router that connects routes to the service
 
+`account/` is the exception: Better Auth serves its routes, so it only holds the
+sign-in providers and account deletion.
+
 Routes are chained so their types build up into `AppType`, which the dashboard
 uses as a typed RPC client. The API serves its OpenAPI spec at `/openapi.json`
 and an interactive reference at `/docs`.
@@ -96,9 +99,9 @@ cloudflare-adapter ──> processor ──> routing        (identity active? ow
    `MESSAGE_ENCRYPTION_KEY` and written to R2, then its metadata row is
    inserted. Both are keyed by a hash of the message and identity, so a retry
    stores it once. A storage failure throws before any notification is sent.
-5. Notifications go to every other destination. They claim a hashed idempotency key per message, identity, and
-   destination before sending, so Worker retries never notify twice. One
-   failing destination never blocks the others.
+5. Notifications go to every other destination. They claim a hashed idempotency
+   key per message, identity, and destination before sending, so Worker retries
+   never notify twice. One failing destination never blocks the others.
 6. Each provider gets two bounded retries with a five-second timeout for
    transient failures. After that the attempt is recorded as `failed` with a
    provider-neutral error code and is not retried automatically; a durable
@@ -140,6 +143,7 @@ user ─┬─< domain ──< identity ──< identity_destination >── des
 | `notification_attempt`      | Notification outcome per message and destination         |
 | `message`                   | Inbox metadata; `direction` is ready for sent mail       |
 | `api_key`                   | Agent and script keys: SHA-256 hash, scope, expiry       |
+| `usage_counter`             | Daily usage per user, for shared-domain limits           |
 
 The schema in `packages/db/src/schema` is the source of truth.
 

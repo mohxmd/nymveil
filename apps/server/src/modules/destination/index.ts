@@ -1,9 +1,3 @@
-/**
- * Destinations API module (`/api/destinations` & `/api/identities/{identityId}/destinations`).
- *
- * Manages where identity mail goes: the system-managed inbox plus Discord, Telegram, and
- * signed webhook targets with encrypted secrets, and per-identity routing attachments. All routes require an authenticated session.
- */
 import { createRouter } from "#lib/router";
 import { createUserRateLimitMiddleware, type RateLimiter } from "#middleware";
 

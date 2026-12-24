@@ -4,7 +4,6 @@ import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlit
 import { destination } from "./destination";
 import { identity } from "./identity";
 
-/** Explicit routing links between an identity and its enabled delivery destinations. */
 export const identityDestination = sqliteTable(
   "identity_destination",
   {

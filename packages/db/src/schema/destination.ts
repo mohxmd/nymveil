@@ -7,7 +7,7 @@ import { id, timestamps } from "./_helpers";
 import { user } from "./auth";
 import { identityDestination } from "./identity-destination";
 
-/** User-owned delivery targets. `targetRef` stores non-secret IDs only; credentials live in `destination_configuration`. */
+/** `targetRef` is never a secret; credentials live in `destination_configuration`. */
 export const destination = sqliteTable(
   "destination",
   {

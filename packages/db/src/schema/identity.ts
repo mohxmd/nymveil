@@ -9,7 +9,7 @@ import { user } from "./auth";
 import { domain } from "./domain";
 import { identityDestination } from "./identity-destination";
 
-/** Isolated email aliases scoped to a verified domain; torched rows remain as tombstones to block address reuse. */
+/** Torched rows are kept forever, so their address is never reused. */
 export const identity = sqliteTable(
   "identity",
   {

@@ -27,7 +27,7 @@ export const actions: Actions = {
     const { data } = socialSchema.safeParse(Object.fromEntries(await event.request.formData()));
     const url = data && (await startSocialSignIn(event, data.provider));
     if (!url) redirect(303, "/login?error=unavailable");
-    // The address comes from our API, never from the visitor.
+    // The address comes from the API, never from the visitor.
     redirect(303, url, { external: true });
   },
 

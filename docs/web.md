@@ -8,7 +8,7 @@ over HTTP, and holds no domain logic.
 ```text
 apps/web/src/
   app.css           Theme tokens and base styles
-  hooks.server.ts   Logging, session, and access to route groups
+  hooks.server.ts   Security headers, logging, session, and access to route groups
   lib/
     api/            Types inferred from the API
     components/     Components used by two or more routes
@@ -31,7 +31,7 @@ when a second route needs them.
   The one exception is the inbox's check for new mail (`inbox/auto-refresh.ts`).
 - Validate forms with Superforms and Zod, and render them with the shadcn `form`
   components.
-- Remote functions are experimental in SvelteKit, so we don't use them yet.
+- Don't use remote functions: they are still experimental in SvelteKit.
 
 ## Components and theme
 

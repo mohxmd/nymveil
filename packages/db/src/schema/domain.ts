@@ -7,7 +7,6 @@ import { id, inList, timestamps } from "./_helpers";
 import { user } from "./auth";
 import { identity } from "./identity";
 
-/** Custom domains verified via DNS TXT challenge; only verified domains can mint active identities. */
 export const domain = sqliteTable(
   "domain",
   {
@@ -19,7 +18,7 @@ export const domain = sqliteTable(
     hostname: text().notNull(),
     status: text().$type<DomainStatus>().notNull().default("pending"),
 
-    verificationTokenHash: text(), // SHA-256 hash
+    verificationTokenHash: text(),
     verifiedAt: integer({ mode: "timestamp_ms" }),
     ...timestamps(),
   },

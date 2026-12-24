@@ -1,9 +1,3 @@
-/**
- * Domains API module (`/api/domains`).
- *
- * Handles custom domain registration, DNS TXT challenge token rotation, and
- * ownership verification via Cloudflare DoH. All routes require an authenticated session.
- */
 import { createRouter } from "#lib/router";
 
 import { serializeDomain, serializeVerificationRecord } from "./model";

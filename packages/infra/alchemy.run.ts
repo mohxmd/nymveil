@@ -105,7 +105,7 @@ export default Alchemy.Stack(
     const webWorker = yield* Cloudflare.Website.StaticSite("web", {
       cwd: "../../apps/web",
       command: "bun run build",
-      // Rebuild shared workspace dependencies until Alchemy has a workspace-aware default memo.
+      // Always rebuild: Alchemy's cache doesn't notice changes in the shared packages.
       memo: false,
       // Where @sveltejs/adapter-cloudflare writes the client assets and the Worker.
       outdir: ".cloudflare/output/v1/workers/default/assets",

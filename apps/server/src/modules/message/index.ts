@@ -1,10 +1,3 @@
-/**
- * Messages API module (`/api/messages`).
- *
- * Lists, reads, marks, and deletes inbox messages. Content is decrypted from R2 on
- * read and HTML is sanitized before it leaves the server. All routes require an
- * authenticated session and only ever see the caller's own messages.
- */
 import { attachmentDisposition } from "#lib/content-disposition";
 import { createRouter } from "#lib/router";
 import { createUserRateLimitMiddleware, type RateLimiter } from "#middleware";

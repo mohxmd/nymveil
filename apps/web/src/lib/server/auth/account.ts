@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import type { SignInProvider } from "#lib/api/types.ts";
 
-// Better Auth and our own middleware (rate limits) shape their errors differently.
+// Better Auth and the API's rate limiter shape their errors differently.
 const errorSchema = z.union([
   z.object({ code: z.string() }),
   z.object({ error: z.object({ code: z.string() }) }).transform(({ error }) => error),

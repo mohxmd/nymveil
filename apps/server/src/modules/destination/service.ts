@@ -267,7 +267,6 @@ export function createDestinationService(db: Database, options: DestinationServi
 
       const link = { identityId: targetIdentity.id, destinationId: targetDestination.id };
 
-      // Idempotent: attaching an already attached destination is a no-op.
       await db
         .insert(identityDestination)
         .values({ ...link, createdAt: now() })

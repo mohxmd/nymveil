@@ -1,4 +1,3 @@
-/** Default batch size and retention windows for cleanup. */
 export const defaultCleanupPolicy = {
   batchSize: 100,
   expiredIdentityRetentionMs: 30 * 24 * 60 * 60 * 1000,

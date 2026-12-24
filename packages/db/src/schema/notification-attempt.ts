@@ -14,7 +14,7 @@ import { user } from "./auth";
 import { destination } from "./destination";
 import { identity } from "./identity";
 
-/** Idempotent notification audit log per inbound event and destination; never stores email bodies or raw responses. */
+/** One row per message, identity, and destination. Never stores email bodies or provider responses. */
 export const notificationAttempt = sqliteTable(
   "notification_attempt",
   {

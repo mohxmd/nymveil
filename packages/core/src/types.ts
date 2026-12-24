@@ -9,7 +9,7 @@ export type DomainStatus = (typeof domainStatuses)[number];
 export const builtInDestinationProviders = ["inbox", "discord", "telegram", "webhook"] as const;
 export type BuiltInDestinationProvider = (typeof builtInDestinationProviders)[number];
 
-/** Open string union so future adapters do not require core type rewrites. */
+/** Open, so adding a provider needs no change here. */
 export type DestinationProvider = BuiltInDestinationProvider | (string & {});
 
 export const notificationAttemptStatuses = ["pending", "succeeded", "failed"] as const;
