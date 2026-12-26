@@ -9,7 +9,7 @@
     "catalog": {
       "zod": "^4.4.3",
       "typescript": "^6.0.3",
-      "@types/node": "^26.2.0",
+      "@types/node": "^26.6.12",
       "@cloudflare/workers-types": "^5.20260728.1",
       "better-auth": "1.7.31",
       "@better-auth/core": "1.7.31",
@@ -21,7 +21,7 @@
       "hono": "^4.13.5",
       "@modelcontextprotocol/server": "^2.6.0",
       "@modelcontextprotocol/client": "^2.6.0",
-      "@lucide/svelte": "^1.95.0",
+      "@lucide/svelte": "^1.96.0",
       "bits-ui": "^2.24.3",
       "mode-watcher": "^1.1.0",
       "svelte": "^5.63.0",
@@ -52,7 +52,7 @@
     "@cloudflare/workers-types": "catalog:",
     "@nymveil/config": "workspace:*",
     "@types/node": "catalog:",
-    "rolldown": "1.2.0",
+    "rolldown": "1.5.1",
     "typescript": "catalog:",
     "varlock": "catalog:",
     "vite-plus": "1.11.1"

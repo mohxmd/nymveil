@@ -27,7 +27,7 @@
     "@sveltejs/kit": "catalog:",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/bun": "^1.4.0",
+    "@types/bun": "^1.5.0",
     "mode-watcher": "catalog:",
     "server": "workspace:*",
     "svelte": "catalog:",
