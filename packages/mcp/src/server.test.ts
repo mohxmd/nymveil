@@ -52,6 +52,8 @@ function message(id: string, createdAt: Date): MessageRecord {
     sizeBytes: 100,
     attachmentCount: 0,
     storageKey: `messages/user-1/${id}.eml`,
+    providerMessageId: null,
+    deliveryProblem: null,
     sentAt: null,
     readAt: null,
     expiresAt: new Date(createdAt.getTime() + 86_400_000),

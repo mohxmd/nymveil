@@ -1,3 +1,4 @@
+import type { DeliveryProblem } from "./sending";
 import type { VerificationDetails } from "./verification";
 
 export const identityStatuses = ["active", "expired", "torched"] as const;
@@ -117,6 +118,9 @@ export interface MessageRecord {
   storageKey: string;
   /** `null` on an outbound message means that nobody knows if it left. */
   sentAt: Date | null;
+  /** The provider's id for a sent email, which its delivery reports carry. */
+  providerMessageId: string | null;
+  deliveryProblem: DeliveryProblem | null;
   readAt: Date | null;
   expiresAt: Date;
   createdAt: Date;

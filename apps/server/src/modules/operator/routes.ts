@@ -40,3 +40,15 @@ export const unblockAccountRoute = createRoute({
     ...errorResponses(400, 401, 403, 404),
   },
 });
+
+export const resumeSendingRoute = createRoute({
+  method: "post",
+  path: "/accounts/{userId}/resume-sending",
+  tags: ["Operator"],
+  summary: "Let an account send again after bounces or complaints paused it",
+  request: { params: OperatorModel.idParam },
+  responses: {
+    200: jsonContent(OperatorModel.okResponse, "Sending resumed"),
+    ...errorResponses(400, 401, 403, 404),
+  },
+});

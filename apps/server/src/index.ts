@@ -33,6 +33,8 @@ import { createNotificationService } from "./modules/notification/service";
 import { isOperator } from "./modules/operator/access";
 import { createOperatorService } from "./modules/operator/service";
 import { createUsageService } from "./modules/usage/service";
+import { createDeliveryReports } from "./outbound/delivery-reports";
+import { createDeliveryQueueHandler } from "./outbound/queue-handler";
 
 // Values and bindings are validated before deploy by varlock and Alchemy (packages/infra).
 initLogger({ env: { service: "nymveil-server" } });
@@ -114,8 +116,13 @@ const app = createApp({
     encryptionKey: env.MESSAGE_ENCRYPTION_KEY,
     sendEmail: createCloudflarePersonalSender(env.EMAIL),
     sendingDomains: parseHostnames(env.SENDING_DOMAINS),
-    // Until there are limits for each account, only the operator may send.
-    accountCanSend: (user) => isOperator(user, operatorEmail),
+    accountCanSend: (user) =>
+      isOperator(user, operatorEmail) || (env.EVERYONE_CAN_SEND === "true" && user.emailVerified),
+    limits: {
+      maxPerDay: parseLimit("MAX_OUTBOUND_PER_DAY", env.MAX_OUTBOUND_PER_DAY),
+      maxSharedPerDay: parseLimit("SHARED_MAX_OUTBOUND_PER_DAY", env.SHARED_MAX_OUTBOUND_PER_DAY),
+    },
+    sharedDomains,
   }),
   notifications: createNotificationService(db),
   usage: createUsageService(db, { maxInboundPerDay, sharedDomains }),
@@ -124,10 +131,12 @@ const app = createApp({
 });
 
 const email = createCloudflareEmailHandler(inboundEmail);
+const queue = createDeliveryQueueHandler(createDeliveryReports(db));
 const scheduled = createScheduledCleanupHandler({ db, messageBucket: env.MESSAGES });
 
 export default {
   fetch: app.fetch,
   scheduled,
   email,
+  queue,
 };

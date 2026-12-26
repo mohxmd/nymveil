@@ -6,11 +6,19 @@
   import { Button } from "@nymveil/ui/button";
   import * as Card from "@nymveil/ui/card";
 
+  import { deliveryProblems, unconfirmed } from "../delivery-problems";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
 
   const message = $derived(data.message);
+  const problem = $derived(
+    message.deliveryProblem
+      ? deliveryProblems[message.deliveryProblem]
+      : message.sentAt
+        ? null
+        : unconfirmed,
+  );
 </script>
 
 <div class="mx-auto grid w-full max-w-2xl gap-4 p-4 sm:p-5">
@@ -32,11 +40,8 @@
         · deleted {relativeTime(message.expiresAt)}
       </Card.Description>
     </Card.Header>
-    {#if !message.sentAt}
-      <Card.Content class="py-3 text-sm">
-        The connection broke while this was being sent, so we don't know if it arrived. It won't be
-        sent again on its own. Ask the person before you write again.
-      </Card.Content>
+    {#if problem}
+      <Card.Content class="py-3 text-sm">{problem.explanation}</Card.Content>
     {/if}
     <Card.Content class="py-4">
       <p class="text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">{data.text}</p>

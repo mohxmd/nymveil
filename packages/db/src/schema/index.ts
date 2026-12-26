@@ -1,5 +1,6 @@
 export * from "./api-key";
 export * from "./auth";
+export * from "./delivery-event";
 export * from "./destination";
 export * from "./destination-configuration";
 export * from "./domain";

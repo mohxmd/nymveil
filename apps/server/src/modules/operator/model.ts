@@ -1,5 +1,7 @@
 import { z } from "@hono/zod-openapi";
 
+import { sendingPauseReasons } from "@nymveil/core";
+
 const timestamp = z.iso.datetime({ offset: true });
 
 const account = z
@@ -9,6 +11,7 @@ const account = z
     email: z.string(),
     addressCount: z.number().int(),
     blockedAt: timestamp.nullable(),
+    sendingPausedReason: z.enum(sendingPauseReasons).nullable(),
     createdAt: timestamp,
   })
   .openapi("Account");

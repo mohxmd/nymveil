@@ -82,8 +82,8 @@ Sending is where abuse happens, so the [plan](./sending.md) sets the limits befo
 
 - ✅ Block an account
 - 🔨 Reply from an identity in the dashboard, without showing your real address: works for the
-  operator, waiting for the limits below
-- ⬜ Limits on sending, and handling of bounces and spam complaints
+  operator, waiting for Cloudflare to confirm that everyone may
+- ✅ Limits on sending, and handling of bounces and spam complaints
 - ⬜ Reply from domains in other Cloudflare accounts, through the forwarder
 - ⬜ Write a new email from your own domain
 - ⬜ Drafts by agents over MCP and the API, sent once a person approves

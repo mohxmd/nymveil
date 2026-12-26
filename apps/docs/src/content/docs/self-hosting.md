@@ -144,6 +144,31 @@ connection broke while sending; Nymveil never sends it again on its own.
 
 To turn off all replying, empty `SENDING_DOMAINS` and deploy.
 
+#### See bounces and spam complaints
+
+Cloudflare reports these to a queue that the deploy creates. Connect each sending domain to it once:
+
+1. In Cloudflare, open **Queues** and select the queue named `deliveryReportsQueue` in the deploy's
+   output.
+2. Open **Subscriptions → Subscribe to events**, choose **Email Sending** and your domain, and
+   select the **bounced**, **failed** and **complained** events.
+
+An email that bounced is then marked under **Sent**. An account that gets two spam complaints, or more
+than 2% bounces after 50 emails, can't send until you press **Resume sending** under
+**Settings → Accounts**.
+
+#### Limits, and letting other people reply
+
+| Variable                      | Sets                                                           | Default |
+| ----------------------------- | -------------------------------------------------------------- | ------- |
+| `MAX_OUTBOUND_PER_DAY`        | Emails an account can send per UTC day                         | `50`    |
+| `SHARED_MAX_OUTBOUND_PER_DAY` | How many of those can come from shared domains it doesn't own  | `10`    |
+| `EVERYONE_CAN_SEND`           | `true` lets everyone with a verified email reply, not only you | `false` |
+
+> [!WARNING]
+> Turn on `EVERYONE_CAN_SEND` only after bounces and complaints reach the queue. One careless sender
+> can get all your mail blocked.
+
 ### Optional: password reset and email verification
 
 Both send email, so they stay off until you set a sending address:

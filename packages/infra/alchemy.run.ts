@@ -47,6 +47,11 @@ export const server = Cloudflare.Worker("server", {
     EMAIL: Cloudflare.Email.SendEmail("EMAIL"),
     EMAIL_FROM: Config.string("EMAIL_FROM").pipe(Config.withDefault("")),
     SENDING_DOMAINS: Config.string("SENDING_DOMAINS").pipe(Config.withDefault("")),
+    EVERYONE_CAN_SEND: Config.string("EVERYONE_CAN_SEND").pipe(Config.withDefault("false")),
+    MAX_OUTBOUND_PER_DAY: Config.string("MAX_OUTBOUND_PER_DAY").pipe(Config.withDefault("50")),
+    SHARED_MAX_OUTBOUND_PER_DAY: Config.string("SHARED_MAX_OUTBOUND_PER_DAY").pipe(
+      Config.withDefault("10"),
+    ),
     OPERATOR_ACCOUNT_EMAIL: Config.string("OPERATOR_ACCOUNT_EMAIL").pipe(Config.withDefault("")),
     CORS_ORIGIN: Config.string("CORS_ORIGIN"),
     PUBLIC_SITE_URL: Config.string("PUBLIC_SITE_URL").pipe(Config.withDefault("")),
@@ -124,6 +129,15 @@ export default Alchemy.Stack(
   },
   Effect.gen(function* () {
     const serverWorker = yield* server;
+    // Cloudflare Email Sending reports bounces and complaints here. Alchemy can't subscribe the
+    // queue to them yet, so that is a manual step in the self-hosting guide.
+    const deliveryReports = yield* Cloudflare.Queues.Queue("DELIVERY_REPORTS");
+    yield* Cloudflare.Queues.Consumer("DELIVERY_REPORTS_CONSUMER", {
+      queueId: deliveryReports.queueId,
+      scriptName: serverWorker.workerName,
+      settings: { maxRetries: 10, retryDelay: 60 },
+    });
+
     const webWorker = yield* Cloudflare.Website.StaticSite("web", {
       cwd: "../../apps/web",
       domain: process.env.WEB_DOMAIN || undefined,
@@ -164,6 +178,7 @@ export default Alchemy.Stack(
       web: webWorker.url,
       server: serverWorker.url,
       site: siteWorker?.url,
+      deliveryReportsQueue: deliveryReports.queueName,
     };
   }),
 );

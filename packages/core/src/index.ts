@@ -8,5 +8,6 @@ export * from "./quotas";
 export * from "./reply";
 export * from "./routing";
 export * from "./rules";
+export * from "./sending";
 export * from "./types";
 export * from "./verification";

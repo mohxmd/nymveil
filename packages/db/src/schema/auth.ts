@@ -1,6 +1,8 @@
 import { relations, sql } from "drizzle-orm";
 import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 
+import type { SendingPauseReason } from "@nymveil/core";
+
 /** Better Auth managed tables (`user`, `session`, `account`, `verification`). */
 export const user = sqliteTable(
   "user",
@@ -12,6 +14,8 @@ export const user = sqliteTable(
     image: text(),
     /** Set by the operator. Not known to Better Auth, which therefore never returns it. */
     blockedAt: integer({ mode: "timestamp_ms" }),
+    /** Set when the account's mail bounces or is reported as spam. Unknown to Better Auth too. */
+    sendingPausedReason: text().$type<SendingPauseReason>(),
 
     createdAt: integer({ mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)

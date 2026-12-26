@@ -48,3 +48,15 @@ test("tells a refused personal email from one that may have left", async () => {
     expect(String(error)).not.toContain("a@b.test");
   }
 });
+
+test("returns the provider's id for a personal email", async () => {
+  const send = createCloudflarePersonalSender({ send: async () => ({ messageId: "id-1" }) });
+  const id = await send({
+    from: "me@a.test",
+    to: "a@b.test",
+    subject: "",
+    text: "Hi",
+    headers: {},
+  });
+  expect(id).toBe("id-1");
+});

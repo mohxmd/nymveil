@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import PostalMime from "postal-mime";
 
 import { createInboundMessageStore } from "#inbound/messages";
-import { sessionCaller } from "@nymveil/core";
+import type { SendingLimits } from "#outbound/sending-quota";
+import { noSharedDomains, sessionCaller, type SharedDomainPolicy } from "@nymveil/core";
 import { domain, identity, message, user } from "@nymveil/db";
 import { createTestDb } from "@nymveil/db/testing";
 import { EmailRefusedError, type PersonalEmail } from "@nymveil/email/personal";
@@ -24,7 +25,11 @@ const ali = {
 };
 const input = { id: "0b0e7a5e-3c52-4a53-9d0c-6f1f0f7f2a11", text: "Yes, it is.\nAli – ✓" };
 
-async function createContext(headers: string[] = []) {
+async function createContext(
+  headers: string[] = [],
+  limits: SendingLimits = { maxPerDay: null, maxSharedPerDay: null },
+  sharedDomains: SharedDomainPolicy = noSharedDomains,
+) {
   const db = await createTestDb();
   const encryptionKey = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
   const objects = new Map<string, Uint8Array>();
@@ -87,7 +92,9 @@ async function createContext(headers: string[] = []) {
   });
 
   const sent: PersonalEmail[] = [];
-  const provider = { send: async (email: PersonalEmail) => void sent.push(email) };
+  const provider = {
+    send: async (email: PersonalEmail): Promise<string | null> => `id-${sent.push(email)}`,
+  };
   const messages = createMessageService(db, { bucket, encryptionKey, now: () => now });
   const replies = createReplyService(db, {
     messages,
@@ -96,6 +103,8 @@ async function createContext(headers: string[] = []) {
     sendEmail: (email) => provider.send(email),
     sendingDomains: new Set(["ali.com"]),
     accountCanSend: ({ id }) => id === "ali",
+    limits,
+    sharedDomains,
     now: () => now,
   });
   const listSent = async () =>
@@ -159,7 +168,10 @@ describe("reply", () => {
   });
 
   test("leaves nothing behind when it is refused, and can be tried again", async () => {
-    const { sent, provider, objects, replies, listSent } = await createContext();
+    const { sent, provider, objects, replies, listSent } = await createContext([], {
+      maxPerDay: 1,
+      maxSharedPerDay: null,
+    });
     const { send } = provider;
     provider.send = () => Promise.reject(new EmailRefusedError("E_DAILY_LIMIT_EXCEEDED"));
 
@@ -185,6 +197,40 @@ describe("reply", () => {
     expect((await replies.send(ali, caller, "m1", input)).sentAt).toBeNull();
     expect(sent).toEqual([]);
     expect(await listSent()).toHaveLength(1);
+  });
+
+  test("stops at the daily limits, and the stricter one of shared domains", async () => {
+    const own = await createContext([], { maxPerDay: 2, maxSharedPerDay: 1 });
+    const send = (context: typeof own) =>
+      context.replies.send(ali, caller, "m1", { ...input, id: crypto.randomUUID() });
+    await send(own);
+    await send(own);
+    await expect(send(own)).rejects.toMatchObject({
+      code: "quota_exceeded",
+      message: "You can send 2 emails a day. Try again after midnight UTC.",
+    });
+    expect(own.sent).toHaveLength(2);
+    expect(await own.listSent()).toHaveLength(2);
+
+    const shared = await createContext(
+      [],
+      { maxPerDay: 2, maxSharedPerDay: 1 },
+      { ...noSharedDomains, hostnames: new Set(["ali.com"]) },
+    );
+    await shared.db.insert(user).values({ id: "op", name: "Op", email: "op@example.com" });
+    await shared.db.update(domain).set({ userId: "op" });
+    await send(shared);
+    await expect(send(shared)).rejects.toMatchObject({ code: "quota_exceeded" });
+    expect(shared.sent).toHaveLength(1);
+  });
+
+  test("says why when sending is paused", async () => {
+    const { db, sent, replies } = await createContext();
+    await db.update(user).set({ sendingPausedReason: "complaints" });
+    await expect(replies.send(ali, caller, "m1", input)).rejects.toThrow(
+      "marked your mail as spam",
+    );
+    expect(sent).toEqual([]);
   });
 
   test("is refused for agents, other people, torched addresses and sent mail", async () => {

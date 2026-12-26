@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, lte, notExists } from "drizzle-orm";
+import { and, asc, eq, inArray, lt, lte, notExists } from "drizzle-orm";
 import { createLogger } from "evlog";
 
 import type { MessageObjectBucket } from "#modules/identity/deletion";
@@ -12,6 +12,7 @@ import {
 } from "@nymveil/core";
 import {
   apiKey,
+  deliveryEvent,
   identity,
   message,
   notificationAttempt,
@@ -197,10 +198,9 @@ export async function runExpirationCleanup(
   }
 
   // Daily counters only matter for today; a month of history is kept for support questions.
-  const deletedUsageCounterCount = await deleteUsageBefore(
-    db,
-    usageDay(new Date(current.getTime() - policy.usageCounterRetentionMs)),
-  );
+  const usageCutoff = new Date(current.getTime() - policy.usageCounterRetentionMs);
+  const deletedUsageCounterCount = await deleteUsageBefore(db, usageDay(usageCutoff));
+  await db.delete(deliveryEvent).where(lt(deliveryEvent.createdAt, usageCutoff));
 
   return {
     expiredIdentityCount: expired.length,

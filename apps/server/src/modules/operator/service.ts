@@ -1,7 +1,7 @@
 import { count, desc, eq, inArray, or, sql } from "drizzle-orm";
 
 import { normalizeRequiredId, NymveilError } from "@nymveil/core";
-import { domain, identity, session, user, type Database } from "@nymveil/db";
+import { deliveryEvent, domain, identity, session, user, type Database } from "@nymveil/db";
 
 const MAX_LISTED = 50;
 
@@ -36,6 +36,7 @@ export function createOperatorService(
           email: user.email,
           addressCount: count(identity.id),
           blockedAt: user.blockedAt,
+          sendingPausedReason: user.sendingPausedReason,
           createdAt: user.createdAt,
         })
         .from(user)
@@ -70,6 +71,17 @@ export function createOperatorService(
       // Blocked first, so nobody can sign in again after their sessions are gone.
       const blockedId = await setBlockedAt(userId, now());
       await db.delete(session).where(eq(session.userId, blockedId));
+    },
+
+    /** Starts over: what paused the account no longer counts, or the next report would again. */
+    async resumeSending(userId: string): Promise<void> {
+      const [updated] = await db
+        .update(user)
+        .set({ sendingPausedReason: null })
+        .where(eq(user.id, normalizeRequiredId(userId, "userId")))
+        .returning({ id: user.id });
+      if (!updated) throw accountNotFound();
+      await db.delete(deliveryEvent).where(eq(deliveryEvent.userId, updated.id));
     },
 
     async unblock(userId: string): Promise<void> {

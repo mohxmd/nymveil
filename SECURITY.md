@@ -97,12 +97,16 @@ explicit discussion in the pull request.
   is `OPERATOR_ACCOUNT_EMAIL`. For everyone else those endpoints don't exist, and no API key or app
   reaches them. A blocked account's sessions end, its API keys and apps are refused on every
   request, no way of signing in works, and new mail to it is dropped.
-- Only the operator can send mail, only as a reply, and only from an active identity on a domain in
+- Only the operator can send mail, unless `EVERYONE_CAN_SEND` lets everyone with a verified email,
+  only as a reply, and only from an active identity on a domain in
   `SENDING_DOMAINS`. API keys and connected apps can't: an email could trick an agent into sending
   one. The server sets the sender, recipient and subject, so a client can't choose them, and shows
   the recipient before sending, because the sender of the original picks it with `Reply-To`.
 - A reply never contains the user's account email, name, or the identity's label. It is stored like
   received mail and is sent at most once.
+- Sending is limited per account and day, and pauses after two spam complaints or when over 2% of
+  at least 50 emails bounce in 30 days. Only the operator can resume it. Reports are stored apart from the
+  messages, so deleting a sent email doesn't erase them.
 - The operator can limit the mail each account receives a day. Mail over a daily
   limit bounces; mail to an address that doesn't exist is dropped silently, so
   senders cannot probe which addresses exist.

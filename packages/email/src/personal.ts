@@ -8,10 +8,10 @@ export interface PersonalEmail {
 }
 
 /**
- * Sends one email. Throws `EmailRefusedError` when it certainly did not leave. After any other
+ * Sends one email and returns the provider's id for it, if it gave one. Throws `EmailRefusedError` when it certainly did not leave. After any other
  * error it may have, so sending it again could deliver it twice.
  */
-export type SendPersonalEmail = (email: PersonalEmail) => Promise<void>;
+export type SendPersonalEmail = (email: PersonalEmail) => Promise<string | null>;
 
 /** The provider turned the email down, so it certainly did not leave. */
 export class EmailRefusedError extends Error {

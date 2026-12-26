@@ -1,6 +1,6 @@
 # Plan: replying and sending
 
-Status: steps 1 and 2 are built. Only the operator can reply. This plan comes before the code because sending is where abuse
+Status: steps 1 to 3 are built. Only the operator can reply until Cloudflare has answered. This plan comes before the code because sending is where abuse
 happens: one scammer can get everyone's mail blocked.
 
 ## What people will be able to do
@@ -103,7 +103,7 @@ Each step is finished when its test passes.
 1. **Block an account** (built). A blocked user can't sign in, and their keys stop working.
 2. **Reply, for domains in Nymveil's own account** (built, not yet tried with real mail). A reply arrives in Gmail, in the same
    conversation, and passes Gmail's SPF, DKIM and DMARC checks. It appears under Sent.
-3. **Limits, bounces and complaints.** Going over a limit is refused. A bounce shows in Sent.
+3. **Limits, bounces and complaints** (built, not yet tried with real mail). Going over a limit is refused. A bounce shows in Sent.
 4. **Reply from other accounts, through the forwarder.** Works from a second Cloudflare account. An
    unsigned, old or repeated request is refused.
 5. **Write a new email**, from your own domain only.

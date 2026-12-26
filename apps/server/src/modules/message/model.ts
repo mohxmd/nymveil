@@ -1,6 +1,6 @@
 import { z } from "@hono/zod-openapi";
 
-import { messageDirections, type MessageRecord } from "@nymveil/core";
+import { deliveryProblems, messageDirections, type MessageRecord } from "@nymveil/core";
 
 export const DEFAULT_MESSAGE_LIMIT = 50;
 export const MAX_MESSAGE_LIMIT = 100;
@@ -31,6 +31,9 @@ const messageSummary = z
     attachmentCount: z.number().int(),
     sentAt: timestamp.nullable().openapi({
       description: "`null` on an `outbound` message means it isn't known whether it was sent.",
+    }),
+    deliveryProblem: z.enum(deliveryProblems).nullable().openapi({
+      description: "What went wrong after an `outbound` message was sent.",
     }),
     readAt: timestamp.nullable(),
     createdAt: timestamp,
@@ -169,6 +172,7 @@ export function serializeMessageSummary(record: MessageRecord) {
     sizeBytes: record.sizeBytes,
     attachmentCount: record.attachmentCount,
     sentAt: record.sentAt?.toISOString() ?? null,
+    deliveryProblem: record.deliveryProblem,
     readAt: record.readAt?.toISOString() ?? null,
     createdAt: record.createdAt.toISOString(),
     expiresAt: record.expiresAt.toISOString(),

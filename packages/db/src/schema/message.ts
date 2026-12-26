@@ -1,7 +1,7 @@
 import { relations } from "drizzle-orm";
 import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-import { messageDirections, type MessageDirection } from "@nymveil/core";
+import { messageDirections, type DeliveryProblem, type MessageDirection } from "@nymveil/core";
 
 import { id, inList, timestamps } from "./_helpers";
 import { user } from "./auth";
@@ -33,6 +33,9 @@ export const message = sqliteTable(
 
     /** When the provider took a sent email. Empty on one means that nobody knows if it left. */
     sentAt: integer({ mode: "timestamp_ms" }),
+    providerMessageId: text(),
+    // Without a CHECK: SQLite can't add one to a table that exists.
+    deliveryProblem: text().$type<DeliveryProblem>(),
     readAt: integer({ mode: "timestamp_ms" }),
     expiresAt: integer({ mode: "timestamp_ms" }).notNull(),
     ...timestamps(),
@@ -42,6 +45,7 @@ export const message = sqliteTable(
     index("idx_message_identity_id_created_at").on(table.identityId, table.createdAt, table.id),
     index("idx_message_user_id_created_at").on(table.userId, table.createdAt, table.id),
     index("idx_message_expires_at").on(table.expiresAt, table.id),
+    index("idx_message_provider_message_id").on(table.providerMessageId),
     check("chk_message_direction", inList(table.direction, messageDirections)),
   ],
 );

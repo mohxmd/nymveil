@@ -26,7 +26,8 @@ export function createCloudflareSender(binding: CloudflareEmailBinding, from: st
 export function createCloudflarePersonalSender(binding: CloudflareEmailBinding): SendPersonalEmail {
   return async (email) => {
     try {
-      await binding.send(email);
+      const { messageId } = ((await binding.send(email)) ?? {}) as { messageId?: string };
+      return messageId ?? null;
     } catch (error) {
       const code = errorCode(error);
       // Every other code names a reason for refusing it. This one says only that something broke.

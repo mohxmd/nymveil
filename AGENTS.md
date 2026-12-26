@@ -23,6 +23,7 @@ apps/server/src/
   app.ts        Hono app: middleware and module routers
   modules/      One folder per HTTP feature: model.ts, routes.ts, service.ts, index.ts
   inbound/      Inbound email pipeline: adapter → routing → parser → notifications
+  outbound/     Limits on sending, and the queue of bounces and spam complaints
   jobs/         Scheduled jobs
   lib/          Helpers with no domain knowledge (crypto, streams, errors)
   middleware/   Auth and rate limiting

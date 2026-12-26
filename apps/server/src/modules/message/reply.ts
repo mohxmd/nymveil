@@ -11,8 +11,10 @@ import {
   type Bytes,
 } from "#lib/crypto";
 import type { AuthUser } from "#lib/router";
+import { reserveSending, type SendingLimits } from "#outbound/sending-quota";
 import {
   canReply,
+  isLimitedSharedUse,
   messageExpiresAt,
   messageRetentionMs,
   NymveilError,
@@ -21,8 +23,10 @@ import {
   toMessagePreview,
   type Caller,
   type MessageRecord,
+  type SendingPauseReason,
+  type SharedDomainPolicy,
 } from "@nymveil/core";
-import { domain, identity, message, type Database } from "@nymveil/db";
+import { domain, identity, message, user as userTable, type Database } from "@nymveil/db";
 import {
   EmailRefusedError,
   type PersonalEmail,
@@ -40,6 +44,8 @@ export interface ReplyServiceOptions {
   /** Hostnames set up in Cloudflare Email Sending. Empty turns sending off. */
   sendingDomains: ReadonlySet<string>;
   accountCanSend: (user: AuthUser) => boolean;
+  limits: SendingLimits;
+  sharedDomains: SharedDomainPolicy;
   now?: () => Date;
 }
 
@@ -54,6 +60,11 @@ const refusals: Record<string, string> = {
   E_SENDER_DOMAIN_NOT_AVAILABLE: "This domain isn't set up for sending in Cloudflare.",
   E_SENDER_DOMAIN_NOT_CONFIGURED: "This domain isn't set up for sending in Cloudflare.",
   E_EMAIL_SENDING_NOT_READY: "Cloudflare is still setting up sending. Try again later.",
+};
+
+const pauses: Record<SendingPauseReason, string> = {
+  complaints: "Sending is paused because people marked your mail as spam.",
+  bounces: "Sending is paused because too many of your emails couldn't be delivered.",
 };
 
 const messageStorageUnavailable = () =>
@@ -93,6 +104,8 @@ export function createReplyService(
     sendEmail,
     sendingDomains,
     accountCanSend,
+    limits,
+    sharedDomains,
     now = () => new Date(),
   }: ReplyServiceOptions,
 ) {
@@ -118,7 +131,7 @@ export function createReplyService(
         domain: row.domain,
         now: now(),
       });
-    return allowed ? { to, identity: row.identity } : null;
+    return allowed ? { to, ...row } : null;
   }
 
   async function findByDedupeKey(dedupeKey: string): Promise<MessageRecord> {
@@ -151,6 +164,17 @@ export function createReplyService(
       const { message: original, email } = await messages.getWithEmail(caller, messageId);
       const route = await findRoute(user, caller, original, email);
       if (!route) throw new NymveilError("invalid_state", "This message can't be replied to.");
+
+      const [sender] = await db
+        .select({ pausedReason: userTable.sendingPausedReason })
+        .from(userTable)
+        .where(eq(userTable.id, caller.userId));
+      if (sender?.pausedReason) {
+        throw new NymveilError(
+          "invalid_state",
+          `${pauses[sender.pausedReason]} Contact whoever runs this site.`,
+        );
+      }
 
       const current = now();
       const reply: PersonalEmail = {
@@ -198,17 +222,32 @@ export function createReplyService(
         await db.delete(message).where(eq(message.id, created.id));
       };
 
+      let release: () => Promise<void>;
+      try {
+        release = await reserveSending(db, limits, {
+          userId: caller.userId,
+          shared: isLimitedSharedUse(route.domain, caller.userId, sharedDomains),
+          now: current,
+        });
+      } catch (error) {
+        await discard();
+        throw error;
+      }
+
       try {
         await putSealedMessage(bucket, key, storageKey, raw);
       } catch {
+        await release();
         await discard();
         throw messageStorageUnavailable();
       }
 
+      let providerMessageId: string | null;
       try {
-        await sendEmail(reply);
+        providerMessageId = await sendEmail(reply);
       } catch (error) {
         if (!(error instanceof EmailRefusedError)) return created;
+        await release();
         await discard();
         throw new NymveilError(
           "unavailable",
@@ -218,8 +257,11 @@ export function createReplyService(
 
       try {
         const sentAt = now();
-        await db.update(message).set({ sentAt }).where(eq(message.id, created.id));
-        return { ...created, sentAt };
+        await db
+          .update(message)
+          .set({ sentAt, providerMessageId })
+          .where(eq(message.id, created.id));
+        return { ...created, sentAt, providerMessageId };
       } catch {
         // It left. An error here would invite the user to send it again.
         return created;

@@ -14,7 +14,7 @@ export const load: PageServerLoad = async (event) => {
   return { accounts, search, ownId: event.locals.user.id };
 };
 
-async function change(event: RequestEvent, action: "block" | "unblock") {
+async function change(event: RequestEvent, action: "block" | "unblock" | "resume-sending") {
   const userId = String((await event.request.formData()).get("id"));
 
   try {
@@ -32,4 +32,5 @@ async function change(event: RequestEvent, action: "block" | "unblock") {
 export const actions: Actions = {
   block: (event) => change(event, "block"),
   unblock: (event) => change(event, "unblock"),
+  resumeSending: (event) => change(event, "resume-sending"),
 };
