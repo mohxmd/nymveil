@@ -1,9 +1,11 @@
 ---
+import MailIcon from "@lucide/svelte/icons/mail";
 import { siDiscord, siX } from "simple-icons";
 
 import { releases } from "#lib/changelog.ts";
 import { legalLinks } from "#lib/legal.ts";
 import { discordName, footerSections, xUrl } from "#lib/links.ts";
+import { operator } from "#lib/placeholders.ts";
 
 import BrandIcon from "./brand-icon.astro";
 import FooterBanner from "./footer-banner.astro";
@@ -24,6 +26,15 @@ const smallLinks =
           Email addresses for you and your AI agents.
         </p>
         <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <li>
+            <a
+              href={`mailto:${operator.OPERATOR_EMAIL}`}
+              class="flex items-center gap-2 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            >
+              <MailIcon class="size-4" aria-hidden="true" />
+              {operator.OPERATOR_EMAIL}
+            </a>
+          </li>
           <li>
             <a
               href={xUrl}

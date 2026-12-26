@@ -59,6 +59,7 @@ const app = createApp({
   signInProviders: socialProviders.filter((provider) => social[provider]),
   emailEnabled: Boolean(emails),
   captchaSiteKey: captchaEnabled ? env.TURNSTILE_SITE_KEY : null,
+  siteUrl: env.PUBLIC_SITE_URL || null,
   corsOrigin: env.CORS_ORIGIN,
 
   apiRateLimiter: env.API_RATE_LIMITER,

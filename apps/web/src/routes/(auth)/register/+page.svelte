@@ -11,6 +11,7 @@
   import type { PageProps } from "./$types";
 
   import SocialSignIn from "../components/social-sign-in.svelte";
+  import TermsNotice from "../components/terms-notice.svelte";
   import Turnstile from "../components/turnstile.svelte";
   import { captchaField, registerSchema } from "../schema";
 
@@ -105,6 +106,10 @@
 </form>
 
 <SocialSignIn providers={data.providers} connectQuery={data.connectQuery} />
+
+{#if data.siteUrl}
+  <TermsNotice siteUrl={data.siteUrl} />
+{/if}
 
 <p class="text-center text-sm text-muted-foreground">
   Already have an account?

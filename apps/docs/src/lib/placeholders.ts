@@ -1,14 +1,12 @@
-/** The dashboard's address as written in the guides. */
 export const dashboardPlaceholder = "https://app.example.com";
 
-/** Who runs the hosted service, as written in the legal pages. */
+/** Shown in the legal pages. Change these if you host your own. */
 export const operator = {
-  OPERATOR_NAME: "",
-  OPERATOR_COUNTRY: "",
-  OPERATOR_EMAIL: "",
+  OPERATOR_NAME: "Mohammed",
+  OPERATOR_COUNTRY: "India",
+  OPERATOR_EMAIL: "hello@nymveil.app",
 };
 
-/** Puts in the real values. Empty ones leave the placeholder. */
 export function fillPlaceholders(text: string, values: Record<string, string>): string {
   return Object.entries(values).reduce(
     (filled, [placeholder, value]) => (value ? filled.replaceAll(placeholder, value) : filled),

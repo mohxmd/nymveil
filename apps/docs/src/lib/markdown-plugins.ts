@@ -38,7 +38,7 @@ export const callouts = defineMdastPlugin({
   },
 });
 
-/** Makes each section heading a link to itself. Runs after the headings have their ids. */
+/** Runs after satteriHeadingIdsPlugin, which sets the ids. */
 export const headingLinks = defineHastPlugin({
   name: "heading-links",
   element: {

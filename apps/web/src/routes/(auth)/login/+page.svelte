@@ -11,6 +11,7 @@
   import type { PageProps } from "./$types";
 
   import SocialSignIn from "../components/social-sign-in.svelte";
+  import TermsNotice from "../components/terms-notice.svelte";
   import { loginSchema } from "../schema";
 
   let { data }: PageProps = $props();
@@ -82,6 +83,11 @@
 </form>
 
 <SocialSignIn providers={data.providers} connectQuery={data.connectQuery} />
+
+<!-- The first sign-in with a provider creates an account. -->
+{#if data.siteUrl && data.providers.length > 0}
+  <TermsNotice siteUrl={data.siteUrl} />
+{/if}
 
 <p class="text-center text-sm text-muted-foreground">
   New to Nymveil?

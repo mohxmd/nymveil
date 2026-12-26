@@ -47,6 +47,7 @@ export const server = Cloudflare.Worker("server", {
     EMAIL: Cloudflare.Email.SendEmail("EMAIL"),
     EMAIL_FROM: Config.string("EMAIL_FROM").pipe(Config.withDefault("")),
     CORS_ORIGIN: Config.string("CORS_ORIGIN"),
+    PUBLIC_SITE_URL: Config.string("PUBLIC_SITE_URL").pipe(Config.withDefault("")),
     BETTER_AUTH_SECRET: Config.redacted("BETTER_AUTH_SECRET"),
     DESTINATION_ENCRYPTION_KEY: Config.redacted("DESTINATION_ENCRYPTION_KEY"),
     MESSAGE_ENCRYPTION_KEY: Config.redacted("MESSAGE_ENCRYPTION_KEY"),

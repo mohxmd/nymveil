@@ -44,6 +44,7 @@ export interface AppDependencies {
   emailEnabled?: boolean;
   /** Set when signing up needs a Cloudflare Turnstile token. */
   captchaSiteKey?: string | null;
+  siteUrl?: string | null;
   /** Origin of the web app. */
   corsOrigin: string;
   apiRateLimiter?: RateLimiter;
@@ -66,6 +67,7 @@ export function createApp({
   signInProviders = [],
   emailEnabled = false,
   captchaSiteKey = null,
+  siteUrl = null,
   corsOrigin,
   apiRateLimiter,
   authRateLimiter,
@@ -117,7 +119,7 @@ export function createApp({
   app.all(`${AUTH_BASE_PATH}/*`, (c) => auth.handler(c.req.raw));
   app.get(OAUTH_DISCOVERY_PATHS, (c) => auth.handler(c.req.raw));
   const publicRoutes = app.get("/api/sign-in-options", (c) =>
-    c.json({ providers: signInProviders, emailEnabled, captchaSiteKey }, 200),
+    c.json({ providers: signInProviders, emailEnabled, captchaSiteKey, siteUrl }, 200),
   );
   app.use("/api/*", requireCaller(resolveCaller));
   app.use(MCP_PATH, requireCaller(resolveCaller));

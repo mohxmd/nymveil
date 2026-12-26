@@ -30,9 +30,7 @@
 
   interface Props {
     siteKey: string;
-    /** Name of the form field that carries the token. */
     name: string;
-    /** Whether the form can be sent. */
     passed?: boolean;
   }
 
