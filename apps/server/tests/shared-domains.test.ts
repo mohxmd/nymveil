@@ -39,7 +39,11 @@ async function createContext(maxInboundPerDay: number | null = null) {
       ...options,
       generateLocalPart: () => `local${index++}`,
     }),
-    domains: createDomainService(db, { ...options, resolveTxt: async () => [] }),
+    domains: createDomainService(db, {
+      ...options,
+      messageBucket: { delete: async () => {} },
+      resolveTxt: async () => [],
+    }),
     usage: createUsageService(db, options),
     routing: createInboundRouting(db, options),
   };

@@ -11,6 +11,7 @@
   import ForwardingKey from "./forwarding-key.svelte";
   import MailSetup from "./mail-setup.svelte";
   import NewRecordDialog from "./new-record-dialog.svelte";
+  import RemoveDomainDialog from "./remove-domain-dialog.svelte";
 
   let {
     domain,
@@ -34,15 +35,13 @@
     {:else if domain.lastMailAt}
       <Badge variant="success">Receiving mail</Badge>
       <span class="text-xs text-muted-foreground">Last mail {relativeTime(domain.lastMailAt)}</span>
-      {#if domain.hasForwardingKey}
-        <div class="ml-auto"><ForwardingKey {domain} {origin} /></div>
-      {/if}
     {:else if owned}
       <Badge variant="warning">No mail yet</Badge>
     {/if}
 
-    {#if domain.status === "pending"}
-      <div class="ml-auto flex gap-2">
+    {#if owned}
+      <div class="ml-auto flex items-center gap-2">
+        {#if domain.status === "pending"}
         {#if !record}<NewRecordDialog domainId={domain.id} />{/if}
         <form
           method="POST"
@@ -66,6 +65,10 @@
             Verify
           </Button>
         </form>
+        {:else if domain.lastMailAt && domain.hasForwardingKey}
+          <ForwardingKey {domain} {origin} />
+        {/if}
+        <RemoveDomainDialog {domain} />
       </div>
     {/if}
   </div>

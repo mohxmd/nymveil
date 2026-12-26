@@ -32,7 +32,8 @@ expiry. After that it's deleted.
 Torch an address when it leaks or gets spam. It stops receiving mail at once.
 
 > [!WARNING]
-> Torching is permanent: nobody can use that address again, including you.
+> Torching is permanent: nobody can use that address again, including you. Only removing your own
+> domain from Nymveil resets it.
 
 |                     | Expired     | Torched |
 | ------------------- | ----------- | ------- |

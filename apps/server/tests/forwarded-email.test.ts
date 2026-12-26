@@ -33,7 +33,10 @@ async function setup(maxInboundPerDay: number | null = null) {
     { id: "bob", userId: "user-2", hostname: "bob.test", status: "verified" },
   ]);
 
-  const domains = createDomainService(db, { resolveTxt: async () => [] });
+  const domains = createDomainService(db, {
+    messageBucket: { delete: async () => {} },
+    resolveTxt: async () => [],
+  });
   const identities = createIdentityService(db);
   const stored: string[] = [];
   const limitedKeys: string[] = [];

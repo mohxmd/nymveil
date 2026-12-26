@@ -14,6 +14,7 @@ test("verifies only when the current token is published in DNS", async () => {
 
   let published: string[] | null = [];
   const domains = createDomainService(db, {
+    messageBucket: { delete: async () => {} },
     resolveTxt: async (name) => {
       expect(name).toBe("_nymveil-challenge.example.com");
       return published;

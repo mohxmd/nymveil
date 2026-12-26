@@ -33,6 +33,7 @@ describe("server services integration", () => {
     let current = now;
     const credentials = createDestinationCredentialStore(db, encryptionKey());
     const domains = createDomainService(db, {
+      messageBucket: { delete: async () => {} },
       resolveTxt: async () => ["verify-token-123456"],
       now: () => current,
       generateToken: () => "verify-token-123456",

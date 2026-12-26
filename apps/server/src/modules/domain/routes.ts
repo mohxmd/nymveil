@@ -54,6 +54,18 @@ export const verifyDomainRoute = createRoute({
   },
 });
 
+export const deleteDomainRoute = createRoute({
+  method: "delete",
+  path: "/{domainId}",
+  tags: ["Domains"],
+  summary: "Delete a domain, its identities, and their mail",
+  request: { params: DomainModel.idParam },
+  responses: {
+    200: jsonContent(DomainModel.okResponse, "Domain deleted"),
+    ...errorResponses(400, 401, 403, 404, 409),
+  },
+});
+
 export const createForwardingKeyRoute = createRoute({
   method: "post",
   path: "/{domainId}/forwarding-key",
@@ -75,7 +87,7 @@ export const deleteForwardingKeyRoute = createRoute({
   summary: "Remove a domain's forwarding key",
   request: { params: DomainModel.idParam },
   responses: {
-    204: { description: "Removed" },
+    200: jsonContent(DomainModel.okResponse, "Key removed"),
     ...errorResponses(400, 401, 403, 404),
   },
 });

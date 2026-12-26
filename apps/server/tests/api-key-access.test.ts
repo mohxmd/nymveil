@@ -23,6 +23,7 @@ describe("API key route policy", () => {
     ["DELETE", "/api/messages/m-1", true, true],
     ["GET", "/api/domains", true, true],
     ["POST", "/api/domains", true, false],
+    ["DELETE", "/api/domains/domain-1", true, false],
     ["POST", "/api/domains/domain-1/forwarding-key", false, false],
     ["DELETE", "/api/domains/domain-1/forwarding-key", false, false],
     ["GET", "/api/notification-attempts", true, false],

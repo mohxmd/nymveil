@@ -59,6 +59,17 @@ export const actions: Actions = {
     }
   },
 
+  remove: async (event) => {
+    const param = await readDomainParam(event.request);
+
+    try {
+      await unwrap(createApiClient(event).domains[":domainId"].$delete({ param }));
+    } catch (cause) {
+      if (!(cause instanceof ApiRequestError)) throw cause;
+      return fail(cause.status, { message: cause.message });
+    }
+  },
+
   createKey: async (event) => {
     const param = await readDomainParam(event.request);
 

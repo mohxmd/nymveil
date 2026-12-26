@@ -20,7 +20,7 @@ at most, and we don't sell data, show ads, or use tracking or analytics.
 | Your signed-in devices: browser, system and sign-in time                        | To keep you signed in and list them   | Until the session ends or you delete your account                      |
 | The mail your addresses receive                                                 | To show it to you                     | 30 days at most, or less if you choose; 24 hours by default for agents |
 | Your addresses and their labels                                                 | To route mail                         | 30 days after they expire; torched ones until you delete your account  |
-| Your domains, and when mail last arrived on them                                | To route mail and show that they work | Until you delete your account                                          |
+| Your domains, and when mail last arrived on them                                | To route mail and show that they work | Until you remove them or delete your account                           |
 | Destinations, API keys and connected apps                                       | The features you turn on              | Until you remove them or delete your account                           |
 | How many emails you receive each day, if there is a limit                       | To apply the limit                    | 35 days                                                                |
 | Which notifications were sent or failed                                         | To show you problems                  | 30 days                                                                |

@@ -53,6 +53,7 @@ export const DomainModel = {
   }),
   domainResponse: z.object({ domain }),
   domainListResponse: z.object({ domains: z.array(domain) }),
+  okResponse: z.object({ ok: z.literal(true) }),
   provisioningResponse: z.object({ domain, verification: verificationRecord }),
   forwardingKeyResponse: z.object({
     forwardingKey: z.string().openapi({ description: "Shown only once." }),

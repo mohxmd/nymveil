@@ -85,7 +85,11 @@ const app = createApp({
     readToken: createMcpTokenReader(auth, mcpResource),
   }),
   identities: createIdentityService(db, { sharedDomains }),
-  domains: createDomainService(db, { resolveTxt: createCloudflareTxtResolver(), sharedDomains }),
+  domains: createDomainService(db, {
+    resolveTxt: createCloudflareTxtResolver(),
+    messageBucket: env.MESSAGES,
+    sharedDomains,
+  }),
   destinations: createDestinationService(db, {
     credentials: destinationCredentials,
     sendTest: createTestNotifier(destinationCredentials),

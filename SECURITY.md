@@ -86,7 +86,9 @@ explicit discussion in the pull request.
 - Not-found and forbidden responses look the same, so identities cannot be
   enumerated. Choosing a name does tell whether it is taken; the creation rate
   limit slows down guessing.
-- Torched addresses are permanently invalid and never reused.
+- Torched addresses are permanently invalid and never reused, unless the domain's
+  owner deletes the whole domain. That erases its identities and their mail, and is
+  refused while other accounts have identities on it.
 - A name chosen on a shared domain is never given to another account, even after
   the identity or its account is deleted. Only a hash of the address is kept.
 - Shared domains are limited per account (active identities, daily inbound

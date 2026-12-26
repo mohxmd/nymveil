@@ -63,6 +63,15 @@ Press **Replace key** next to the domain. The old key stops working at once. The
 in Cloudflare and change `FORWARDING_KEY` under **Settings → Variables and Secrets**. Until you do,
 Nymveil refuses the domain's mail, and the senders' mail servers are asked to try again later.
 
+## Remove a domain
+
+Press the bin next to the domain. This deletes all its addresses and their mail for good. Then turn off
+the domain's catch-all rule in Cloudflare and delete the forwarder. Otherwise senders keep trying for
+a while before they learn that their mail didn't arrive.
+
+You can add the domain again later. It starts empty, so a name you torched before can be created
+again.
+
 ## If no mail arrives
 
 - **The domain shows "No mail yet".** Check that Email Routing is on, and that the catch-all rule is

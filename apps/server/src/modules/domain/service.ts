@@ -3,6 +3,11 @@ import { and, asc, eq, inArray, or } from "drizzle-orm";
 import { verificationRecordName, type TxtResolver } from "#lib/dns";
 import { createSecretKey, hashSecretKey, isSecretKey } from "#lib/secret-key";
 import {
+  deleteIdentities,
+  hasOtherUsersAddresses,
+  type MessageObjectBucket,
+} from "#modules/identity/deletion";
+import {
   normalizeHostname,
   normalizeRequiredId,
   isSharedDomain,
@@ -11,12 +16,13 @@ import {
   type DomainRecord,
   type SharedDomainPolicy,
 } from "@nymveil/core";
-import { domain, type Database } from "@nymveil/db";
+import { domain, identity, type Database } from "@nymveil/db";
 
 import { generateDomainToken, hashDomainToken, verifyDomainToken } from "./tokens";
 
 export interface DomainServiceOptions {
   resolveTxt: TxtResolver;
+  messageBucket: MessageObjectBucket;
   now?: () => Date;
   generateToken?: () => string;
   sharedDomains?: SharedDomainPolicy;
@@ -180,6 +186,23 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
           updatedAt: current,
         }),
       );
+    },
+
+    /** Deletes the domain with its addresses, torched ones included, and all their mail. */
+    async delete(userId: string, domainId: string): Promise<void> {
+      const record = await getOwnedDomain(userId, domainId);
+      if (await hasOtherUsersAddresses(db, record.userId, eq(domain.id, record.id))) {
+        throw new NymveilError("conflict", "Other accounts have addresses on this domain.");
+      }
+
+      // Stops mail and new addresses first. If the rest fails, deleting again finishes it.
+      await updateOwned(record, {
+        status: "revoked",
+        forwardingKeyHash: null,
+        updatedAt: now(),
+      });
+      await deleteIdentities(db, options.messageBucket, eq(identity.domainId, record.id));
+      await db.delete(domain).where(eq(domain.id, record.id));
     },
 
     /** Replaces any earlier key, which stops working at once. The key is shown only here. */

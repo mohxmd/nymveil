@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, lte, notExists } from "drizzle-orm";
 import { createLogger } from "evlog";
 
+import type { MessageObjectBucket } from "#modules/identity/deletion";
 import { retireAddresses } from "#modules/identity/retired";
 import { deleteUsageBefore } from "#modules/usage/counter";
 import {
@@ -24,11 +25,6 @@ import {
 // D1 accepts at most 100 bound parameters per query, and the expiry UPDATE binds
 // a few values beyond its id list.
 const MAX_BATCH_SIZE = 90;
-
-/** The part of an R2 bucket that cleanup needs; `R2Bucket` satisfies it. */
-export interface MessageObjectBucket {
-  delete(keys: string[]): Promise<void>;
-}
 
 export interface CleanupDependencies {
   db: Database;
