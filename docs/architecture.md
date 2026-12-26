@@ -31,6 +31,7 @@ standalone and publishable on its own; it knows nothing about identities.
 | `@nymveil/mcp`           | MCP tools for agents, written against a small backend interface                        |
 | `@nymveil/ui`            | Svelte components, tokens, and base styles; no product code                            |
 | `apps/server`            | HTTP API, Worker entry points, inbound pipeline, composition                           |
+| `apps/forwarder`         | Worker for a domain owner's own Cloudflare account; passes mail to `/api/inbound`      |
 | `apps/web`               | SvelteKit dashboard; calls the API and holds no domain logic                           |
 | `apps/docs`              | Astro website: landing page and user docs                                              |
 | `packages/infra`         | Alchemy stack that deploys the server, the dashboard, and bindings                     |

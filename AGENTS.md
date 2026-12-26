@@ -28,6 +28,8 @@ apps/server/src/
   middleware/   Auth and rate limiting
 apps/web/       SvelteKit dashboard; read docs/web.md before adding a screen
 apps/docs/      Astro website: landing page and user docs (src/content/docs)
+apps/forwarder/ Worker people deploy to their own Cloudflare account. Copied there
+                on its own, so it can't import from the workspace
 packages/
   core/         Domain rules. No framework, database, or provider imports
   db/           Drizzle schema, migrations, createTestDb()

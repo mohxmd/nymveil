@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nymveil-forwarder",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // It only receives email, so it needs no public address.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+}

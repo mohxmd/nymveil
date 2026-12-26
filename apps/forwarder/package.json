@@ -1,0 +1,26 @@
+{
+  "name": "nymveil-forwarder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "deploy": "wrangler deploy",
+    "test": "bun test ./src"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260728.1",
+    "@types/bun": "^1.4.0",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "NYMVEIL_URL": {
+        "description": "The address where you open Nymveil, starting with `https://`."
+      },
+      "FORWARDING_KEY": {
+        "description": "The forwarding key of your domain. It starts with `nvf_`."
+      }
+    }
+  }
+}
