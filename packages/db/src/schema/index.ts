@@ -8,4 +8,5 @@ export * from "./identity-destination";
 export * from "./message";
 export * from "./notification-attempt";
 export * from "./oauth";
+export * from "./retired-address";
 export * from "./usage-counter";

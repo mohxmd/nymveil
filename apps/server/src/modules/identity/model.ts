@@ -3,6 +3,7 @@ import { z } from "@hono/zod-openapi";
 import {
   identityStatuses,
   MAX_LABEL_LENGTH,
+  MAX_LOCAL_PART_LENGTH,
   MAX_MESSAGE_RETENTION_HOURS,
   type IdentityRecord,
 } from "@nymveil/core";
@@ -50,6 +51,11 @@ export const IdentityModel = {
   createBody: z.object({
     domainId: z.string().trim().min(1).max(128),
     label,
+    name: z.string().trim().min(1).max(MAX_LOCAL_PART_LENGTH).optional().openapi({
+      description:
+        "The part before the @: letters, numbers, dots, hyphens and underscores. Random when left out, which is harder to guess.",
+      example: "hello",
+    }),
     expiresAt: createExpiresAt,
     messageRetentionHours: messageRetentionHours.optional(),
   }),

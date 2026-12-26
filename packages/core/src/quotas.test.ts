@@ -4,6 +4,7 @@ import { NymveilError } from "./errors";
 import {
   canUseDomain,
   checkSharedIdentityQuota,
+  checkSharedNameQuota,
   isLimitedSharedUse,
   isOverDailyLimit,
   resolveSharedRetentionHours,
@@ -13,7 +14,12 @@ import {
 
 const policy: SharedDomainPolicy = {
   hostnames: new Set(["shared.test"]),
-  limits: { maxActiveIdentities: 10, maxInboundPerDay: 200, maxRetentionHours: 168 },
+  limits: {
+    maxActiveIdentities: 10,
+    maxChosenNames: 5,
+    maxInboundPerDay: 200,
+    maxRetentionHours: 168,
+  },
 };
 const shared = { hostname: "shared.test", userId: "operator", status: "verified" as const };
 const custom = { hostname: "mine.test", userId: "user-1", status: "verified" as const };
@@ -37,6 +43,14 @@ describe("shared domains", () => {
     expect(() => checkSharedIdentityQuota(10, policy.limits)).toThrow(NymveilError);
     expect(() =>
       checkSharedIdentityQuota(10_000, { ...policy.limits, maxActiveIdentities: null }),
+    ).not.toThrow();
+  });
+
+  test("chosen-name quota", () => {
+    expect(() => checkSharedNameQuota(4, policy.limits)).not.toThrow();
+    expect(() => checkSharedNameQuota(5, policy.limits)).toThrow("at most 5 names");
+    expect(() =>
+      checkSharedNameQuota(99, { ...policy.limits, maxChosenNames: null }),
     ).not.toThrow();
   });
 

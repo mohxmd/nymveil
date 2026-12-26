@@ -4,6 +4,8 @@ import { ensureInbox } from "#modules/destination/inbox";
 import {
   canUseDomain,
   checkSharedIdentityQuota,
+  checkSharedName,
+  checkSharedNameQuota,
   defaultMessageRetentionHours,
   isLimitedSharedUse,
   noSharedDomains,
@@ -14,6 +16,7 @@ import {
   MAX_ADDRESS_ALLOCATION_ATTEMPTS,
   MAX_LABEL_LENGTH,
   normalizeAddress,
+  normalizeChosenName,
   normalizeExpiration,
   normalizeLabel,
   messageRetentionMs,
@@ -36,7 +39,8 @@ import {
 
 import { identitiesVisibleTo } from "./access";
 import type { IdentityModel } from "./model";
-import { countActiveSharedIdentities } from "./quota";
+import { countActiveSharedIdentities, countChosenSharedNames } from "./quota";
+import { isAddressRetired } from "./retired";
 
 export interface IdentityServiceOptions {
   now?: () => Date;
@@ -144,6 +148,7 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
       const ownerId = normalizeRequiredId(caller.userId, "userId");
       const domainId = normalizeRequiredId(input.domainId, "domainId");
       const label = normalizeLabel(input.label);
+      const name = input.name === undefined ? undefined : normalizeChosenName(input.name);
       const current = now();
       const expiresAt = resolveIdentityExpiration(
         parseOptionalDate(input.expiresAt),
@@ -169,6 +174,13 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
           await countActiveSharedIdentities(db, ownerId, sharedDomains, current),
           sharedDomains.limits,
         );
+        if (name !== undefined) {
+          checkSharedName(name);
+          checkSharedNameQuota(
+            await countChosenSharedNames(db, ownerId, sharedDomains),
+            sharedDomains.limits,
+          );
+        }
         messageRetentionHours = resolveSharedRetentionHours(
           input.messageRetentionHours,
           defaultMessageRetentionHours(caller),
@@ -176,11 +188,21 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
         );
       }
 
+      const nameTaken = () =>
+        new NymveilError("conflict", "That name is taken. Choose another one.");
+      if (
+        name !== undefined &&
+        (await isAddressRetired(db, normalizeAddress(`${name}@${parentDomain.hostname}`)))
+      ) {
+        throw nameTaken();
+      }
+
       const createdByName = await getCreatorName(caller);
 
-      // Random local parts keep addresses unguessable; retry on the rare unique-index collision.
-      for (let attempt = 0; attempt < MAX_ADDRESS_ALLOCATION_ATTEMPTS; attempt += 1) {
-        const address = normalizeAddress(`${nextLocalPart()}@${parentDomain.hostname}`);
+      // Only a random name is worth another try when the address exists.
+      const attempts = name === undefined ? MAX_ADDRESS_ALLOCATION_ATTEMPTS : 1;
+      for (let attempt = 0; attempt < attempts; attempt += 1) {
+        const address = normalizeAddress(`${name ?? nextLocalPart()}@${parentDomain.hostname}`);
         const localPart = address.slice(0, address.lastIndexOf("@"));
 
         const [created] = await db
@@ -190,6 +212,7 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
             userId: ownerId,
             domainId,
             localPart,
+            nameChosen: name !== undefined,
             address,
             label,
             status: "active",
@@ -216,6 +239,7 @@ export function createIdentityService(db: Database, options: IdentityServiceOpti
         }
       }
 
+      if (name !== undefined) throw nameTaken();
       throw new NymveilError("conflict", "The identity address could not be allocated.");
     },
 

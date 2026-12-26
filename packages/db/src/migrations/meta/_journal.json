@@ -106,6 +106,13 @@
       "when": 1798104219127,
       "tag": "0014_identity_creator",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1798267708321,
+      "tag": "0015_chosen_names",
+      "breakpoints": true
     }
   ]
 }

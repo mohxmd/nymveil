@@ -142,11 +142,14 @@ end up on disposable-email blocklists sooner or later.
    redeploy.
 3. Optionally set limits for everyone but you. Empty means unlimited:
 
-   | Variable                     | Limits                                         |
-   | ---------------------------- | ---------------------------------------------- |
-   | `SHARED_MAX_IDENTITIES`      | Active identities per account                  |
-   | `SHARED_MAX_INBOUND_PER_DAY` | Mail per account per UTC day; the rest bounces |
-   | `SHARED_MAX_RETENTION_HOURS` | How long mail is kept                          |
+   | Variable                     | Limits                                             |
+   | ---------------------------- | -------------------------------------------------- |
+   | `SHARED_MAX_IDENTITIES`      | Active identities per account                      |
+   | `SHARED_MAX_CHOSEN_NAMES`    | Names each account can choose; the rest are random |
+   | `SHARED_MAX_INBOUND_PER_DAY` | Mail per account per UTC day; the rest bounces     |
+   | `SHARED_MAX_RETENTION_HOURS` | How long mail is kept                              |
+
+   Official names such as `support` and `billing` are kept for you, the domain's owner.
 
 4. Before the catch-all, add Email Routing rules that forward `postmaster@` and
    `abuse@` to an inbox you read. Mail providers expect those addresses to reach

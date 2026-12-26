@@ -13,7 +13,12 @@ const now = new Date("2026-12-22T10:00:00.000Z");
 
 const policy: SharedDomainPolicy = {
   hostnames: new Set(["shared.test"]),
-  limits: { maxActiveIdentities: 2, maxInboundPerDay: 2, maxRetentionHours: 168 },
+  limits: {
+    maxActiveIdentities: 2,
+    maxChosenNames: null,
+    maxInboundPerDay: 2,
+    maxRetentionHours: 168,
+  },
 };
 
 async function createContext() {

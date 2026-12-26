@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, lte, notExists } from "drizzle-orm";
 import { createLogger } from "evlog";
 
+import { retireAddresses } from "#modules/identity/retired";
 import { deleteUsageBefore } from "#modules/usage/counter";
 import {
   resolveCleanupPolicy,
@@ -119,6 +120,7 @@ export async function runExpirationCleanup(
 
   const expiredIds = expiredToDelete.map((row) => row.id);
   if (expiredIds.length > 0) {
+    await retireAddresses(db, inArray(identity.id, expiredIds));
     // Its owner may have brought one back since it was read.
     await db
       .delete(identity)

@@ -15,6 +15,8 @@ export interface NymveilBackend {
   createIdentity(input: {
     domainId: string;
     label: string;
+    /** The part before the @. Omitted means a random one. */
+    name?: string;
     /** `null` keeps it until torched. Omitted means the server default for the caller. */
     expiresAt?: string | null;
     /** Omitted means the server default for the caller (24 hours for API keys). */

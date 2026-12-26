@@ -50,18 +50,18 @@ register under any name. The scopes are `mail:own`, `mail:all`, and
 
 ## Tools
 
-| Tool                    | What it does                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| `list_domains`          | Verified domains that can receive mail                                                      |
-| `create_identity`       | New address; picks the domain when there is only one; lasts 24 hours unless told otherwise  |
-| `list_identities`       | Identities the agent can see                                                                |
-| `extend_identity`       | Keeps an address longer, or brings back an expired one                                      |
-| `torch_identity`        | Permanently disables an address                                                             |
-| `list_messages`         | Newest first, optionally for one identity; searches with words and filters                  |
-| `get_message`           | Headers, text body, extracted codes and links; HTML on request                              |
-| `get_attachment`        | One attachment: images as images, text as untrusted text, other files as a blob; up to 1 MB |
-| `wait_for_message`      | Waits up to 60 seconds for new mail                                                         |
-| `get_verification_code` | The latest code or verification link, optionally waiting for it to arrive                   |
+| Tool                    | What it does                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `list_domains`          | Verified domains that can receive mail                                                                                 |
+| `create_identity`       | New address, random unless given a name; picks the domain when there is only one; lasts 24 hours unless told otherwise |
+| `list_identities`       | Identities the agent can see                                                                                           |
+| `extend_identity`       | Keeps an address longer, or brings back an expired one                                                                 |
+| `torch_identity`        | Permanently disables an address                                                                                        |
+| `list_messages`         | Newest first, optionally for one identity; searches with words and filters                                             |
+| `get_message`           | Headers, text body, extracted codes and links; HTML on request                                                         |
+| `get_attachment`        | One attachment: images as images, text as untrusted text, other files as a blob; up to 1 MB                            |
+| `wait_for_message`      | Waits up to 60 seconds for new mail                                                                                    |
+| `get_verification_code` | The latest code or verification link, optionally waiting for it to arrive                                              |
 
 `list_messages` takes the same search as the inbox: words from the sender, subject
 and first lines, plus `from:`, `to:`, `subject:`, `is:unread`, `is:read`,

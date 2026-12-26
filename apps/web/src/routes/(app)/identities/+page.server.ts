@@ -1,5 +1,5 @@
 import { fail } from "@sveltejs/kit";
-import { message, superValidate } from "sveltekit-superforms";
+import { message, setError, superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 
 import { ApiRequestError, createApiClient, pathParams, unwrap } from "#lib/server/api/client.ts";
@@ -29,16 +29,19 @@ export const actions: Actions = {
     const form = await superValidate(event, zod4(identitySchema));
     if (!form.valid) return fail(400, { form });
 
-    const { label, domainId, lifetime } = form.data;
-    const expiresAt = lifetimeEnd(lifetime);
+    const { label, name, domainId } = form.data;
+    const expiresAt = lifetimeEnd(form.data);
 
     try {
       await unwrap(
-        createApiClient(event).identities.$post({ json: { label, domainId, expiresAt } }),
+        createApiClient(event).identities.$post({
+          json: { label, name: name || undefined, domainId, expiresAt },
+        }),
       );
       return { form };
     } catch (cause) {
       if (!(cause instanceof ApiRequestError)) throw cause;
+      if (cause.status === 409) return setError(form, "name", cause.message);
       return message(form, cause.message, { status: 400 });
     }
   },

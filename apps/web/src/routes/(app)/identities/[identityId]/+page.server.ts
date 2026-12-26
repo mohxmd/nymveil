@@ -36,7 +36,7 @@ export const actions: Actions = {
       await unwrap(
         createApiClient(event).identities[":id"].$patch({
           param: pathParams({ id: event.params.identityId }),
-          json: { expiresAt: lifetimeEnd(form.data.lifetime) },
+          json: { expiresAt: lifetimeEnd(form.data) },
         }),
       );
       return { form };

@@ -84,8 +84,11 @@ explicit discussion in the pull request.
 - One person gets at most five password reset and five verification emails a day,
   whoever asks, so nobody can flood an inbox through Nymveil.
 - Not-found and forbidden responses look the same, so identities cannot be
-  enumerated.
+  enumerated. Choosing a name does tell whether it is taken; the creation rate
+  limit slows down guessing.
 - Torched addresses are permanently invalid and never reused.
+- A name chosen on a shared domain is never given to another account, even after
+  the identity or its account is deleted. Only a hash of the address is kept.
 - Shared domains are limited per account (active identities, daily inbound
   mail, retention). Listing a shared domain never reveals its owner. Mail over
   the daily limit is the only mail that bounces; other rejections are silent so

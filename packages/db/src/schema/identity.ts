@@ -23,6 +23,7 @@ export const identity = sqliteTable(
       .references(() => domain.id, { onDelete: "restrict" }),
 
     localPart: text().notNull(),
+    nameChosen: integer({ mode: "boolean" }).notNull().default(false),
     address: text().notNull(),
     label: text().notNull(),
 

@@ -48,6 +48,9 @@ curl -X POST https://app.example.com/api/identities \
 }
 ```
 
+Add `"name": "bookshop"` to choose the part before the `@`. If it's taken, you get a `conflict`
+error.
+
 The response has more fields than shown here. Keys get the same defaults as agents: the
 address and its mail last 24 hours. Set `expiresAt` to a later date, or `null` to keep the
 address, and `messageRetentionHours` to a number up to 720.

@@ -65,6 +65,9 @@ You can correct your name, delete messages and delete your account under **Setti
 account erases your mail and everything in the table above. Database backups keep a copy for up to
 30 more days, then it's gone. The backups don't include the full text of your mail.
 
+If you chose the name of an address on a shared domain, we keep a one-way fingerprint of that address
+after it's deleted, so nobody else can take it and receive your mail.
+
 Depending on where you live, you may also have the right to get a copy of your data, to object to
 how we use it, or to complain to a data protection authority. Write to us and we'll help.
 

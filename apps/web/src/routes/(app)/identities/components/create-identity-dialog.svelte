@@ -42,7 +42,7 @@
   <Dialog.Content>
     <Dialog.Header>
       <Dialog.Title>New identity</Dialog.Title>
-      <Dialog.Description>You get a random address that's hard to guess.</Dialog.Description>
+      <Dialog.Description>Choose a name, or leave it empty for a random one that's hard to guess.</Dialog.Description>
     </Dialog.Header>
 
     <form method="POST" action="?/create" class="grid gap-4" {@attach fromAction(enhance)}>
@@ -63,13 +63,30 @@
       </Form.Field>
 
       <div class="grid gap-4 sm:grid-cols-2">
+        <Form.Field {form} name="name">
+          <Form.Control>
+            {#snippet children({ props })}
+              <Form.Label>Name</Form.Label>
+              <Input
+                {...props}
+                placeholder="Random"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck={false}
+                bind:value={$fields.name}
+              />
+            {/snippet}
+          </Form.Control>
+          <Form.FieldErrors />
+        </Form.Field>
+
         <Form.Field {form} name="domainId">
           <Form.Control>
             {#snippet children({ props })}
               <Form.Label>Domain</Form.Label>
               <NativeSelect.Root {...props} class="w-full" bind:value={$fields.domainId}>
                 {#each domains as domain (domain.id)}
-                  <NativeSelect.Option value={domain.id}>{domain.hostname}</NativeSelect.Option>
+                  <NativeSelect.Option value={domain.id}>@{domain.hostname}</NativeSelect.Option>
                 {/each}
               </NativeSelect.Root>
             {/snippet}
@@ -90,6 +107,19 @@
           </Form.Control>
           <Form.FieldErrors />
         </Form.Field>
+
+        {#if $fields.lifetime === "date"}
+          <Form.Field {form} name="expiresOn">
+            <Form.Control>
+              {#snippet children({ props })}
+                <Form.Label>Last day</Form.Label>
+                <Input {...props} type="date" bind:value={$fields.expiresOn} />
+              {/snippet}
+            </Form.Control>
+            <Form.Description>It stops when that day ends, in UTC.</Form.Description>
+            <Form.FieldErrors />
+          </Form.Field>
+        {/if}
       </div>
 
       <Dialog.Footer>

@@ -3,14 +3,25 @@ title: Addresses
 description: How long an address lasts, how long its mail is kept, and how to turn it off.
 ---
 
-An address is called an **identity** in the dashboard and the API. Its name is random, so
-nobody can guess your other addresses from it. The label is only for you; senders never
-see it.
+An address is called an **identity** in the dashboard and the API. The label is only for
+you; senders never see it.
+
+## Name
+
+The name is the part before the `@`. Choose one, such as `netflix`, or leave it empty for a
+random one.
+
+A random name is safer for sign-ups: nobody can guess it, or work out your other addresses
+from it. Choose a name for an address you tell people.
+
+On a shared domain, names such as `support` and well-known brands are reserved, and there can
+be a limit to how many you choose. A name you chose there is never given to anyone else, even
+after you delete it.
 
 ## Expiry
 
-An address you create lasts until you turn it off, unless you pick an expiry of 1 hour,
-1 day, 7 days or 30 days. An address an agent creates lasts 24 hours by default.
+An address you create lasts until you turn it off, unless you pick an expiry: 1 hour,
+1 day, 7 days, 30 days, or a date. An address an agent creates lasts 24 hours by default.
 
 When an address expires, new mail to it is dropped and the sender isn't told. Mail that already arrived stays until its
 own time is up. You can bring an expired address back for 30 days by giving it a new

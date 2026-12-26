@@ -138,17 +138,18 @@ user ─┬─< domain ──< identity ──< identity_destination >── des
                                                 destination_configuration ┘ (encrypted)
 ```
 
-| Table                       | Purpose                                                  |
-| --------------------------- | -------------------------------------------------------- |
-| `domain`                    | A user's custom domain and its TXT verification state    |
-| `identity`                  | An address on a verified domain: label, status, expiry   |
-| `destination`               | Where messages go: the inbox, Discord, Telegram, webhook |
-| `destination_configuration` | Provider credentials, AES-256-GCM encrypted              |
-| `identity_destination`      | Which destinations each identity uses                    |
-| `notification_attempt`      | Notification outcome per message and destination         |
-| `message`                   | Inbox metadata; `direction` is ready for sent mail       |
-| `api_key`                   | Agent and script keys: SHA-256 hash, scope, expiry       |
-| `usage_counter`             | Daily usage per user, for shared-domain limits           |
+| Table                       | Purpose                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| `domain`                    | A user's custom domain and its TXT verification state              |
+| `identity`                  | An address on a verified domain: label, status, expiry             |
+| `destination`               | Where messages go: the inbox, Discord, Telegram, webhook           |
+| `destination_configuration` | Provider credentials, AES-256-GCM encrypted                        |
+| `identity_destination`      | Which destinations each identity uses                              |
+| `notification_attempt`      | Notification outcome per message and destination                   |
+| `message`                   | Inbox metadata; `direction` is ready for sent mail                 |
+| `api_key`                   | Agent and script keys: SHA-256 hash, scope, expiry                 |
+| `retired_address`           | Hashes of deleted names from shared domains, never given out again |
+| `usage_counter`             | Daily usage per user, for shared-domain limits                     |
 
 The schema in `packages/db/src/schema` is the source of truth.
 

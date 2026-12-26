@@ -13,7 +13,7 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Accounts and sessions (Better Auth), with optional GitHub and Discord sign-in
 - ✅ Password reset and email verification, when a sending address is configured
 - ✅ Custom domains with TXT verification
-- ✅ Identities with labels, expiry, and permanent torch
+- ✅ Identities with labels, a random or chosen name, expiry, and permanent torch
 - ✅ Scheduled expiry and retention cleanup
 - ✅ Rate limits on auth and identity creation
 - ✅ Shared mail domains, so new users and agents get an identity without DNS

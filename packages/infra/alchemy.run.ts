@@ -62,6 +62,7 @@ export const server = Cloudflare.Worker("server", {
     // Shared mail domains and their limits. Empty means none, and no limits.
     SHARED_MAIL_DOMAINS: Config.string("SHARED_MAIL_DOMAINS").pipe(Config.withDefault("")),
     SHARED_MAX_IDENTITIES: Config.string("SHARED_MAX_IDENTITIES").pipe(Config.withDefault("")),
+    SHARED_MAX_CHOSEN_NAMES: Config.string("SHARED_MAX_CHOSEN_NAMES").pipe(Config.withDefault("")),
     SHARED_MAX_INBOUND_PER_DAY: Config.string("SHARED_MAX_INBOUND_PER_DAY").pipe(
       Config.withDefault(""),
     ),

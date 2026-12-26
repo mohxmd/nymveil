@@ -3,6 +3,7 @@ export * from "./connected-apps";
 export * from "./errors";
 export * from "./message-search";
 export * from "./messages";
+export * from "./names";
 export * from "./quotas";
 export * from "./routing";
 export * from "./rules";

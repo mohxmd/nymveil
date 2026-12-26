@@ -8,6 +8,7 @@ describe("parseSharedDomainPolicy", () => {
     expect(policy.hostnames.size).toBe(0);
     expect(policy.limits).toEqual({
       maxActiveIdentities: null,
+      maxChosenNames: null,
       maxInboundPerDay: null,
       maxRetentionHours: null,
     });
@@ -17,12 +18,14 @@ describe("parseSharedDomainPolicy", () => {
     const policy = parseSharedDomainPolicy({
       SHARED_MAIL_DOMAINS: " Mail.Example.COM., other.test ,",
       SHARED_MAX_IDENTITIES: "10",
+      SHARED_MAX_CHOSEN_NAMES: "5",
       SHARED_MAX_INBOUND_PER_DAY: "200",
       SHARED_MAX_RETENTION_HOURS: "168",
     });
     expect([...policy.hostnames]).toEqual(["mail.example.com", "other.test"]);
     expect(policy.limits).toEqual({
       maxActiveIdentities: 10,
+      maxChosenNames: 5,
       maxInboundPerDay: 200,
       maxRetentionHours: 168,
     });

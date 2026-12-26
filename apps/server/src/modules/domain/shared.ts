@@ -3,6 +3,7 @@ import { normalizeHostname, type SharedDomainLimits, type SharedDomainPolicy } f
 export interface SharedDomainEnv {
   SHARED_MAIL_DOMAINS?: string;
   SHARED_MAX_IDENTITIES?: string;
+  SHARED_MAX_CHOSEN_NAMES?: string;
   SHARED_MAX_INBOUND_PER_DAY?: string;
   SHARED_MAX_RETENTION_HOURS?: string;
 }
@@ -28,6 +29,7 @@ export function parseSharedDomainPolicy(env: SharedDomainEnv): SharedDomainPolic
 
   const limits: SharedDomainLimits = {
     maxActiveIdentities: parseLimit("SHARED_MAX_IDENTITIES", env.SHARED_MAX_IDENTITIES),
+    maxChosenNames: parseLimit("SHARED_MAX_CHOSEN_NAMES", env.SHARED_MAX_CHOSEN_NAMES),
     maxInboundPerDay: parseLimit("SHARED_MAX_INBOUND_PER_DAY", env.SHARED_MAX_INBOUND_PER_DAY),
     maxRetentionHours: parseLimit("SHARED_MAX_RETENTION_HOURS", env.SHARED_MAX_RETENTION_HOURS),
   };

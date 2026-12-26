@@ -4,6 +4,7 @@ import type { DomainRecord } from "./types";
 /** `null` means unlimited, which is what a self-hosted copy uses by default. */
 export interface SharedDomainLimits {
   maxActiveIdentities: number | null;
+  maxChosenNames: number | null;
   maxInboundPerDay: number | null;
   maxRetentionHours: number | null;
 }
@@ -20,6 +21,7 @@ export interface SharedDomainPolicy {
 
 export const unlimitedSharedDomainLimits: SharedDomainLimits = {
   maxActiveIdentities: null,
+  maxChosenNames: null,
   maxInboundPerDay: null,
   maxRetentionHours: null,
 };
@@ -59,6 +61,16 @@ export function checkSharedIdentityQuota(activeCount: number, limits: SharedDoma
     throw new NymveilError(
       "quota_exceeded",
       `You can have at most ${limits.maxActiveIdentities} active identities on shared domains. Torch one or use your own domain.`,
+    );
+  }
+}
+
+/** Torched names count too: they stay taken, so torching must not free a slot for the next one. */
+export function checkSharedNameQuota(chosenCount: number, limits: SharedDomainLimits): void {
+  if (limits.maxChosenNames !== null && chosenCount >= limits.maxChosenNames) {
+    throw new NymveilError(
+      "quota_exceeded",
+      `You can choose at most ${limits.maxChosenNames} names on shared domains, including torched ones. Leave the name empty for a random one, or use your own domain.`,
     );
   }
 }

@@ -15,7 +15,9 @@ Nymveil only receives mail today. Replying and sending are on the
 2. Open **Identities → New identity**.
 3. Give it a label, such as the name of the site you're signing up to.
 4. Choose a domain. If the list is empty, [add your own](/docs/domains).
-5. Copy the address, which looks like `k7x2m9p4qa@example.com`, and use it.
+5. Choose a [name](/docs/addresses#name), or leave it empty for a random one such as
+   `k7x2m9p4qa@example.com`.
+6. Copy the address and use it.
 
 Mail to it appears under **Inbox**, with any verification code shown at the top of the
 message.

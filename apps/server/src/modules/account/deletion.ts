@@ -1,6 +1,7 @@
 import { APIError } from "better-auth/api";
 import { and, asc, eq, gt, ne } from "drizzle-orm";
 
+import { retireAddresses } from "#modules/identity/retired";
 import { domain, identity, message, type Database } from "@nymveil/db";
 
 /** R2 deletes at most 1000 objects per call. */
@@ -46,6 +47,7 @@ export function createAccountDeletion({ db, messageBucket }: AccountDeletionDepe
       lastId = last.id;
     }
 
+    await retireAddresses(db, eq(identity.userId, userId));
     await db.delete(identity).where(eq(identity.userId, userId));
   };
 }

@@ -111,7 +111,12 @@ describe("identity lifetime", () => {
   test("bringing an address back counts toward the shared-domain limit", async () => {
     const { identities, create, advance } = await setup({
       hostnames: new Set(["example.com"]),
-      limits: { maxActiveIdentities: 1, maxInboundPerDay: null, maxRetentionHours: null },
+      limits: {
+        maxActiveIdentities: 1,
+        maxChosenNames: null,
+        maxInboundPerDay: null,
+        maxRetentionHours: null,
+      },
     });
     const { id } = await create(key);
     advance(25);

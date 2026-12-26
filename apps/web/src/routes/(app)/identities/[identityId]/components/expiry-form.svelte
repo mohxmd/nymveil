@@ -9,6 +9,7 @@
   import * as Alert from "@nymveil/ui/alert";
   import * as Card from "@nymveil/ui/card";
   import * as Form from "@nymveil/ui/form";
+  import { Input } from "@nymveil/ui/input";
   import * as NativeSelect from "@nymveil/ui/native-select";
 
   import { expirySchema, lifetimes } from "../../schema";
@@ -65,6 +66,19 @@
         </Form.Control>
         <Form.FieldErrors />
       </Form.Field>
+
+      {#if $fields.lifetime === "date"}
+        <Form.Field {form} name="expiresOn">
+          <Form.Control>
+            {#snippet children({ props })}
+              <Form.Label>Last day</Form.Label>
+              <Input {...props} type="date" bind:value={$fields.expiresOn} />
+            {/snippet}
+          </Form.Control>
+          <Form.Description>It stops when that day ends, in UTC.</Form.Description>
+          <Form.FieldErrors />
+        </Form.Field>
+      {/if}
     </Card.Content>
     <Card.Footer>
       <Form.Button size="sm" loading={$submitting}>{expired ? "Bring back" : "Save expiry"}</Form.Button>

@@ -5,6 +5,7 @@ import {
   AGENT_IDENTITY_LIFETIME_HOURS,
   AGENT_MESSAGE_RETENTION_HOURS,
   MAX_LABEL_LENGTH,
+  MAX_LOCAL_PART_LENGTH,
   MAX_MESSAGE_RETENTION_HOURS,
   NymveilError,
 } from "@nymveil/core";
@@ -42,6 +43,14 @@ export function registerIdentityTools(server: McpServer, ctx: ToolContext): void
           .min(1)
           .max(MAX_LABEL_LENGTH)
           .describe("What the address is for, e.g. 'GitHub sign-up'."),
+        name: z
+          .string()
+          .min(1)
+          .max(MAX_LOCAL_PART_LENGTH)
+          .optional()
+          .describe(
+            "The part before the @. Leave it out for a random one, which nobody can guess; set it only when the user asks for a certain name.",
+          ),
         domainId: z
           .string()
           .optional()
@@ -63,7 +72,7 @@ export function registerIdentityTools(server: McpServer, ctx: ToolContext): void
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
-    ({ label, domainId, expiresInMinutes, messageRetentionHours }) =>
+    ({ label, name, domainId, expiresInMinutes, messageRetentionHours }) =>
       run(async () => {
         let chosen = domainId;
         if (!chosen) {
@@ -82,6 +91,7 @@ export function registerIdentityTools(server: McpServer, ctx: ToolContext): void
         const created = await ctx.backend.createIdentity({
           domainId: chosen ?? "",
           label,
+          name,
           expiresAt: expiresInMinutes === undefined ? undefined : expiryDate(expiresInMinutes),
           messageRetentionHours,
         });
