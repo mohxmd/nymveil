@@ -14,12 +14,17 @@ process.env.PUBLIC_DASHBOARD_URL = process.env.CORS_ORIGIN;
 
 const siteUrl = process.env.PUBLIC_SITE_URL ? new URL(process.env.PUBLIC_SITE_URL) : undefined;
 
+// Cloudflare's own log of each request holds IP addresses, inbox searches, and the address that
+// each email was sent to. The Workers log what is needed themselves.
+const observability = { enabled: true, logs: { enabled: true, invocationLogs: false } };
+
 const optionalSecret = (name: string) =>
   Config.redacted(name).pipe(Config.withDefault(Redacted.make("")));
 
 export const server = Cloudflare.Worker("server", {
   main: "../../apps/server/src/index.ts",
   crons: ["0 * * * *"],
+  observability,
   compatibility: {
     flags: ["nodejs_compat"],
   },
@@ -122,6 +127,7 @@ export default Alchemy.Stack(
       // Where @sveltejs/adapter-cloudflare writes the client assets and the Worker.
       outdir: ".cloudflare/output/v1/workers/default/assets",
       main: "../../apps/web/.cloudflare/output/v1/workers/default/bundle/index.js",
+      observability,
       compatibility: {
         flags: ["nodejs_compat"],
       },

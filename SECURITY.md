@@ -104,7 +104,8 @@ explicit discussion in the pull request.
   raw email is encrypted with AES-256-GCM, using its own key, before it is
   written to R2; the database keeps metadata and a short preview.
 - Logs never contain message bodies, raw MIME, credentials, tokens, or
-  decrypted configuration.
+  decrypted configuration. Cloudflare's invocation logs stay off, because they
+  record IP addresses and the address each email was sent to.
 - Data is kept only as long as needed: messages are deleted when their
   identity's retention runs out (24 hours by default for identities created by
   an agent, 30 days otherwise), and expired identities and completed

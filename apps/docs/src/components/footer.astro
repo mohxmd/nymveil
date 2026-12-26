@@ -1,4 +1,5 @@
 ---
+import { legalLinks } from "#legal.ts";
 import { footerSections } from "#links.ts";
 
 import FooterBanner from "./footer-banner.astro";
@@ -36,8 +37,16 @@ import Logo from "./logo.astro";
       ))}
     </div>
 
-    <p class="border-t pt-4 text-sm text-muted-foreground sm:text-base">
-      © {new Date().getFullYear()} Nymveil
-    </p>
+    <div class="flex flex-wrap gap-x-6 gap-y-2 border-t pt-4 text-sm text-muted-foreground sm:text-base">
+      <p class="mr-auto">© {new Date().getFullYear()} Nymveil</p>
+      {legalLinks.map(({ label, href }) => (
+        <a
+          href={href}
+          class="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+        >
+          {label}
+        </a>
+      ))}
+    </div>
   </div>
 </footer>
