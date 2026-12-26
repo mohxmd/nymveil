@@ -37,7 +37,7 @@ export const navigation: NavigationGroup[] = [
     items: [
       { title: "Inbox", href: "/inbox", icon: InboxIcon },
       { title: "Identities", href: "/identities", icon: AtSignIcon },
-      { title: "Sent", href: "/sent", icon: MailCheckIcon, soon: true },
+      { title: "Sent", href: "/sent", icon: MailCheckIcon },
     ],
   },
   {

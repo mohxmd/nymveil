@@ -4,7 +4,11 @@ import { initLogger } from "evlog";
 import { createAuth, socialProviders } from "@nymveil/auth";
 import { createMcpTokenReader } from "@nymveil/auth/mcp";
 import { createDb } from "@nymveil/db";
-import { createCloudflareSender, createEmails } from "@nymveil/email";
+import {
+  createCloudflarePersonalSender,
+  createCloudflareSender,
+  createEmails,
+} from "@nymveil/email";
 import { safeFetch } from "@nymveil/notifications";
 
 import { createApp } from "./app";
@@ -21,10 +25,12 @@ import { createConnectedAppService } from "./modules/connected-app/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
 import { createDestinationService } from "./modules/destination/service";
 import { createDomainService } from "./modules/domain/service";
-import { parseSharedDomainPolicy } from "./modules/domain/shared";
+import { parseHostnames, parseSharedDomainPolicy } from "./modules/domain/shared";
 import { createIdentityService } from "./modules/identity/service";
+import { createReplyService } from "./modules/message/reply";
 import { createMessageService } from "./modules/message/service";
 import { createNotificationService } from "./modules/notification/service";
+import { isOperator } from "./modules/operator/access";
 import { createOperatorService } from "./modules/operator/service";
 import { createUsageService } from "./modules/usage/service";
 
@@ -55,6 +61,7 @@ const auth = createAuth({
 });
 const destinationCredentials = createDestinationCredentialStore(db, env.DESTINATION_ENCRYPTION_KEY);
 const sharedDomains = parseSharedDomainPolicy(env);
+const operatorEmail = env.OPERATOR_ACCOUNT_EMAIL.trim().toLowerCase() || null;
 const maxInboundPerDay = parseLimit("MAX_INBOUND_PER_DAY", env.MAX_INBOUND_PER_DAY);
 
 const inboundEmail = createInboundPipeline({
@@ -64,6 +71,11 @@ const inboundEmail = createInboundPipeline({
   messageEncryptionKey: env.MESSAGE_ENCRYPTION_KEY,
   maxInboundPerDay,
   sharedDomains,
+});
+
+const messages = createMessageService(db, {
+  bucket: env.MESSAGES,
+  encryptionKey: env.MESSAGE_ENCRYPTION_KEY,
 });
 
 const app = createApp({
@@ -95,14 +107,20 @@ const app = createApp({
     credentials: destinationCredentials,
     sendTest: createTestNotifier(destinationCredentials),
   }),
-  messages: createMessageService(db, {
+  messages,
+  replies: createReplyService(db, {
+    messages,
     bucket: env.MESSAGES,
     encryptionKey: env.MESSAGE_ENCRYPTION_KEY,
+    sendEmail: createCloudflarePersonalSender(env.EMAIL),
+    sendingDomains: parseHostnames(env.SENDING_DOMAINS),
+    // Until there are limits for each account, only the operator may send.
+    accountCanSend: (user) => isOperator(user, operatorEmail),
   }),
   notifications: createNotificationService(db),
   usage: createUsageService(db, { maxInboundPerDay, sharedDomains }),
   operator: createOperatorService(db),
-  operatorEmail: env.OPERATOR_ACCOUNT_EMAIL.trim().toLowerCase() || null,
+  operatorEmail,
 });
 
 const email = createCloudflareEmailHandler(inboundEmail);

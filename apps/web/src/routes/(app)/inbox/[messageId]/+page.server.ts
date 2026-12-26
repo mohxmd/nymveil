@@ -1,9 +1,12 @@
 import { error, fail, redirect, type RequestEvent } from "@sveltejs/kit";
+import { message, superValidate } from "sveltekit-superforms";
+import { zod4 } from "sveltekit-superforms/adapters";
 
 import { ApiRequestError, createApiClient, pathParams, unwrap } from "#lib/server/api/client.ts";
 
 import { inboxHref } from "../inbox-href";
 import type { Actions, PageServerLoad, RouteParams } from "./$types";
+import { replySchema } from "./schema";
 
 export const load: PageServerLoad = async (event) => {
   // Decrypted mail must not stay in the browser's cache.
@@ -34,6 +37,24 @@ async function setRead(event: RequestEvent<RouteParams>, read: boolean) {
 }
 
 export const actions: Actions = {
+  reply: async (event) => {
+    const form = await superValidate(event, zod4(replySchema));
+    if (!form.valid) return fail(400, { form });
+
+    try {
+      const { message: reply } = await unwrap(
+        createApiClient(event).messages[":messageId"].replies.$post({
+          param: pathParams(event.params),
+          json: form.data,
+        }),
+      );
+      return { form, confirmed: reply.sentAt !== null };
+    } catch (cause) {
+      if (!(cause instanceof ApiRequestError)) throw cause;
+      return message(form, cause.message, { status: 400 });
+    }
+  },
+
   loadImages: async (event) => {
     event.setHeaders({ "cache-control": "private, no-store" });
     try {

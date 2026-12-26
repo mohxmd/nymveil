@@ -7,6 +7,8 @@
   import * as AlertDialog from "@nymveil/ui/alert-dialog";
   import { buttonVariants } from "@nymveil/ui/button";
 
+  let { description }: { description: string } = $props();
+
   let open = $state(false);
 </script>
 
@@ -20,7 +22,7 @@
   <AlertDialog.Content>
     <AlertDialog.Header>
       <AlertDialog.Title>Delete this message?</AlertDialog.Title>
-      <AlertDialog.Description>It's gone for good, attachments included.</AlertDialog.Description>
+      <AlertDialog.Description>{description}</AlertDialog.Description>
     </AlertDialog.Header>
     <form
       method="POST"

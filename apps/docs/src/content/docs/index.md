@@ -6,8 +6,8 @@ description: Make your first address and see mail arrive.
 Nymveil gives you a separate email address for every service, project, or AI agent. You
 read the mail in one inbox, and turn an address off when you no longer want it.
 
-Nymveil only receives mail today. Replying and sending are on the
-[roadmap](https://github.com/mohxmd/nymveil/blob/main/docs/roadmap.md).
+Nymveil mainly receives mail today. Replying is being tested and is open only to the person who runs
+the server; the rest is on the [roadmap](https://github.com/mohxmd/nymveil/blob/main/docs/roadmap.md).
 
 ## Make an address
 

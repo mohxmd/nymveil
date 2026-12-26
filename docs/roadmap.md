@@ -81,7 +81,8 @@ self-hosted release and the hosted service on Cloudflare.
 Sending is where abuse happens, so the [plan](./sending.md) sets the limits before the features.
 
 - ✅ Block an account
-- ⬜ Reply from an identity in the dashboard, without showing your real address
+- 🔨 Reply from an identity in the dashboard, without showing your real address: works for the
+  operator, waiting for the limits below
 - ⬜ Limits on sending, and handling of bounces and spam complaints
 - ⬜ Reply from domains in other Cloudflare accounts, through the forwarder
 - ⬜ Write a new email from your own domain

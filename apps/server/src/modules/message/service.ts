@@ -32,6 +32,7 @@ import {
   parseMessageSearch,
   type Caller,
   type MessageContent,
+  type MessageDirection,
   type MessageRecord,
 } from "@nymveil/core";
 import { identity, message, type Database } from "@nymveil/db";
@@ -195,10 +196,12 @@ export function createMessageService(db: Database, options: MessageServiceOption
     }
   }
 
-  async function readContent(record: MessageRecord): Promise<MessageContent> {
+  async function readEmail(record: MessageRecord): Promise<Email> {
     // Stored mail already passed the inbound parser's size and nesting limits.
-    const email = await PostalMime.parse(await readRaw(record));
+    return PostalMime.parse(await readRaw(record));
+  }
 
+  async function toContent(email: Email): Promise<MessageContent> {
     const sanitized = email.html ? await sanitizeHtml(email, email.html) : null;
 
     return {
@@ -226,6 +229,7 @@ export function createMessageService(db: Database, options: MessageServiceOption
       caller: Caller,
       query: Pick<MessageModel["listQuery"], "identityId" | "q" | "cursor" | "limit"> & {
         unread?: boolean;
+        direction?: MessageDirection;
       },
     ): Promise<{ messages: MessageRecord[]; nextCursor: string | null }> {
       const after = query.cursor ? decodeCursor(query.cursor) : null;
@@ -236,6 +240,7 @@ export function createMessageService(db: Database, options: MessageServiceOption
         .where(
           and(
             ...visibleTo(caller),
+            eq(message.direction, query.direction ?? "inbound"),
             query.identityId ? eq(message.identityId, query.identityId) : undefined,
             query.unread ? isNull(message.readAt) : undefined,
             ...matchesSearch(caller, query.q ?? ""),
@@ -265,6 +270,7 @@ export function createMessageService(db: Database, options: MessageServiceOption
         .where(
           and(
             ...visibleTo(caller),
+            eq(message.direction, "inbound"),
             isNull(message.readAt),
             identityId ? eq(message.identityId, identityId) : undefined,
           ),
@@ -275,9 +281,18 @@ export function createMessageService(db: Database, options: MessageServiceOption
     async getWithContent(
       caller: Caller,
       messageId: string,
-    ): Promise<{ message: MessageRecord; content: MessageContent }> {
+    ): Promise<{ message: MessageRecord; content: MessageContent; email: Email }> {
       const record = await getOwned(caller, messageId);
-      return { message: record, content: await readContent(record) };
+      const email = await readEmail(record);
+      return { message: record, content: await toContent(email), email };
+    },
+
+    async getWithEmail(
+      caller: Caller,
+      messageId: string,
+    ): Promise<{ message: MessageRecord; email: Email }> {
+      const record = await getOwned(caller, messageId);
+      return { message: record, email: await readEmail(record) };
     },
 
     /** The message's HTML with its remote images embedded. Tells the sender it was opened. */
@@ -286,7 +301,7 @@ export function createMessageService(db: Database, options: MessageServiceOption
       messageId: string,
     ): Promise<Pick<MessageContent, "html" | "blockedRemoteContent">> {
       const record = await getOwned(caller, messageId);
-      const email = await PostalMime.parse(await readRaw(record));
+      const email = await readEmail(record);
       if (!email.html) return { html: null, blockedRemoteContent: 0 };
 
       const urls: string[] = [];
@@ -305,7 +320,7 @@ export function createMessageService(db: Database, options: MessageServiceOption
       index: number,
     ): Promise<{ filename: string | null; mimeType: string; bytes: Uint8Array }> {
       const record = await getOwned(caller, messageId);
-      const email = await PostalMime.parse(await readRaw(record));
+      const email = await readEmail(record);
       const attachment = email.attachments[index];
       if (!attachment) {
         throw new NymveilError("not_found", "The requested attachment was not found.");

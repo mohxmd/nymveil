@@ -8,6 +8,7 @@
   import AttachmentList from "./components/attachment-list.svelte";
   import MessageHtml from "./components/message-html.svelte";
   import MessageToolbar from "./components/message-toolbar.svelte";
+  import Reply from "./components/reply.svelte";
   import RemoteImages from "./components/remote-images.svelte";
   import Verification from "./components/verification.svelte";
 
@@ -66,4 +67,8 @@
       <p class="text-sm text-muted-foreground">This message is empty.</p>
     {/if}
   </article>
+
+  {#if data.replyTo && identity}
+    <Reply from={identity.address} to={data.replyTo} />
+  {/if}
 {/key}

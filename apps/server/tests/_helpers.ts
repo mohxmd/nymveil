@@ -62,6 +62,7 @@ export function createTestApp({ session = testSession, ...dependencies }: TestAp
     domains: {} as AppDependencies["domains"],
     destinations: {} as AppDependencies["destinations"],
     messages: {} as AppDependencies["messages"],
+    replies: { recipientFor: async () => null } as unknown as AppDependencies["replies"],
     notifications: {} as AppDependencies["notifications"],
     usage: {} as AppDependencies["usage"],
     operator: {} as AppDependencies["operator"],

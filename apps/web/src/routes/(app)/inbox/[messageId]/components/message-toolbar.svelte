@@ -8,10 +8,10 @@
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
   import type { MessageSummary } from "#lib/api/types.ts";
+  import DeleteMessageDialog from "#lib/components/delete-message-dialog.svelte";
   import { Button } from "@nymveil/ui/button";
 
   import { inboxHref } from "../../inbox-href";
-  import DeleteMessageDialog from "./delete-message-dialog.svelte";
 
   let { message, messages }: { message: MessageSummary; messages: MessageSummary[] } = $props();
 
@@ -63,5 +63,5 @@
       <MailIcon />
     </Button>
   </form>
-  <DeleteMessageDialog />
+  <DeleteMessageDialog description="It's gone for good, attachments included." />
 </div>

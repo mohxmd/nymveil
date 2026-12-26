@@ -34,6 +34,16 @@ export function messageStorageKey(userId: string, dedupeKey: string): string {
   return `messages/${userId}/${dedupeKey}.eml`;
 }
 
+export async function putSealedMessage(
+  bucket: MessageBucket,
+  key: CryptoKey,
+  storageKey: string,
+  raw: Uint8Array<ArrayBuffer>,
+): Promise<void> {
+  const sealed = packSealedBox(await seal(key, raw));
+  await bucket.put(storageKey, sealed, { customMetadata: { keyVersion: KEY_VERSION } });
+}
+
 /** Stores the raw email encrypted in R2 and its metadata in D1, once per event and identity. */
 export function createInboundMessageStore({
   db,
@@ -56,8 +66,7 @@ export function createInboundMessageStore({
 
       // The object goes first so a row never points at nothing; a retry rewrites the same key.
       const storageKey = messageStorageKey(userId, dedupeKey);
-      const sealed = packSealedBox(await seal(await getKey(), email.raw));
-      await bucket.put(storageKey, sealed, { customMetadata: { keyVersion: KEY_VERSION } });
+      await putSealedMessage(bucket, await getKey(), storageKey, email.raw);
 
       const [created] = await db
         .insert(message)

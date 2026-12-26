@@ -46,6 +46,7 @@ export const server = Cloudflare.Worker("server", {
     // `alchemy dev` saves sent mail under .alchemy/local/email instead of delivering it.
     EMAIL: Cloudflare.Email.SendEmail("EMAIL"),
     EMAIL_FROM: Config.string("EMAIL_FROM").pipe(Config.withDefault("")),
+    SENDING_DOMAINS: Config.string("SENDING_DOMAINS").pipe(Config.withDefault("")),
     OPERATOR_ACCOUNT_EMAIL: Config.string("OPERATOR_ACCOUNT_EMAIL").pipe(Config.withDefault("")),
     CORS_ORIGIN: Config.string("CORS_ORIGIN"),
     PUBLIC_SITE_URL: Config.string("PUBLIC_SITE_URL").pipe(Config.withDefault("")),

@@ -31,6 +31,8 @@ export const message = sqliteTable(
     attachmentCount: integer().notNull().default(0),
     storageKey: text().notNull(),
 
+    /** When the provider took a sent email. Empty on one means that nobody knows if it left. */
+    sentAt: integer({ mode: "timestamp_ms" }),
     readAt: integer({ mode: "timestamp_ms" }),
     expiresAt: integer({ mode: "timestamp_ms" }).notNull(),
     ...timestamps(),

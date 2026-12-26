@@ -19,6 +19,7 @@ at most, and we don't sell data, show ads, or use tracking or analytics.
 | Your GitHub or Discord account ID, and profile picture, if you sign in with one | To sign you in                        | Until you delete your account                                          |
 | Your signed-in devices: browser, system and sign-in time                        | To keep you signed in and list them   | Until the session ends or you delete your account                      |
 | The mail your addresses receive                                                 | To show it to you                     | 30 days at most, or less if you choose; 24 hours by default for agents |
+| Replies you send                                                                | To show them under Sent               | As long as the mail of the address they came from                      |
 | Your addresses and their labels                                                 | To route mail                         | 30 days after they expire; torched ones until you delete your account  |
 | Your domains, and when mail last arrived on them                                | To route mail and show that they work | Until you remove them or delete your account                           |
 | Destinations, API keys and connected apps                                       | The features you turn on              | Until you remove them or delete your account                           |

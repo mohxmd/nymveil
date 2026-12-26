@@ -5,6 +5,7 @@ import { messageDirections, type MessageRecord } from "@nymveil/core";
 export const DEFAULT_MESSAGE_LIMIT = 50;
 export const MAX_MESSAGE_LIMIT = 100;
 const MAX_SEARCH_LENGTH = 100;
+export const MAX_REPLY_LENGTH = 20_000;
 
 const timestamp = z.iso.datetime({ offset: true });
 
@@ -28,6 +29,9 @@ const messageSummary = z
     preview: z.string().nullable(),
     sizeBytes: z.number().int(),
     attachmentCount: z.number().int(),
+    sentAt: timestamp.nullable().openapi({
+      description: "`null` on an `outbound` message means it isn't known whether it was sent.",
+    }),
     readAt: timestamp.nullable(),
     createdAt: timestamp,
     expiresAt: timestamp,
@@ -87,6 +91,13 @@ export const MessageModel = {
       .max(128)
       .optional()
       .openapi({ param: { name: "identityId", in: "query" } }),
+    direction: z
+      .enum(messageDirections)
+      .default("inbound")
+      .openapi({
+        param: { name: "direction", in: "query" },
+        description: "`outbound` returns sent mail.",
+      }),
     unread: z
       .enum(["true", "false"])
       .optional()
@@ -119,6 +130,10 @@ export const MessageModel = {
       .openapi({ param: { name: "limit", in: "query" } }),
   }),
   updateBody: z.object({ read: z.boolean() }),
+  replyBody: z.object({
+    id: z.uuid().openapi({ description: "New for each reply. The same id is sent only once." }),
+    text: z.string().trim().min(1).max(MAX_REPLY_LENGTH),
+  }),
   listResponse: z.object({
     messages: z.array(messageSummary),
     nextCursor: z.string().nullable(),
@@ -128,7 +143,13 @@ export const MessageModel = {
   }),
   messageResponse: z.object({ message }),
   htmlWithImagesResponse: messageContent.pick({ html: true, blockedRemoteContent: true }),
-  messageWithContentResponse: z.object({ message, content: messageContent }),
+  messageWithContentResponse: z.object({
+    message,
+    content: messageContent,
+    replyTo: z.string().nullable().openapi({
+      description: "Who a reply goes to. `null` when you can't reply.",
+    }),
+  }),
   okResponse: z.object({ ok: z.literal(true) }),
 } as const;
 
@@ -147,6 +168,7 @@ export function serializeMessageSummary(record: MessageRecord) {
     preview: record.preview,
     sizeBytes: record.sizeBytes,
     attachmentCount: record.attachmentCount,
+    sentAt: record.sentAt?.toISOString() ?? null,
     readAt: record.readAt?.toISOString() ?? null,
     createdAt: record.createdAt.toISOString(),
     expiresAt: record.expiresAt.toISOString(),

@@ -30,6 +30,7 @@ import type { DomainService } from "./modules/domain/service";
 import { createIdentityRouter } from "./modules/identity";
 import type { IdentityService } from "./modules/identity/service";
 import { createMessageRouter } from "./modules/message";
+import type { ReplyService } from "./modules/message/reply";
 import type { MessageService } from "./modules/message/service";
 import { createNotificationRouter } from "./modules/notification";
 import type { NotificationService } from "./modules/notification/service";
@@ -64,6 +65,7 @@ export interface AppDependencies {
   domains: DomainService;
   destinations: DestinationService;
   messages: MessageService;
+  replies: ReplyService;
   notifications: NotificationService;
   usage: UsageService;
   operator: OperatorService;
@@ -90,6 +92,7 @@ export function createApp({
   domains,
   destinations,
   messages,
+  replies,
   notifications,
   usage,
   operator,
@@ -175,7 +178,7 @@ export function createApp({
     .route("/api", createApiKeyRouter(apiKeys))
     .route("/api", createConnectedAppRouter(connectedApps))
     .route("/api", createDestinationRouter({ service: destinations, destinationTestRateLimiter }))
-    .route("/api", createMessageRouter({ service: messages, remoteImagesRateLimiter }))
+    .route("/api", createMessageRouter({ service: messages, replies, remoteImagesRateLimiter }))
     .route("/api", createNotificationRouter(notifications))
     .route("/api", createUsageRouter(usage))
     .route("/api/operator", createOperatorRouter(operator, operatorEmail));

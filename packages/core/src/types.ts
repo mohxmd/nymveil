@@ -115,6 +115,8 @@ export interface MessageRecord {
   sizeBytes: number;
   attachmentCount: number;
   storageKey: string;
+  /** `null` on an outbound message means that nobody knows if it left. */
+  sentAt: Date | null;
   readAt: Date | null;
   expiresAt: Date;
   createdAt: Date;

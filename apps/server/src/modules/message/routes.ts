@@ -60,6 +60,19 @@ export const getAttachmentRoute = createRoute({
   },
 });
 
+export const replyRoute = createRoute({
+  method: "post",
+  path: "/messages/{messageId}/replies",
+  tags: ["Messages"],
+  summary: "Reply from the address that received the message",
+  description: "Only for people signed in to the dashboard, never for API keys.",
+  request: { params: MessageModel.idParam, body: jsonBody(MessageModel.replyBody) },
+  responses: {
+    200: jsonContent(MessageModel.messageResponse, "The reply"),
+    ...errorResponses(400, 401, 403, 404, 409, 503),
+  },
+});
+
 export const updateMessageRoute = createRoute({
   method: "patch",
   path: "/messages/{messageId}",

@@ -128,6 +128,22 @@ dropped in the meantime is gone. Someone who is blocked can still sign up again 
 Your email must be verified, so nobody else can claim it. Set up verification as below, or sign in
 with GitHub or Discord.
 
+### Optional: reply from your addresses
+
+Only you, the operator, can reply for now. Your agents and API keys can't.
+
+1. In Cloudflare, open **Email Service → Email Sending**, onboard the domain your addresses are on,
+   and wait until it is active. The domain must be in the account that runs Nymveil.
+2. Set `SENDING_DOMAINS` to the domain (comma-separate several) and `OPERATOR_ACCOUNT_EMAIL` as
+   [above](#optional-block-accounts), and deploy again.
+
+A **Reply** button appears under messages to addresses on those domains. The reply comes from the
+address, never from your own email, and a copy is kept under **Sent** as long as that address keeps
+its mail. Replies are plain text, without attachments. If a reply is marked **Not confirmed**, the
+connection broke while sending; Nymveil never sends it again on its own.
+
+To turn off all replying, empty `SENDING_DOMAINS` and deploy.
+
 ### Optional: password reset and email verification
 
 Both send email, so they stay off until you set a sending address:

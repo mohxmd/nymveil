@@ -5,7 +5,8 @@
   "description": "The emails Nymveil sends, and the providers that can deliver them.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./personal": "./src/personal.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",

@@ -3,16 +3,19 @@ import { createRouter } from "#lib/router";
 import { createUserRateLimitMiddleware, type RateLimiter } from "#middleware";
 
 import { serializeMessage, serializeMessageSummary } from "./model";
+import type { ReplyService } from "./reply";
 import * as routes from "./routes";
 import type { MessageService } from "./service";
 
 export interface MessageRouterDependencies {
   service: MessageService;
+  replies: ReplyService;
   remoteImagesRateLimiter?: RateLimiter;
 }
 
 export function createMessageRouter({
   service,
+  replies,
   remoteImagesRateLimiter,
 }: MessageRouterDependencies) {
   // One request can reach 40 addresses a sender chose; without a limit it could be aimed at someone.
@@ -37,13 +40,15 @@ export function createMessageRouter({
       );
     })
     .openapi(routes.getMessageRoute, async (c) => {
-      const { message, content } = await service.getWithContent(
-        c.var.caller,
+      const { user, caller } = c.var;
+      const { message, content, email } = await service.getWithContent(
+        caller,
         c.req.valid("param").messageId,
       );
+      const replyTo = await replies.recipientFor(user, caller, message, email);
       // Decrypted mail must not sit in shared or browser caches.
       c.header("Cache-Control", "private, no-store");
-      return c.json({ message: serializeMessage(message), content }, 200);
+      return c.json({ message: serializeMessage(message), content, replyTo }, 200);
     })
     .openapi({ ...routes.loadRemoteImagesRoute, middleware: remoteImagesRateLimit }, async (c) => {
       const content = await service.getHtmlWithImages(c.var.caller, c.req.valid("param").messageId);
@@ -62,6 +67,16 @@ export function createMessageRouter({
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-store",
       });
+    })
+    .openapi(routes.replyRoute, async (c) => {
+      const reply = await replies.send(
+        c.var.user,
+        c.var.caller,
+        c.req.valid("param").messageId,
+        c.req.valid("json"),
+      );
+      c.get("log")?.set({ reply: { confirmed: reply.sentAt !== null } });
+      return c.json({ message: serializeMessage(reply) }, 200);
     })
     .openapi(routes.updateMessageRoute, async (c) => {
       const updated = await service.update(
