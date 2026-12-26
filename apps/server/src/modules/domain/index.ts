@@ -39,5 +39,16 @@ export function createDomainRouter(service: DomainService) {
     .openapi(routes.verifyDomainRoute, async (c) => {
       const verified = await service.verify(c.var.user.id, c.req.valid("param").domainId);
       return c.json({ domain: serializeDomain(verified, c.var.user.id) }, 200);
+    })
+    .openapi(routes.createForwardingKeyRoute, async (c) => {
+      const forwardingKey = await service.createForwardingKey(
+        c.var.user.id,
+        c.req.valid("param").domainId,
+      );
+      return c.json({ forwardingKey }, 201);
+    })
+    .openapi(routes.deleteForwardingKeyRoute, async (c) => {
+      await service.deleteForwardingKey(c.var.user.id, c.req.valid("param").domainId);
+      return c.body(null, 204);
     });
 }

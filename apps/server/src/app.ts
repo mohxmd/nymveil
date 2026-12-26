@@ -4,6 +4,8 @@ import { secureHeaders } from "hono/secure-headers";
 
 import type { SocialProvider } from "@nymveil/auth";
 
+import { createForwardedEmailRouter } from "./inbound/http-adapter";
+import type { InboundEmailProcessor } from "./inbound/types";
 import { apiErrorHandler, apiNotFoundHandler } from "./lib/errors";
 import { configOpenApi } from "./lib/openapi";
 import { createRouter, type AuthInstance } from "./lib/router";
@@ -52,6 +54,7 @@ export interface AppDependencies {
   identityCreationRateLimiter?: RateLimiter;
   destinationTestRateLimiter?: RateLimiter;
   remoteImagesRateLimiter?: RateLimiter;
+  inboundEmail: InboundEmailProcessor;
   apiKeys: ApiKeyService;
   connectedApps: ConnectedAppService;
   identities: IdentityService;
@@ -74,6 +77,7 @@ export function createApp({
   identityCreationRateLimiter,
   destinationTestRateLimiter,
   remoteImagesRateLimiter,
+  inboundEmail,
   apiKeys,
   connectedApps,
   identities,
@@ -97,6 +101,16 @@ export function createApp({
   );
   app.use(secureHeaders());
   app.use(MCP_PATH, createMcpChallengeMiddleware(corsOrigin));
+
+  // Ahead of the API's own authentication and limits: it has a key of its own.
+  app.route(
+    "/api/inbound",
+    createForwardedEmailRouter({
+      processor: inboundEmail,
+      findDomain: domains.findByForwardingKey,
+      rateLimiter: apiRateLimiter,
+    }),
+  );
 
   if (apiRateLimiter) {
     const apiRateLimit = createApiRateLimitMiddleware(resolveCaller, apiRateLimiter);

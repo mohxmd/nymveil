@@ -29,6 +29,9 @@ export interface ParsedInboundEmail {
 
 export type InboundEmailParseErrorCode = "message_too_large" | "malformed_message";
 
+/** The only rejection a sender learns about: the others would tell which addresses exist. */
+export const QUOTA_REJECTION = "This address has reached its daily mail limit. Try again tomorrow.";
+
 /** What happened to a message. Safe to log: no addresses or content. */
 export type InboundEmailOutcome =
   | { readonly status: "rejected"; readonly reason: InboundRoutingRejectionReason }

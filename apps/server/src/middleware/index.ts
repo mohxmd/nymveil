@@ -14,5 +14,6 @@ export {
   createApiRateLimitMiddleware,
   createAuthRateLimitMiddleware,
   createUserRateLimitMiddleware,
+  enforceRateLimit,
   type RateLimiter,
 } from "./rate-limit";

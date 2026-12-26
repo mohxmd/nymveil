@@ -21,6 +21,13 @@ function createMockDomainService(
     verify: async () => {
       throw new Error("verify was not configured for this test");
     },
+    createForwardingKey: async () => {
+      throw new Error("createForwardingKey was not configured for this test");
+    },
+    deleteForwardingKey: async () => {
+      throw new Error("deleteForwardingKey was not configured for this test");
+    },
+    findByForwardingKey: async () => null,
     ...overrides,
   };
 }

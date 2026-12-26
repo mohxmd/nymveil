@@ -20,10 +20,13 @@ export const domain = sqliteTable(
 
     verificationTokenHash: text(),
     verifiedAt: integer({ mode: "timestamp_ms" }),
+    // Lets a Worker in the owner's Cloudflare account deliver this domain's mail.
+    forwardingKeyHash: text(),
     ...timestamps(),
   },
   (table) => [
     uniqueIndex("uidx_domain_hostname").on(table.hostname),
+    uniqueIndex("uidx_domain_forwarding_key_hash").on(table.forwardingKeyHash),
     index("idx_domain_user_id_hostname").on(table.userId, table.hostname, table.id),
     index("idx_domain_status").on(table.status),
     check("chk_domain_status", inList(table.status, domainStatuses)),

@@ -74,7 +74,7 @@ export function createCallerResolver(
 }
 
 // API keys never manage what has access to the account, so a leaked key cannot mint more.
-const ACCESS_MANAGEMENT = /^\/api\/(api-keys|connected-apps)(\/|$)/;
+const ACCESS_MANAGEMENT = /^\/api\/(api-keys|connected-apps|domains\/[^/]+\/forwarding-key)(\/|$)/;
 
 /** What an `own`-scoped key may reach: its identities, their mail, and what it needs to create one. */
 const OWN_SCOPE_ROUTES: readonly (readonly [method: string | null, path: RegExp])[] = [

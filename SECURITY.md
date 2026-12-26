@@ -93,6 +93,9 @@ explicit discussion in the pull request.
   mail, retention). Listing a shared domain never reveals its owner. Mail over
   the daily limit is the only mail that bounces; other rejections are silent so
   senders cannot probe which addresses exist.
+- A forwarding key delivers mail for one verified domain and can do nothing else.
+  Only a hash is stored, only a signed-in owner can create one, and the response
+  is the same whether or not the recipient exists.
 - Webhook destinations must use a public HTTPS URL, checked when created and
   again on every send. Each delivery is signed with a per-destination secret
   that is generated server-side, shown once, stored encrypted, and rotatable.

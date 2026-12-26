@@ -33,7 +33,11 @@ function clientIp(c: AppContext): string {
   return c.req.header("cf-connecting-ip") ?? "unknown";
 }
 
-async function enforceRateLimit(c: AppContext, limiter: RateLimiter, key: string): Promise<void> {
+export async function enforceRateLimit(
+  c: AppContext,
+  limiter: RateLimiter,
+  key: string,
+): Promise<void> {
   let allowed: boolean;
 
   try {

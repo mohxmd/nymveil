@@ -1,8 +1,8 @@
 import { and, asc, count, eq } from "drizzle-orm";
 
-import { encodeBase64Url, encodeHex, randomBytes, sha256 } from "#lib/crypto";
 import { shouldUpdateLastUsed } from "#lib/last-used";
 import type { AuthUser } from "#lib/router";
+import { createSecretKey, hashSecretKey, isSecretKey } from "#lib/secret-key";
 import {
   normalizeLabel,
   normalizeRequiredId,
@@ -14,10 +14,7 @@ import { apiKey, user, type Database } from "@nymveil/db";
 
 import type { ApiKeyModel } from "./model";
 
-/** Recognizable in logs and secret scanners. */
 export const API_KEY_PREFIX = "nv_";
-const KEY_BYTES = 32;
-const KEY_LENGTH = API_KEY_PREFIX.length + 43;
 const START_LENGTH = API_KEY_PREFIX.length + 6;
 const MAX_API_KEYS_PER_USER = 25;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,11 +26,6 @@ export interface ApiKeyServiceOptions {
 export interface AuthenticatedApiKey {
   caller: Caller;
   user: AuthUser;
-}
-
-// 256 random bits, so a fast unsalted hash is enough: there is nothing to brute-force.
-async function hashKey(key: string): Promise<string> {
-  return encodeHex(await sha256(key));
 }
 
 const apiKeyNotFound = () => new NymveilError("not_found", "The requested API key was not found.");
@@ -64,7 +56,7 @@ export function createApiKeyService(db: Database, options: ApiKeyServiceOptions 
         throw new NymveilError("conflict", "The API key limit has been reached.");
       }
 
-      const key = `${API_KEY_PREFIX}${encodeBase64Url(randomBytes(KEY_BYTES))}`;
+      const key = createSecretKey(API_KEY_PREFIX);
       const current = now();
       const [created] = await db
         .insert(apiKey)
@@ -73,7 +65,7 @@ export function createApiKeyService(db: Database, options: ApiKeyServiceOptions 
           userId: ownerId,
           name: normalizeLabel(input.name),
           start: key.slice(0, START_LENGTH),
-          keyHash: await hashKey(key),
+          keyHash: await hashSecretKey(key),
           scope: input.scope,
           expiresAt: input.expiresInDays
             ? new Date(current.getTime() + input.expiresInDays * DAY_MS)
@@ -104,13 +96,13 @@ export function createApiKeyService(db: Database, options: ApiKeyServiceOptions 
 
     /** Resolves a presented key to its caller, or `null` if it is unknown or expired. */
     async authenticate(key: string): Promise<AuthenticatedApiKey | null> {
-      if (!key.startsWith(API_KEY_PREFIX) || key.length !== KEY_LENGTH) return null;
+      if (!isSecretKey(API_KEY_PREFIX, key)) return null;
 
       const [row] = await db
         .select({ apiKey, user })
         .from(apiKey)
         .innerJoin(user, eq(user.id, apiKey.userId))
-        .where(eq(apiKey.keyHash, await hashKey(key)))
+        .where(eq(apiKey.keyHash, await hashSecretKey(key)))
         .limit(1);
 
       const current = now();

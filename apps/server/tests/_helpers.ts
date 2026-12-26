@@ -57,6 +57,7 @@ export function createTestApp({ session = testSession, ...dependencies }: TestAp
     connectedApps: {
       authenticate: async () => null,
     } as unknown as AppDependencies["connectedApps"],
+    inboundEmail: {} as AppDependencies["inboundEmail"],
     identities: {} as AppDependencies["identities"],
     domains: {} as AppDependencies["domains"],
     destinations: {} as AppDependencies["destinations"],

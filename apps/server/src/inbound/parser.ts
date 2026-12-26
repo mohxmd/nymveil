@@ -7,8 +7,10 @@ import { extractVerificationDetails, htmlToPlainText, toMessagePreview } from "@
 
 import type { InboundEmail, InboundEmailParseErrorCode, ParsedInboundEmail } from "./types";
 
+export const MAX_MESSAGE_BYTES = 10 * 1024 * 1024;
+
 const defaultEmailParsingLimits = {
-  maxMessageSize: 10 * 1024 * 1024,
+  maxMessageSize: MAX_MESSAGE_BYTES,
   maxHeadersSize: 256 * 1024,
   maxNestingDepth: 32,
   maxRfc822NestingDepth: 3,

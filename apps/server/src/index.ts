@@ -8,7 +8,7 @@ import { createCloudflareSender, createEmails } from "@nymveil/email";
 import { safeFetch } from "@nymveil/notifications";
 
 import { createApp } from "./app";
-import { createTestNotifier, createWorkerEmailHandler } from "./inbound";
+import { createCloudflareEmailHandler, createInboundPipeline, createTestNotifier } from "./inbound";
 import { createScheduledCleanupHandler } from "./jobs/cleanup";
 import { createCloudflareTxtResolver } from "./lib/dns";
 import { mcpAddress } from "./mcp";
@@ -54,6 +54,14 @@ const auth = createAuth({
 const destinationCredentials = createDestinationCredentialStore(db, env.DESTINATION_ENCRYPTION_KEY);
 const sharedDomains = parseSharedDomainPolicy(env);
 
+const inboundEmail = createInboundPipeline({
+  db,
+  credentials: destinationCredentials,
+  messageBucket: env.MESSAGES,
+  messageEncryptionKey: env.MESSAGE_ENCRYPTION_KEY,
+  sharedDomains,
+});
+
 const app = createApp({
   auth,
   signInProviders: socialProviders.filter((provider) => social[provider]),
@@ -68,6 +76,7 @@ const app = createApp({
   destinationTestRateLimiter: env.DESTINATION_TEST_RATE_LIMITER,
   remoteImagesRateLimiter: env.REMOTE_IMAGES_RATE_LIMITER,
 
+  inboundEmail,
   apiKeys: createApiKeyService(db),
   connectedApps: createConnectedAppService(db, {
     readToken: createMcpTokenReader(auth, mcpResource),
@@ -86,13 +95,7 @@ const app = createApp({
   usage: createUsageService(db, { sharedDomains }),
 });
 
-const email = createWorkerEmailHandler({
-  db,
-  credentials: destinationCredentials,
-  messageBucket: env.MESSAGES,
-  messageEncryptionKey: env.MESSAGE_ENCRYPTION_KEY,
-  sharedDomains,
-});
+const email = createCloudflareEmailHandler(inboundEmail);
 const scheduled = createScheduledCleanupHandler({ db, messageBucket: env.MESSAGES });
 
 export default {

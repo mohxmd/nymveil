@@ -53,3 +53,29 @@ export const verifyDomainRoute = createRoute({
     ...errorResponses(400, 401, 404, 409, 503),
   },
 });
+
+export const createForwardingKeyRoute = createRoute({
+  method: "post",
+  path: "/{domainId}/forwarding-key",
+  tags: ["Domains"],
+  summary: "Create or replace the key that delivers a domain's mail",
+  description:
+    "For a Worker in the Cloudflare account that has the domain. An earlier key stops working at once.",
+  request: { params: DomainModel.idParam },
+  responses: {
+    201: jsonContent(DomainModel.forwardingKeyResponse, "The new key"),
+    ...errorResponses(400, 401, 403, 404, 409),
+  },
+});
+
+export const deleteForwardingKeyRoute = createRoute({
+  method: "delete",
+  path: "/{domainId}/forwarding-key",
+  tags: ["Domains"],
+  summary: "Remove a domain's forwarding key",
+  request: { params: DomainModel.idParam },
+  responses: {
+    204: { description: "Removed" },
+    ...errorResponses(400, 401, 403, 404),
+  },
+});

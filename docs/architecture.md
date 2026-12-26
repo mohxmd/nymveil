@@ -88,14 +88,18 @@ server backed by an HTTP client.
 ### Inbound email
 
 ```text
-cloudflare-adapter ──> processor ──> routing        (identity active? owned domain? destinations?)
-                           │
-                           ├──> parser         (strict size limits; headers, preview, raw bytes)
-                           ├──> messages       (inbox: encrypt ──> R2, metadata ──> D1)
-                           └──> notifications  (one attempt per destination) ──> notifier
+cloudflare-adapter ──┐
+http-adapter ────────┴──> processor ──> routing        (identity active? owned domain? destinations?)
+                              │
+                              ├──> parser         (strict size limits; headers, preview, raw bytes)
+                              ├──> messages       (inbox: encrypt ──> R2, metadata ──> D1)
+                              └──> notifications  (one attempt per destination) ──> notifier
 ```
 
-1. The adapter normalizes the Cloudflare message.
+1. An adapter normalizes the message. `cloudflare-adapter` takes mail for domains
+   in the Cloudflare account that runs Nymveil. `http-adapter` is
+   `POST /api/inbound`, for a Worker in the account of a domain's owner: its
+   forwarding key delivers mail for that one domain only.
 2. Routing loads the identity and lets `core` decide. Unknown, expired, and
    torched identities are rejected **before** the message body is read.
 3. The parser reads the message once, within size, header, and MIME nesting

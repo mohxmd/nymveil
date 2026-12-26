@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, or } from "drizzle-orm";
 
 import { verificationRecordName, type TxtResolver } from "#lib/dns";
+import { createSecretKey, hashSecretKey, isSecretKey } from "#lib/secret-key";
 import {
   normalizeHostname,
   normalizeRequiredId,
@@ -27,6 +28,8 @@ export interface DomainProvisioningResult {
   domain: ListedDomain;
   verificationToken: string;
 }
+
+const FORWARDING_KEY_PREFIX = "nvf_";
 
 const domainNotFound = () => new NymveilError("not_found", "The requested domain was not found.");
 
@@ -169,6 +172,40 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
           updatedAt: current,
         }),
       );
+    },
+
+    /** Replaces any earlier key, which stops working at once. The key is shown only here. */
+    async createForwardingKey(userId: string, domainId: string): Promise<string> {
+      const record = await getOwnedDomain(userId, domainId);
+      if (record.status !== "verified") {
+        throw new NymveilError("invalid_state", "Verify the domain first.");
+      }
+
+      const key = createSecretKey(FORWARDING_KEY_PREFIX);
+      await updateOwned(record, { forwardingKeyHash: await hashSecretKey(key), updatedAt: now() });
+      return key;
+    },
+
+    async deleteForwardingKey(userId: string, domainId: string): Promise<void> {
+      const record = await getOwnedDomain(userId, domainId);
+      await updateOwned(record, { forwardingKeyHash: null, updatedAt: now() });
+    },
+
+    /** The only domain that the key may deliver mail for, or `null` for an unknown key. */
+    async findByForwardingKey(key: string): Promise<DomainRecord | null> {
+      if (!isSecretKey(FORWARDING_KEY_PREFIX, key)) return null;
+
+      const [row] = await db
+        .select()
+        .from(domain)
+        .where(
+          and(
+            eq(domain.forwardingKeyHash, await hashSecretKey(key)),
+            eq(domain.status, "verified"),
+          ),
+        )
+        .limit(1);
+      return row ?? null;
     },
   };
 }
