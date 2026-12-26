@@ -9,11 +9,11 @@
     "destroy": "alchemy destroy"
   },
   "devDependencies": {
-    "@effect/platform-bun": "4.0.0-rc.108",
-    "@effect/platform-node": "4.0.0-rc.108",
+    "@effect/platform-bun": "4.2.1",
+    "@effect/platform-node": "4.2.1",
     "@nymveil/config": "workspace:*",
     "alchemy": "2.0.0-beta.72",
-    "effect": "4.0.0-rc.108",
+    "effect": "4.2.1",
     "typescript": "catalog:",
     "varlock": "catalog:"
   }
