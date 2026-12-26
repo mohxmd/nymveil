@@ -9,7 +9,7 @@ export const getUsageRoute = createRoute({
   method: "get",
   path: "/me/usage",
   tags: ["Account"],
-  summary: "Shared-domain usage and limits",
+  summary: "Usage and limits",
   responses: {
     200: jsonContent(UsageModel.usageResponse, "Current usage"),
     ...errorResponses(401),

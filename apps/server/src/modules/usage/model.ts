@@ -8,6 +8,10 @@ const counter = z.object({
 export const UsageModel = {
   usageResponse: z
     .object({
+      inboundToday: counter.openapi({
+        description:
+          "Mail received today (UTC), counted only while there is a limit. Over it, mail bounces.",
+      }),
       sharedIdentities: counter.openapi({
         description: "Active identities on shared domains you do not own.",
       }),

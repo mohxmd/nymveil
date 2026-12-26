@@ -20,11 +20,14 @@
     identities,
     unreadCount,
     nextCursor,
+    reachedLimit,
   }: {
     messages: MessageSummary[];
     identities: Identity[];
     unreadCount: number;
     nextCursor: string | null;
+    /** Today's limit, once it is reached. */
+    reachedLimit: number | null;
   } = $props();
 
   let refreshing = $state(false);
@@ -70,6 +73,12 @@
 </div>
 
 <SearchForm />
+
+{#if reachedLimit !== null}
+  <p role="status" class="shrink-0 border-b bg-warning/10 px-5 py-2 text-xs">
+    You have reached today's limit of {reachedLimit} emails. New mail bounces until midnight UTC.
+  </p>
+{/if}
 
 {#if identityId}
   <div class="flex shrink-0 items-center justify-between gap-2 border-b py-1 pr-3 pl-5 text-sm">

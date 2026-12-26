@@ -26,6 +26,7 @@
       identities={data.identities}
       unreadCount={data.unreadCount}
       nextCursor={data.nextCursor}
+      reachedLimit={data.reachedLimit}
     />
   </section>
   <div class={["min-h-0 min-w-0 flex-1 flex-col lg:flex", reading ? "flex" : "hidden"]}>

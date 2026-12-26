@@ -16,6 +16,7 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Identities with labels, a random or chosen name, expiry, and permanent torch
 - ✅ Scheduled expiry and retention cleanup
 - ✅ Rate limits on auth and identity creation
+- ✅ Optional daily limit on the mail each account receives
 - ✅ Shared mail domains, so new users and agents get an identity without DNS
   setup, with per-account quotas (identities, daily mail, retention)
 - ✅ Agent-owned identities: 24 hours by default, marked with the agent's name, and

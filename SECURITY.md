@@ -90,8 +90,9 @@ explicit discussion in the pull request.
 - A name chosen on a shared domain is never given to another account, even after
   the identity or its account is deleted. Only a hash of the address is kept.
 - Shared domains are limited per account (active identities, daily inbound
-  mail, retention). Listing a shared domain never reveals its owner. Mail over
-  the daily limit is the only mail that bounces; other rejections are silent so
+  mail, retention). Listing a shared domain never reveals its owner.
+- The operator can limit the mail each account receives a day. Mail over a daily
+  limit bounces; mail to an address that doesn't exist is dropped silently, so
   senders cannot probe which addresses exist.
 - A forwarding key delivers mail for one verified domain and can do nothing else.
   Only a hash is stored, only a signed-in owner can create one, and the response

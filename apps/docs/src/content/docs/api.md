@@ -93,7 +93,7 @@ scripts and remote content.
 | `GET /api/messages/{messageId}/attachments/{index}` | Download an attachment                |
 | `GET /api/destinations`                             | List destinations                     |
 | `GET /api/notification-attempts`                    | See which notifications failed        |
-| `GET /api/me/usage`                                 | See your limits on shared domains     |
+| `GET /api/me/usage`                                 | See your usage and limits             |
 
 If you host Nymveil, the API Worker also serves an interactive reference at `/docs` and its
 OpenAPI schema at `/openapi.json`.

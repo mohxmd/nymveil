@@ -11,6 +11,7 @@ import { createApp } from "./app";
 import { createCloudflareEmailHandler, createInboundPipeline, createTestNotifier } from "./inbound";
 import { createScheduledCleanupHandler } from "./jobs/cleanup";
 import { createCloudflareTxtResolver } from "./lib/dns";
+import { parseLimit } from "./lib/limits";
 import { mcpAddress } from "./mcp";
 import { createAccountDeletion } from "./modules/account/deletion";
 import { createAccountEmails } from "./modules/account/emails";
@@ -53,12 +54,14 @@ const auth = createAuth({
 });
 const destinationCredentials = createDestinationCredentialStore(db, env.DESTINATION_ENCRYPTION_KEY);
 const sharedDomains = parseSharedDomainPolicy(env);
+const maxInboundPerDay = parseLimit("MAX_INBOUND_PER_DAY", env.MAX_INBOUND_PER_DAY);
 
 const inboundEmail = createInboundPipeline({
   db,
   credentials: destinationCredentials,
   messageBucket: env.MESSAGES,
   messageEncryptionKey: env.MESSAGE_ENCRYPTION_KEY,
+  maxInboundPerDay,
   sharedDomains,
 });
 
@@ -92,7 +95,7 @@ const app = createApp({
     encryptionKey: env.MESSAGE_ENCRYPTION_KEY,
   }),
   notifications: createNotificationService(db),
-  usage: createUsageService(db, { sharedDomains }),
+  usage: createUsageService(db, { maxInboundPerDay, sharedDomains }),
 });
 
 const email = createCloudflareEmailHandler(inboundEmail);

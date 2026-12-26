@@ -7,19 +7,24 @@ export const load: LayoutServerLoad = async (event) => {
 
   const { searchParams } = event.url;
   const api = createApiClient(event);
-  const [{ messages, nextCursor, unreadCount }, { identities }] = await Promise.all([
-    unwrap(
-      api.messages.$get({
-        query: {
-          identityId: searchParams.get("identity") ?? undefined,
-          unread: searchParams.get("unread") === "true" ? "true" : undefined,
-          q: searchParams.get("q") ?? undefined,
-          cursor: searchParams.get("cursor") ?? undefined,
-        },
-      }),
-    ),
-    unwrap(api.identities.$get()),
-  ]);
+  const [{ messages, nextCursor, unreadCount }, { identities }, { inboundToday }] =
+    await Promise.all([
+      unwrap(
+        api.messages.$get({
+          query: {
+            identityId: searchParams.get("identity") ?? undefined,
+            unread: searchParams.get("unread") === "true" ? "true" : undefined,
+            q: searchParams.get("q") ?? undefined,
+            cursor: searchParams.get("cursor") ?? undefined,
+          },
+        }),
+      ),
+      unwrap(api.identities.$get()),
+      unwrap(api.me.usage.$get()),
+    ]);
 
-  return { messages, nextCursor, unreadCount, identities };
+  const { used, limit } = inboundToday;
+  const reachedLimit = limit !== null && used >= limit ? limit : null;
+
+  return { messages, nextCursor, unreadCount, identities, reachedLimit };
 };

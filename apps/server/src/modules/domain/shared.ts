@@ -1,3 +1,4 @@
+import { parseLimit } from "#lib/limits";
 import { normalizeHostname, type SharedDomainLimits, type SharedDomainPolicy } from "@nymveil/core";
 
 export interface SharedDomainEnv {
@@ -6,17 +7,6 @@ export interface SharedDomainEnv {
   SHARED_MAX_CHOSEN_NAMES?: string;
   SHARED_MAX_INBOUND_PER_DAY?: string;
   SHARED_MAX_RETENTION_HOURS?: string;
-}
-
-function parseLimit(name: string, value: string | undefined): number | null {
-  const trimmed = value?.trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed);
-  if (!Number.isSafeInteger(parsed) || parsed < 1) {
-    // Fail at startup: a typo must not silently make a limit unlimited.
-    throw new TypeError(`${name} must be a positive whole number or empty for unlimited.`);
-  }
-  return parsed;
 }
 
 /** Reads the shared-domain config. Empty values mean no shared domains and no limits. */

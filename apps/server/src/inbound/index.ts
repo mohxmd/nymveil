@@ -17,6 +17,7 @@ export interface InboundPipelineDependencies {
   credentials: DestinationCredentialStore;
   messageBucket: MessageBucket;
   messageEncryptionKey: string | undefined;
+  maxInboundPerDay?: number | null;
   sharedDomains?: SharedDomainPolicy;
 }
 
@@ -26,10 +27,11 @@ export function createInboundPipeline({
   credentials,
   messageBucket,
   messageEncryptionKey,
+  maxInboundPerDay,
   sharedDomains,
 }: InboundPipelineDependencies): InboundEmailProcessor {
   return createInboundEmailProcessor({
-    routing: createInboundRouting(db, { sharedDomains }),
+    routing: createInboundRouting(db, { maxInboundPerDay, sharedDomains }),
     messages: createInboundMessageStore({
       db,
       bucket: messageBucket,

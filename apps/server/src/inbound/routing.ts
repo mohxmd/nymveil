@@ -1,7 +1,7 @@
 import { and, eq, isNull, lte, or } from "drizzle-orm";
 
 import { LAST_USED_RESOLUTION_MS } from "#lib/last-used";
-import { INBOUND_SHARED_METRIC, incrementUsage } from "#modules/usage/counter";
+import { INBOUND_METRIC, INBOUND_SHARED_METRIC, incrementUsage } from "#modules/usage/counter";
 import {
   decideInboundRoute,
   isLimitedSharedUse,
@@ -17,16 +17,22 @@ import type { InboundRoutingPort } from "./types";
 
 export interface InboundRoutingOptions {
   now?: () => Date;
+  /** For each account, on all its domains together. `null` means unlimited. */
+  maxInboundPerDay?: number | null;
   sharedDomains?: SharedDomainPolicy;
 }
 
 /**
  * Loads the recipient's identity, domain, and destinations, then lets core decide.
- * Accepted mail on someone else's shared domain counts toward the daily limit.
+ * Accepted mail counts toward the account's daily limits.
  */
 export function createInboundRouting(
   db: Database,
-  { now = () => new Date(), sharedDomains = noSharedDomains }: InboundRoutingOptions = {},
+  {
+    now = () => new Date(),
+    maxInboundPerDay = null,
+    sharedDomains = noSharedDomains,
+  }: InboundRoutingOptions = {},
 ): InboundRoutingPort {
   async function recordMail(hostname: string, current: Date): Promise<void> {
     const outdated = new Date(current.getTime() - LAST_USED_RESOLUTION_MS);
@@ -40,6 +46,17 @@ export function createInboundRouting(
           or(isNull(domain.lastMailAt), lte(domain.lastMailAt, outdated)),
         ),
       );
+  }
+
+  async function exceedsLimit(userId: string, metric: string, limit: number | null, current: Date) {
+    if (limit === null) return false;
+    const total = await incrementUsage(db, {
+      userId,
+      metric,
+      period: usageDay(current),
+      now: current,
+    });
+    return isOverDailyLimit(total, limit);
   }
 
   return {
@@ -81,24 +98,21 @@ export function createInboundRouting(
         now: current,
       });
 
-      const limit = sharedDomains.limits.maxInboundPerDay;
-      if (
-        decision.accepted &&
-        limit !== null &&
-        targetDomain &&
-        isLimitedSharedUse(targetDomain, targetIdentity.userId, sharedDomains)
-      ) {
-        const total = await incrementUsage(db, {
-          userId: targetIdentity.userId,
-          metric: INBOUND_SHARED_METRIC,
-          period: usageDay(current),
-          now: current,
-        });
-        if (isOverDailyLimit(total, limit)) {
-          return { accepted: false, reason: "quota_exceeded" };
-        }
-      }
-      return decision;
+      if (!decision.accepted) return decision;
+
+      const { userId } = targetIdentity;
+      const shared = targetDomain && isLimitedSharedUse(targetDomain, userId, sharedDomains);
+      // The shared limit goes first: a flood it stops must not use up the account's own limit.
+      const refused =
+        (shared &&
+          (await exceedsLimit(
+            userId,
+            INBOUND_SHARED_METRIC,
+            sharedDomains.limits.maxInboundPerDay,
+            current,
+          ))) ||
+        (await exceedsLimit(userId, INBOUND_METRIC, maxInboundPerDay, current));
+      return refused ? { accepted: false, reason: "quota_exceeded" } : decision;
     },
   };
 }

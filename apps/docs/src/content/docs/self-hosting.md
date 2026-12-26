@@ -109,6 +109,12 @@ Turnstile, which most people never notice:
 When the dashboard's address changes, add the new hostname to the widget first. Otherwise
 nobody can sign up with a password. Signing up with GitHub or Discord isn't checked.
 
+### Optional: limit how much mail an account receives
+
+If other people use your Nymveil, set `MAX_INBOUND_PER_DAY`, for example to `200`, and deploy
+again. Mail over the limit bounces until midnight UTC, and the inbox tells the account's owner.
+The limit also applies to you.
+
 ### Optional: password reset and email verification
 
 Both send email, so they stay off until you set a sending address:

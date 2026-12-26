@@ -66,7 +66,8 @@ and an interactive reference at `/docs`.
 A **shared domain** is an ordinary domain its owner (the operator) has verified,
 listed in `SHARED_MAIL_DOMAINS`. Every account may create identities on it.
 Core decides who may use a domain and which limits apply (`canUseDomain`,
-`isLimitedSharedUse`); the owner is never limited on their own domain. Daily
+`isLimitedSharedUse`); the owner is never limited by these on their own domain.
+`MAX_INBOUND_PER_DAY` limits all mail of an account, on any domain. Daily
 limits use the `usage_counter` table, one atomic upsert per event, because
 Cloudflare's rate limiter only has short windows.
 

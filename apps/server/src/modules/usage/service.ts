@@ -7,9 +7,10 @@ import {
 } from "@nymveil/core";
 import type { Database } from "@nymveil/db";
 
-import { INBOUND_SHARED_METRIC, readUsage } from "./counter";
+import { INBOUND_METRIC, INBOUND_SHARED_METRIC, readUsage } from "./counter";
 
 export interface UsageServiceOptions {
+  maxInboundPerDay?: number | null;
   sharedDomains?: SharedDomainPolicy;
   now?: () => Date;
 }
@@ -19,22 +20,21 @@ export function createUsageService(db: Database, options: UsageServiceOptions = 
   const now = options.now ?? (() => new Date());
 
   return {
-    /** Shared-domain usage against its limits; `limit: null` means unlimited. */
+    /** `limit: null` means unlimited. */
     async get(userId: string) {
       const ownerId = normalizeRequiredId(userId, "userId");
       const current = now();
       const { limits } = sharedDomains;
-      const [identities, inboundToday] = await Promise.all([
+      const today = { userId: ownerId, period: usageDay(current) };
+      const [inbound, identities, sharedInbound] = await Promise.all([
+        readUsage(db, { ...today, metric: INBOUND_METRIC }),
         countActiveSharedIdentities(db, ownerId, sharedDomains, current),
-        readUsage(db, {
-          userId: ownerId,
-          metric: INBOUND_SHARED_METRIC,
-          period: usageDay(current),
-        }),
+        readUsage(db, { ...today, metric: INBOUND_SHARED_METRIC }),
       ]);
       return {
+        inboundToday: { used: inbound, limit: options.maxInboundPerDay ?? null },
         sharedIdentities: { used: identities, limit: limits.maxActiveIdentities },
-        sharedInboundToday: { used: inboundToday, limit: limits.maxInboundPerDay },
+        sharedInboundToday: { used: sharedInbound, limit: limits.maxInboundPerDay },
         sharedMaxRetentionHours: limits.maxRetentionHours,
       };
     },

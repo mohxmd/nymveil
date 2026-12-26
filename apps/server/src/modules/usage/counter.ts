@@ -2,6 +2,8 @@ import { and, eq, lt, sql } from "drizzle-orm";
 
 import { usageCounter, type Database } from "@nymveil/db";
 
+/** All mail an account received. Counted only while there is a limit. */
+export const INBOUND_METRIC = "inbound";
 /** Mail received on someone else's shared domain. */
 export const INBOUND_SHARED_METRIC = "inbound_shared";
 

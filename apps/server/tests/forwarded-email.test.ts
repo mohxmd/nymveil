@@ -21,7 +21,7 @@ const raw = [
   "Your code is 481920.",
 ].join("\r\n");
 
-async function setup() {
+async function setup(maxInboundPerDay: number | null = null) {
   const db = await createTestDb();
   await db.insert(user).values([
     { id: "user-1", name: "Ali", email: "ali@example.com" },
@@ -48,6 +48,7 @@ async function setup() {
         delete: async () => {},
       } as never,
       messageEncryptionKey: encryptionKey,
+      maxInboundPerDay,
     }),
     apiRateLimiter: {
       limit: async ({ key }) => {
@@ -150,6 +151,21 @@ describe("forwarded email", () => {
       expect((await context.deliver(key, { [name]: value })).status).toBe(400);
     }
     expect((await context.deliver(key, { "x-email-from": "" })).status).toBe(202);
+  });
+
+  test("over the daily limit, mail is refused for good until the next day", async () => {
+    context = await setup(2);
+    key = await context.domains.createForwardingKey("user-1", "ali");
+    const send = (id: number) => context.deliver(key, {}, raw.replace("<1@", `<${id}@`));
+
+    // Unknown addresses don't count.
+    await context.deliver(key, { "x-email-to": "nobody@ali.test" });
+    expect([(await send(1)).status, (await send(2)).status]).toEqual([202, 202]);
+
+    const refused = await send(3);
+    expect(refused.status).toBe(403);
+    expect(await refused.json<unknown>()).toMatchObject({ error: { code: "quota_exceeded" } });
+    expect(await context.messages()).toHaveLength(2);
   });
 
   test("a full rate limit asks the Worker to come back", async () => {

@@ -21,7 +21,7 @@ const policy: SharedDomainPolicy = {
   },
 };
 
-async function createContext() {
+async function createContext(maxInboundPerDay: number | null = null) {
   const db = await createTestDb();
   await db.insert(user).values([
     { id: "operator", name: "Operator", email: "operator@example.com" },
@@ -32,7 +32,7 @@ async function createContext() {
     { id: "custom", userId: "operator", hostname: "custom.test", status: "verified" },
   ]);
   let index = 0;
-  const options = { sharedDomains: policy, now: () => now };
+  const options = { sharedDomains: policy, maxInboundPerDay, now: () => now };
   return {
     db,
     identities: createIdentityService(db, {
@@ -122,10 +122,21 @@ describe("shared domains", () => {
     }
 
     expect(await usage.get("user-1")).toEqual({
+      inboundToday: { used: 0, limit: null },
       sharedIdentities: { used: 1, limit: 2 },
       sharedInboundToday: { used: 4, limit: 2 },
       sharedMaxRetentionHours: 168,
     });
     expect((await usage.get("operator")).sharedInboundToday.used).toBe(0);
+  });
+
+  test("a flood on a shared domain doesn't use up the account's own limit", async () => {
+    const { identities, routing, usage } = await createContext(3);
+    const mine = await identities.create(user1, { domainId: "shared", label: "A" });
+
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      await routing.route({ recipient: mine.address });
+    }
+    expect((await usage.get("user-1")).inboundToday).toEqual({ used: 2, limit: 3 });
   });
 });

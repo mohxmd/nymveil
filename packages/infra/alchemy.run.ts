@@ -59,6 +59,8 @@ export const server = Cloudflare.Worker("server", {
     // Cloudflare Turnstile, which checks sign-ups for bots. Empty turns it off.
     TURNSTILE_SITE_KEY: Config.string("TURNSTILE_SITE_KEY").pipe(Config.withDefault("")),
     TURNSTILE_SECRET_KEY: optionalSecret("TURNSTILE_SECRET_KEY"),
+    // Empty means unlimited.
+    MAX_INBOUND_PER_DAY: Config.string("MAX_INBOUND_PER_DAY").pipe(Config.withDefault("")),
     // Shared mail domains and their limits. Empty means none, and no limits.
     SHARED_MAIL_DOMAINS: Config.string("SHARED_MAIL_DOMAINS").pipe(Config.withDefault("")),
     SHARED_MAX_IDENTITIES: Config.string("SHARED_MAX_IDENTITIES").pipe(Config.withDefault("")),
