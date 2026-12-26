@@ -6,9 +6,9 @@ Nymveil gives every service, project, or agent its own email identity, and lets
 you revoke it the moment you stop trusting it.
 
 ```text
-github-k7x2@yourdomain.com      → your inbox + Telegram
-newsletter-p9m4@yourdomain.com  → your inbox, expires in 30 days
-signup-agent-a2q8@yourdomain.com → an AI agent, over MCP
+GitHub      k7x2m9p4qa@yourdomain.com  → your inbox + Telegram
+Newsletter  p9m4t6w1zc@yourdomain.com  → your inbox, expires in 30 days
+AI agent    a2q8h5n3vr@yourdomain.com  → Claude, over MCP
 ```
 
 Read messages in one inbox, get them pushed to Telegram or Discord, or let an

@@ -27,9 +27,9 @@ const notifications = new NotificationClient({
 
 const payload = {
   title: "Identity expiring",
-  message: "github-k7x2@yourdomain.com expires tomorrow.",
+  message: "k7x2m9p4qa@yourdomain.com expires tomorrow.",
   priority: "high" as const,
-  metadata: { address: "github-k7x2@yourdomain.com" },
+  metadata: { address: "k7x2m9p4qa@yourdomain.com" },
 };
 
 const results = await notifications.send(payload);

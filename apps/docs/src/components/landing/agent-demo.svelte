@@ -7,7 +7,7 @@
 
   const steps = ["Create an address", "Read the code", "Let it expire"];
   const lastStep = steps.length - 1;
-  const address = "bookshop-k7x2@yourdomain.com";
+  const address = "b3k8d1y6sf@yourdomain.com";
 
   let step = $state(0);
   let timer: ReturnType<typeof setInterval> | undefined;

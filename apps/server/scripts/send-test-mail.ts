@@ -1,7 +1,7 @@
 /**
  * Sends sample mail through the local Worker's real inbound pipeline.
  *
- *   bun run mail:test github-k7x2@example.com
+ *   bun run mail:test k7x2m9p4qa@example.com
  */
 const [to = "", origin = "http://localhost:3000"] = Bun.argv.slice(2);
 if (!to) {
