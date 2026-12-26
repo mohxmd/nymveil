@@ -78,15 +78,14 @@ self-hosted release and the hosted service on Cloudflare.
 
 ## Phase 2: Send
 
-- ⬜ Reply from an identity: replies go to a reverse-alias address, are
-  rewritten, and are sent from the identity, so the real address never leaks
-- ⬜ Send as an identity through the API and MCP
-- ⬜ SPF, DKIM, and DMARC setup for custom domains
-- ⬜ Queue-backed sending with retries
-- ⬜ Strict outbound limits and abuse monitoring
+Sending is where abuse happens, so the [plan](./sending.md) sets the limits before the features.
 
-Phase 2 starts with a design document; sending is where abuse happens, so its
-limits are designed before its features.
+- ⬜ Block an account
+- ⬜ Reply from an identity in the dashboard, without showing your real address
+- ⬜ Limits on sending, and handling of bounces and spam complaints
+- ⬜ Reply from domains in other Cloudflare accounts, through the forwarder
+- ⬜ Write a new email from your own domain
+- ⬜ Drafts by agents over MCP and the API, sent once a person approves
 
 ## Later
 
