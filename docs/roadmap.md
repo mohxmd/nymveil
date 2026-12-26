@@ -67,7 +67,7 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Typed API with an OpenAPI spec
 - ✅ Cloudflare D1 database, so self-hosting needs only a Cloudflare account
 - ⬜ One-click deploy to Cloudflare
-- ⬜ Storage limit per account
+- ✅ Optional storage limit per account
 
 ## Phase 1.5
 

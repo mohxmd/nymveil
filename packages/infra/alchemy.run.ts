@@ -67,6 +67,7 @@ export const server = Cloudflare.Worker("server", {
     TURNSTILE_SITE_KEY: Config.string("TURNSTILE_SITE_KEY").pipe(Config.withDefault("")),
     TURNSTILE_SECRET_KEY: optionalSecret("TURNSTILE_SECRET_KEY"),
     // Empty means unlimited.
+    MAX_STORAGE_MB: Config.string("MAX_STORAGE_MB").pipe(Config.withDefault("")),
     MAX_INBOUND_PER_DAY: Config.string("MAX_INBOUND_PER_DAY").pipe(Config.withDefault("")),
     // Shared mail domains and their limits. Empty means none, and no limits.
     SHARED_MAIL_DOMAINS: Config.string("SHARED_MAIL_DOMAINS").pipe(Config.withDefault("")),

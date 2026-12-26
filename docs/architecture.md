@@ -67,7 +67,8 @@ A **shared domain** is an ordinary domain its owner (the operator) has verified,
 listed in `SHARED_MAIL_DOMAINS`. Every account may create identities on it.
 Core decides who may use a domain and which limits apply (`canUseDomain`,
 `isLimitedSharedUse`); the owner is never limited by these on their own domain.
-`MAX_INBOUND_PER_DAY` limits all mail of an account, on any domain. Daily
+`MAX_INBOUND_PER_DAY` limits all mail of an account, on any domain, and
+`MAX_STORAGE_MB` how much of it is kept, added up from its messages. Daily
 limits use the `usage_counter` table, one atomic upsert per event, because
 Cloudflare's rate limiter only has short windows.
 

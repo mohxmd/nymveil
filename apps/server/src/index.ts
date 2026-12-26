@@ -65,6 +65,8 @@ const destinationCredentials = createDestinationCredentialStore(db, env.DESTINAT
 const sharedDomains = parseSharedDomainPolicy(env);
 const operatorEmail = env.OPERATOR_ACCOUNT_EMAIL.trim().toLowerCase() || null;
 const maxInboundPerDay = parseLimit("MAX_INBOUND_PER_DAY", env.MAX_INBOUND_PER_DAY);
+const maxStorageMb = parseLimit("MAX_STORAGE_MB", env.MAX_STORAGE_MB);
+const maxStorageBytes = maxStorageMb && maxStorageMb * 1024 * 1024;
 
 const inboundEmail = createInboundPipeline({
   db,
@@ -72,6 +74,7 @@ const inboundEmail = createInboundPipeline({
   messageBucket: env.MESSAGES,
   messageEncryptionKey: env.MESSAGE_ENCRYPTION_KEY,
   maxInboundPerDay,
+  maxStorageBytes,
   sharedDomains,
 });
 
@@ -125,7 +128,7 @@ const app = createApp({
     sharedDomains,
   }),
   notifications: createNotificationService(db),
-  usage: createUsageService(db, { maxInboundPerDay, sharedDomains }),
+  usage: createUsageService(db, { maxInboundPerDay, maxStorageBytes, sharedDomains }),
   operator: createOperatorService(db),
   operatorEmail,
 });

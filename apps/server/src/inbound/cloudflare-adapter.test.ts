@@ -78,7 +78,7 @@ describe("Cloudflare email adapter", () => {
 
     expect(rejections).toHaveLength(1);
     expect(rejections[0]).toStartWith(
-      "quota_exceeded: This address has reached its daily mail limit",
+      "quota_exceeded: This address can't take more mail right now",
     );
   });
 

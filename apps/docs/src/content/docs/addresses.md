@@ -46,11 +46,15 @@ Each address keeps its mail for up to 30 days, then deletes it. Open the address
 change **Keep mail for** to choose 1 hour, 1 day, 7 days or 30 days. Agents' addresses
 keep mail for 24 hours by default. You can also delete a message yourself at any time.
 
-## Daily limit
+## Limits
 
 Whoever runs your Nymveil can limit how much mail each account receives a day. Over the limit, new
 mail is returned to the sender until midnight UTC, and your inbox tells you so. If one address causes
 it, torch that address.
+
+They can also limit how much mail you keep. Mail that doesn't fit is returned to the sender. Your
+inbox warns you when little room is left: delete mail with attachments, which takes the most.
+**Settings → Profile** shows how much you use.
 
 ## Search
 

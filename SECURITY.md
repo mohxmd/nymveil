@@ -107,7 +107,7 @@ explicit discussion in the pull request.
 - Sending is limited per account and day, and pauses after two spam complaints or when over 2% of
   at least 50 emails bounce in 30 days. Only the operator can resume it. Reports are stored apart from the
   messages, so deleting a sent email doesn't erase them.
-- The operator can limit the mail each account receives a day. Mail over a daily
+- The operator can limit the mail each account receives a day and keeps in total. Mail over a
   limit bounces; mail to an address that doesn't exist is dropped silently, so
   senders cannot probe which addresses exist.
 - A forwarding key delivers mail for one verified domain and can do nothing else.

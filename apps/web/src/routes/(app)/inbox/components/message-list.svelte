@@ -6,6 +6,7 @@
   import { invalidate } from "$app/navigation";
   import { page } from "$app/state";
   import type { Identity, MessageSummary } from "#lib/api/types.ts";
+  import { formatSize } from "#lib/format-size.ts";
   import { Button } from "@nymveil/ui/button";
   import * as Empty from "@nymveil/ui/empty";
   import * as SegmentedControl from "@nymveil/ui/segmented-control";
@@ -21,6 +22,7 @@
     unreadCount,
     nextCursor,
     reachedLimit,
+    almostFull,
   }: {
     messages: MessageSummary[];
     identities: Identity[];
@@ -28,6 +30,8 @@
     nextCursor: string | null;
     /** Today's limit, once it is reached. */
     reachedLimit: number | null;
+    /** Bytes of storage, once little is left. */
+    almostFull: { used: number; limit: number } | null;
   } = $props();
 
   let refreshing = $state(false);
@@ -77,6 +81,17 @@
 {#if reachedLimit !== null}
   <p role="status" class="shrink-0 border-b bg-warning/10 px-5 py-2 text-xs">
     You have reached today's limit of {reachedLimit} emails. New mail bounces until midnight UTC.
+  </p>
+{/if}
+
+{#if almostFull}
+  <p role="status" class="shrink-0 border-b bg-warning/10 px-5 py-2 text-xs">
+    {formatSize(almostFull.used)} of {formatSize(almostFull.limit)} used. Mail that doesn't fit
+    bounces. Delete
+    <a
+      href={hrefWith({ q: "has:attachment", unread: null, identity: null, cursor: null })}
+      class="underline underline-offset-4">mail with attachments</a
+    > to make room.
   </p>
 {/if}
 

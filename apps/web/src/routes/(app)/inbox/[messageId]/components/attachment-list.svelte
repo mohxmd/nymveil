@@ -2,18 +2,13 @@
   import DownloadIcon from "@lucide/svelte/icons/download";
 
   import type { MessageContent } from "#lib/api/types.ts";
+  import { formatSize } from "#lib/format-size.ts";
   import { Button } from "@nymveil/ui/button";
 
   let {
     messageId,
     attachments,
   }: { messageId: string; attachments: MessageContent["attachments"] } = $props();
-
-  function formatSize(bytes: number) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 ** 2) return `${Math.round(bytes / 1024)} KB`;
-    return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-  }
 </script>
 
 <ul class="flex flex-wrap gap-2" aria-label="Attachments">

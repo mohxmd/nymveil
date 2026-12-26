@@ -21,7 +21,10 @@ const raw = [
   "Your code is 481920.",
 ].join("\r\n");
 
-async function setup(maxInboundPerDay: number | null = null) {
+async function setup(
+  maxInboundPerDay: number | null = null,
+  maxStorageBytes: number | null = null,
+) {
   const db = await createTestDb();
   await db.insert(user).values([
     { id: "user-1", name: "Ali", email: "ali@example.com" },
@@ -52,6 +55,7 @@ async function setup(maxInboundPerDay: number | null = null) {
       } as never,
       messageEncryptionKey: encryptionKey,
       maxInboundPerDay,
+      maxStorageBytes,
     }),
     apiRateLimiter: {
       limit: async ({ key }) => {
@@ -169,6 +173,23 @@ describe("forwarded email", () => {
     expect(refused.status).toBe(403);
     expect(await refused.json<unknown>()).toMatchObject({ error: { code: "quota_exceeded" } });
     expect(await context.messages()).toHaveLength(2);
+  });
+
+  test("mail that doesn't fit is refused, whatever size the Worker claims", async () => {
+    context = await setup(null, raw.length * 2 + 10);
+    key = await context.domains.createForwardingKey("user-1", "ali");
+    const send = (id: number, message = raw) =>
+      context.deliver(key, { "x-email-size": "1" }, message.replace("<1@", `<${id}@`));
+
+    expect([(await send(1)).status, (await send(2)).status]).toEqual([202, 202]);
+    const refused = await send(3);
+    expect(refused.status).toBe(403);
+    expect(await refused.json<unknown>()).toMatchObject({ error: { code: "quota_exceeded" } });
+    expect(await context.messages()).toHaveLength(2);
+    expect(context.stored).toHaveLength(2);
+
+    // The sender's server may repeat one that is already stored.
+    expect((await send(2)).status).toBe(202);
   });
 
   test("a full rate limit asks the Worker to come back", async () => {

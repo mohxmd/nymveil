@@ -30,7 +30,7 @@ export interface ParsedInboundEmail {
 export type InboundEmailParseErrorCode = "message_too_large" | "malformed_message";
 
 /** The only rejection a sender learns about: the others would tell which addresses exist. */
-export const QUOTA_REJECTION = "This address has reached its daily mail limit. Try again tomorrow.";
+export const QUOTA_REJECTION = "This address can't take more mail right now. Try again later.";
 
 /** What happened to a message. Safe to log: no addresses or content. */
 export type InboundEmailOutcome =
@@ -65,7 +65,8 @@ export interface InboundMessage {
 export type InboundMessageSaveStatus = "stored" | "duplicate";
 
 export interface InboundMessagePort {
-  save(message: InboundMessage): Promise<InboundMessageSaveStatus>;
+  /** `full` when the account has no room for the message, which is then not stored. */
+  save(message: InboundMessage): Promise<InboundMessageSaveStatus | "full">;
 }
 
 export interface NotificationEvent {

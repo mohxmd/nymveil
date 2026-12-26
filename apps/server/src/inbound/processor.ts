@@ -66,6 +66,7 @@ export function createInboundEmailProcessor({
             email: parsed,
           })
         : null;
+      if (stored === "full") return { status: "rejected", reason: "quota_exceeded" };
 
       const notified =
         notificationTargets.length === 0

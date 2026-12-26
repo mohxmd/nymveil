@@ -12,6 +12,9 @@ export const UsageModel = {
         description:
           "Mail received today (UTC), counted only while there is a limit. Over it, mail bounces.",
       }),
+      storageBytes: counter.openapi({
+        description: "Size of all stored mail. Mail that doesn't fit bounces.",
+      }),
       sharedIdentities: counter.openapi({
         description: "Active identities on shared domains you do not own.",
       }),

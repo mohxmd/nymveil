@@ -18,6 +18,7 @@ export interface InboundPipelineDependencies {
   messageBucket: MessageBucket;
   messageEncryptionKey: string | undefined;
   maxInboundPerDay?: number | null;
+  maxStorageBytes?: number | null;
   sharedDomains?: SharedDomainPolicy;
 }
 
@@ -28,6 +29,7 @@ export function createInboundPipeline({
   messageBucket,
   messageEncryptionKey,
   maxInboundPerDay,
+  maxStorageBytes,
   sharedDomains,
 }: InboundPipelineDependencies): InboundEmailProcessor {
   return createInboundEmailProcessor({
@@ -36,6 +38,7 @@ export function createInboundPipeline({
       db,
       bucket: messageBucket,
       encryptionKey: messageEncryptionKey,
+      maxStorageBytes,
     }),
     notifications: createNotificationOrchestrator({
       attemptStore: createNotificationAttemptStore(db),

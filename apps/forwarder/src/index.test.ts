@@ -53,7 +53,7 @@ test("passes the message on with its envelope and key", async () => {
 
 test.each([
   ["too large", failure(413, "bad_request")],
-  ["over the daily limit", failure(403, "quota_exceeded")],
+  ["over a limit", failure(403, "quota_exceeded")],
 ])("bounces a message that is %s", async (_name, response) => {
   answer(response);
   const { setReject, done } = receive();

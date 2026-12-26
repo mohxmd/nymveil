@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { encodeHex, lazyAesGcmKey, packSealedBox, seal, sha256 } from "#lib/crypto";
+import { readStoredBytes } from "#modules/usage/storage";
 import { messageExpiresAt, messageRetentionMs, NymveilError } from "@nymveil/core";
 import { message, type Database } from "@nymveil/db";
 
@@ -20,6 +21,8 @@ export interface InboundMessageStoreDependencies {
   bucket: MessageBucket;
   /** Base64 32-byte `MESSAGE_ENCRYPTION_KEY`. */
   encryptionKey: string | undefined;
+  /** For all mail of one account. `null` means unlimited. */
+  maxStorageBytes?: number | null;
   generateId?: () => string;
 }
 
@@ -49,6 +52,7 @@ export function createInboundMessageStore({
   db,
   bucket,
   encryptionKey,
+  maxStorageBytes = null,
   generateId = () => crypto.randomUUID(),
 }: InboundMessageStoreDependencies): InboundMessagePort {
   const getKey = lazyAesGcmKey(encryptionKey, messageStorageUnavailable);
@@ -63,6 +67,14 @@ export function createInboundMessageStore({
         .where(eq(message.dedupeKey, dedupeKey))
         .limit(1);
       if (existing) return "duplicate";
+
+      // Not atomic: mail that arrives at the same moment can go over by a message or two.
+      if (
+        maxStorageBytes !== null &&
+        (await readStoredBytes(db, userId)) + email.raw.byteLength > maxStorageBytes
+      ) {
+        return "full";
+      }
 
       // The object goes first so a row never points at nothing; a retry rewrites the same key.
       const storageKey = messageStorageKey(userId, dedupeKey);

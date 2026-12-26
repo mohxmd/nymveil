@@ -109,11 +109,15 @@ Turnstile, which most people never notice:
 When the dashboard's address changes, add the new hostname to the widget first. Otherwise
 nobody can sign up with a password. Signing up with GitHub or Discord isn't checked.
 
-### Optional: limit how much mail an account receives
+### Optional: limit how much mail an account receives and keeps
 
 If other people use your Nymveil, set `MAX_INBOUND_PER_DAY`, for example to `200`, and deploy
 again. Mail over the limit bounces until midnight UTC, and the inbox tells the account's owner.
 The limit also applies to you.
+
+Set `MAX_STORAGE_MB`, for example to `500`, to limit how much mail an account keeps. Mail that doesn't
+fit bounces, and the inbox warns the owner when 90% is used. Without it, one account that gets 200
+large emails a day can reach about 60 GB.
 
 ### Optional: block accounts
 

@@ -148,6 +148,13 @@
       "when": 1798286970687,
       "tag": "0020_delivery_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1798287490881,
+      "tag": "0021_storage_index",
+      "breakpoints": true
     }
   ]
 }

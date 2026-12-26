@@ -44,6 +44,8 @@ export const message = sqliteTable(
     uniqueIndex("uidx_message_dedupe_key").on(table.dedupeKey),
     index("idx_message_identity_id_created_at").on(table.identityId, table.createdAt, table.id),
     index("idx_message_user_id_created_at").on(table.userId, table.createdAt, table.id),
+    // Covers adding up an account's storage, which happens for every email it receives.
+    index("idx_message_user_id_size_bytes").on(table.userId, table.sizeBytes),
     index("idx_message_expires_at").on(table.expiresAt, table.id),
     index("idx_message_provider_message_id").on(table.providerMessageId),
     check("chk_message_direction", inList(table.direction, messageDirections)),

@@ -10,12 +10,14 @@ import { profileSchema } from "./schema";
 
 export const load: PageServerLoad = async (event) => {
   const { user } = await event.parent();
-  const [options, profileForm] = await Promise.all([
-    unwrap(createApiClient(event)["sign-in-options"].$get()),
+  const api = createApiClient(event);
+  const [options, { storageBytes }, profileForm] = await Promise.all([
+    unwrap(api["sign-in-options"].$get()),
+    unwrap(api.me.usage.$get()),
     superValidate({ name: user.name }, zod4(profileSchema), { errors: false }),
   ]);
   const canVerifyEmail = options.emailEnabled && !event.locals.user?.emailVerified;
-  return { canVerifyEmail, profileForm };
+  return { canVerifyEmail, profileForm, storageBytes };
 };
 
 export const actions: Actions = {

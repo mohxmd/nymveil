@@ -1,0 +1,1 @@
+CREATE INDEX `idx_message_user_id_size_bytes` ON `message` (`user_id`,`size_bytes`);

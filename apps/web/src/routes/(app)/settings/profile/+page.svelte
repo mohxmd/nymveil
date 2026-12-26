@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatSize } from "#lib/format-size.ts";
   import * as Card from "@nymveil/ui/card";
 
   import type { PageProps } from "./$types";
@@ -18,5 +19,18 @@
       <VerifyEmail />
     {/if}
     <ProfileForm data={data.profileForm} email={data.user.email} />
+  </Card.Root>
+
+  <Card.Root>
+    <Card.Header>
+      <Card.Title>Storage</Card.Title>
+      <Card.Description>All the mail you have received and sent, attachments included.</Card.Description>
+    </Card.Header>
+    <Card.Content class="py-3 text-sm">
+      {formatSize(data.storageBytes.used)}
+      {data.storageBytes.limit === null
+        ? "used"
+        : `of ${formatSize(data.storageBytes.limit)} used`}
+    </Card.Content>
   </Card.Root>
 </div>

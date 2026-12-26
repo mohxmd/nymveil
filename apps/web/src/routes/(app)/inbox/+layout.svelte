@@ -27,6 +27,7 @@
       unreadCount={data.unreadCount}
       nextCursor={data.nextCursor}
       reachedLimit={data.reachedLimit}
+      almostFull={data.almostFull}
     />
   </section>
   <div class={["min-h-0 min-w-0 flex-1 flex-col lg:flex", reading ? "flex" : "hidden"]}>

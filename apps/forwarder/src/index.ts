@@ -37,7 +37,7 @@ export default {
     if (response.status === 413) {
       message.setReject("The message is too large.");
     } else if (await isOverLimit(response)) {
-      message.setReject("This address has reached its daily mail limit. Try again tomorrow.");
+      message.setReject("This address can't take more mail right now. Try again later.");
     } else {
       throw new Error(`Nymveil did not accept the message: HTTP ${response.status}`);
     }

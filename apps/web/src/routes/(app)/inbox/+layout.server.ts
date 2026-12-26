@@ -7,7 +7,7 @@ export const load: LayoutServerLoad = async (event) => {
 
   const { searchParams } = event.url;
   const api = createApiClient(event);
-  const [{ messages, nextCursor, unreadCount }, { identities }, { inboundToday }] =
+  const [{ messages, nextCursor, unreadCount }, { identities }, { inboundToday, storageBytes }] =
     await Promise.all([
       unwrap(
         api.messages.$get({
@@ -26,5 +26,10 @@ export const load: LayoutServerLoad = async (event) => {
   const { used, limit } = inboundToday;
   const reachedLimit = limit !== null && used >= limit ? limit : null;
 
-  return { messages, nextCursor, unreadCount, identities, reachedLimit };
+  const almostFull =
+    storageBytes.limit !== null && storageBytes.used >= storageBytes.limit * 0.9
+      ? { used: storageBytes.used, limit: storageBytes.limit }
+      : null;
+
+  return { messages, nextCursor, unreadCount, identities, reachedLimit, almostFull };
 };

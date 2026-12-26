@@ -27,10 +27,10 @@ A key works for one domain. For another domain, deploy the Worker again under an
 
 ## When something goes wrong
 
-| What happened                                                     | What the sender's mail server is told |
-| ----------------------------------------------------------------- | ------------------------------------- |
-| Nymveil is down, busy, or refuses the key                         | Try again later                       |
-| The message is over 10 MB, or the address is over its daily limit | Rejected for good                     |
+| What happened                                             | What the sender's mail server is told |
+| --------------------------------------------------------- | ------------------------------------- |
+| Nymveil is down, busy, or refuses the key                 | Try again later                       |
+| The message is over 10 MB, or the account is over a limit | Rejected for good                     |
 
 Most mail servers keep trying for a few days, so you have time to fix a wrong key. The reason is
 in the Worker's logs. To change the key, open the Worker's **Settings > Variables and Secrets**.

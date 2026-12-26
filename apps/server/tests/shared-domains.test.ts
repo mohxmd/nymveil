@@ -127,6 +127,7 @@ describe("shared domains", () => {
 
     expect(await usage.get("user-1")).toEqual({
       inboundToday: { used: 0, limit: null },
+      storageBytes: { used: 0, limit: null },
       sharedIdentities: { used: 1, limit: 2 },
       sharedInboundToday: { used: 4, limit: 2 },
       sharedMaxRetentionHours: 168,
