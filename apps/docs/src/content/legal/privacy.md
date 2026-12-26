@@ -13,15 +13,17 @@ at most, and we don't sell data, show ads, or use tracking or analytics.
 
 ## What we store
 
-| What                                                                            | Why                                 | For how long                                                           |
-| ------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------- |
-| Your name, email address and hashed password                                    | Your account                        | Until you delete your account                                          |
-| Your GitHub or Discord account ID, and profile picture, if you sign in with one | To sign you in                      | Until you delete your account                                          |
-| Your signed-in devices: browser, system and sign-in time                        | To keep you signed in and list them | Until the session ends or you delete your account                      |
-| The mail your addresses receive                                                 | To show it to you                   | 30 days at most, or less if you choose; 24 hours by default for agents |
-| Your addresses and their labels                                                 | To route mail                       | 30 days after they expire; torched ones until you delete your account  |
-| Domains, destinations, API keys and connected apps                              | The features you turn on            | Until you remove them or delete your account                           |
-| Which notifications were sent or failed                                         | To show you problems                | 30 days                                                                |
+| What                                                                            | Why                                   | For how long                                                           |
+| ------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------- |
+| Your name, email address and hashed password                                    | Your account                          | Until you delete your account                                          |
+| Your GitHub or Discord account ID, and profile picture, if you sign in with one | To sign you in                        | Until you delete your account                                          |
+| Your signed-in devices: browser, system and sign-in time                        | To keep you signed in and list them   | Until the session ends or you delete your account                      |
+| The mail your addresses receive                                                 | To show it to you                     | 30 days at most, or less if you choose; 24 hours by default for agents |
+| Your addresses and their labels                                                 | To route mail                         | 30 days after they expire; torched ones until you delete your account  |
+| Your domains, and when mail last arrived on them                                | To route mail and show that they work | Until you delete your account                                          |
+| Destinations, API keys and connected apps                                       | The features you turn on              | Until you remove them or delete your account                           |
+| How many emails you receive each day, if there is a limit                       | To apply the limit                    | 35 days                                                                |
+| Which notifications were sent or failed                                         | To show you problems                  | 30 days                                                                |
 
 Mail is encrypted before it's stored. The sender, the subject and a short preview are not encrypted,
 so that your inbox can list and search them. This is not end-to-end encryption: our server holds the
@@ -31,6 +33,9 @@ we don't use it to train AI.
 Bot protection and rate limits use your IP address while they check a request. We don't store it
 with your account. Our logs record which pages and API endpoints were used, not message content.
 They are kept for up to 7 days.
+
+If you connect your own domain, its mail first passes through a forwarder in your own Cloudflare
+account. You control that account, and your agreement with Cloudflare covers it.
 
 ## Other people's data
 

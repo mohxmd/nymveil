@@ -96,7 +96,12 @@ explicit discussion in the pull request.
   senders cannot probe which addresses exist.
 - A forwarding key delivers mail for one verified domain and can do nothing else.
   Only a hash is stored, only a signed-in owner can create one, and the response
-  is the same whether or not the recipient exists.
+  is the same whether or not the recipient exists. A replaced key stops working at
+  once. Whoever holds a key can forge mail for its domain, so nothing may trust the
+  sender of a message.
+- The forwarder runs in the domain owner's Cloudflare account. It keeps no mail, logs
+  no addresses, sends its key only to the configured address (it follows no redirects),
+  and fails temporarily unless Nymveil confirms the message.
 - Webhook destinations must use a public HTTPS URL, checked when created and
   again on every send. Each delivery is signed with a per-destination secret
   that is generated server-side, shown once, stored encrypted, and rotatable.

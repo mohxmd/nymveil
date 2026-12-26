@@ -17,6 +17,12 @@ agent ask for it. If you don't want to trust anyone else with that,
 Mail is deleted after 30 days at most, or sooner if you
 [choose so](/docs/addresses#how-long-mail-is-kept). Message content is never written to logs.
 
+## Your own domain
+
+The forwarder for [your own domain](/docs/domains) runs in your Cloudflare account. It keeps no copy
+of your mail and doesn't log addresses. Its key can only deliver mail for that one domain: it can't
+read mail or change anything.
+
 ## Email from strangers
 
 - HTML mail is cleaned on the server and shown in a sandbox, so its scripts and forms can't run.

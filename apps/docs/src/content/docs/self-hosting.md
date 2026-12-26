@@ -136,6 +136,9 @@ To send through another provider, add it to
 3. Create a routing rule (or catch-all) that sends mail to the `server` Worker.
 4. Create an identity, add a destination, and send it a test message.
 
+This works for domains in the Cloudflare account that runs Nymveil. For a domain in another account,
+such as a friend's, its owner [connects it with the forwarder](/docs/domains#connect-its-mail).
+
 ## 4. Optional: offer a shared domain
 
 A shared domain lets every account on your instance create identities without

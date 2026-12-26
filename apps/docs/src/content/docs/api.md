@@ -17,10 +17,10 @@ curl https://app.example.com/api/identities \
 
 A key has one of two scopes:
 
-| Scope           | Can use                                                                 |
-| --------------- | ----------------------------------------------------------------------- |
-| `own` (default) | The addresses it creates, their mail, and the list of domains           |
-| `all`           | Everything in your account, except managing API keys and connected apps |
+| Scope           | Can use                                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `own` (default) | The addresses it creates, their mail, and the list of domains                            |
+| `all`           | Everything in your account, except managing API keys, connected apps and forwarding keys |
 
 The key is shown once. Revoke it on the same page if it leaks.
 

@@ -51,16 +51,17 @@ sender ──> Cloudflare Email Routing ──> Nymveil Worker
                                                (inbox, Telegram, Discord, webhook)
 ```
 
-| Package or app           | Responsibility                                            |
-| ------------------------ | --------------------------------------------------------- |
-| `@nymveil/core`          | Domain rules, with no framework or infrastructure imports |
-| `@nymveil/db`            | Drizzle schema and migrations for Cloudflare D1           |
-| `@nymveil/notifications` | Notification providers (Discord, Telegram, Slack, ...)    |
-| `@nymveil/auth`          | Better Auth configuration                                 |
-| `apps/server`            | Hono API and Cloudflare Worker entry points               |
-| `apps/web`               | SvelteKit dashboard                                       |
-| `apps/docs`              | Astro website: landing page and user docs                 |
-| `packages/infra`         | Alchemy deployment stack for Cloudflare                   |
+| Package or app           | Responsibility                                                |
+| ------------------------ | ------------------------------------------------------------- |
+| `@nymveil/core`          | Domain rules, with no framework or infrastructure imports     |
+| `@nymveil/db`            | Drizzle schema and migrations for Cloudflare D1               |
+| `@nymveil/notifications` | Notification providers (Discord, Telegram, Slack, ...)        |
+| `@nymveil/auth`          | Better Auth configuration                                     |
+| `apps/server`            | Hono API and Cloudflare Worker entry points                   |
+| `apps/web`               | SvelteKit dashboard                                           |
+| `apps/forwarder`         | Worker that forwards a domain from another Cloudflare account |
+| `apps/docs`              | Astro website: landing page and user docs                     |
+| `packages/infra`         | Alchemy deployment stack for Cloudflare                       |
 
 See [architecture](./docs/architecture.md) for the full picture.
 

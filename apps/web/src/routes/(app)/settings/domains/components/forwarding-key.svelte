@@ -80,7 +80,8 @@
       </p>
     {/if}
     <p class="text-muted-foreground">
-      To deploy the forwarder, enter the key above and this address when Cloudflare asks:
+      To deploy the forwarder, enter the key above and this address when Cloudflare asks. You also
+      need a GitHub or GitLab account.
     </p>
     <div class="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
       <code class="min-w-0 flex-1 font-mono text-xs break-all">{origin}</code>

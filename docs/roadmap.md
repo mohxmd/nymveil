@@ -13,6 +13,7 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Accounts and sessions (Better Auth), with optional GitHub and Discord sign-in
 - ✅ Password reset and email verification, when a sending address is configured
 - ✅ Custom domains with TXT verification
+- ✅ Domains in other Cloudflare accounts, through a small forwarder with a key per domain
 - ✅ Identities with labels, a random or chosen name, expiry, and permanent torch
 - ✅ Scheduled expiry and retention cleanup
 - ✅ Rate limits on auth and identity creation
@@ -66,6 +67,7 @@ self-hosted release and the hosted service on Cloudflare.
 - ✅ Typed API with an OpenAPI spec
 - ✅ Cloudflare D1 database, so self-hosting needs only a Cloudflare account
 - ⬜ One-click deploy to Cloudflare
+- ⬜ Storage limit per account
 
 ## Phase 1.5
 
