@@ -3,7 +3,7 @@
   import * as Dialog from "@nymveil/ui/dialog";
   import MiniSearch from "minisearch";
 
-  import type { SearchEntry } from "#docs/search-index.ts";
+  import type { SearchEntry } from "#lib/docs/search-index.ts";
 
   let { open = $bindable(false) }: { open?: boolean } = $props();
 

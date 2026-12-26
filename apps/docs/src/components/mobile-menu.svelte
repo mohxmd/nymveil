@@ -3,7 +3,7 @@
   import XIcon from "@lucide/svelte/icons/x";
   import { Button } from "@nymveil/ui/button";
 
-  import type { SiteLink } from "#links.ts";
+  import type { SiteLink } from "#lib/links.ts";
 
   let { links }: { links: SiteLink[] } = $props();
 

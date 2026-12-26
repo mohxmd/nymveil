@@ -1,6 +1,6 @@
 ---
-import { markdownPath, type DocsPage } from "#docs/pages.ts";
-import { repositoryUrl } from "#links.ts";
+import { markdownPath, type DocsPage } from "#lib/docs/pages.ts";
+import { repositoryUrl } from "#lib/links.ts";
 import { buttonVariants } from "@nymveil/ui/button";
 
 import CopyIcon from "./copy-icon.astro";
@@ -45,7 +45,7 @@ const linkClass = buttonVariants({ variant: "ghost", size: "sm" });
 </template>
 
 <script>
-  import { copyFromButton } from "#docs/copy.ts";
+  import { copyFromButton } from "#lib/docs/copy.ts";
 
   const button = document.querySelector<HTMLElement>("[data-copy-page]");
   const path = button?.dataset.copyPage;

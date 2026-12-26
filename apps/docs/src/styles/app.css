@@ -90,6 +90,28 @@
     @apply rounded-sm underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring/60;
   }
 
+  & .heading-link {
+    @apply text-inherit no-underline;
+    font-weight: inherit;
+
+    &:hover::after {
+      @apply text-muted-foreground;
+      content: " #";
+    }
+  }
+
+  & [data-callout] {
+    @apply my-6 rounded-lg border border-l-3 bg-card px-4 py-3 text-sm;
+
+    & p {
+      @apply my-1;
+    }
+  }
+
+  & [data-callout="warning"] {
+    @apply border-l-warning;
+  }
+
   & :not(pre) > code {
     @apply rounded-sm bg-secondary px-1 py-0.5 font-medium before:content-none after:content-none;
   }

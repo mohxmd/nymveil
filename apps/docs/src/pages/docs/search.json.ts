@@ -1,8 +1,8 @@
 import type { APIRoute } from "astro";
 import { render } from "astro:content";
 
-import { docsPages, docsPath } from "#docs/pages.ts";
-import { createSearchEntries } from "#docs/search-index.ts";
+import { docsPages, docsPath } from "#lib/docs/pages.ts";
+import { createSearchEntries } from "#lib/docs/search-index.ts";
 
 export const GET: APIRoute = async () => {
   const entries = await Promise.all(

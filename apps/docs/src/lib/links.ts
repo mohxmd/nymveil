@@ -9,6 +9,9 @@ export const siteDescription =
   "Email addresses for you and your AI agents. Give every service its own address, read the mail in one inbox, and turn any address off.";
 
 export const repositoryUrl = "https://github.com/mohxmd/nymveil";
+export const xUrl = "https://x.com/mohxmd";
+/** Discord has no public profile address to link to. */
+export const discordName = "mohxmd";
 export const signInUrl = new URL("/login", PUBLIC_DASHBOARD_URL).href;
 export const registerUrl = new URL("/register", PUBLIC_DASHBOARD_URL).href;
 

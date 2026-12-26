@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 
-import { docsNavigation, markdownPath } from "#docs/pages.ts";
-import { siteDescription } from "#links.ts";
+import { docsNavigation, markdownPath } from "#lib/docs/pages.ts";
+import { siteDescription } from "#lib/links.ts";
 
 export const GET: APIRoute = ({ site }) => {
   const sections = docsNavigation.map(({ title, pages }) => {

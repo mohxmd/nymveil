@@ -7,13 +7,14 @@
     "#*": "./src/*"
   },
   "scripts": {
-    "build": "astro build",
+    "build": "astro build --force",
     "check-types": "astro check",
     "dev": "astro dev",
     "preview": "astro preview",
     "test": "bun test ./src"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.1",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/svelte": "^9.1.7",
     "@lucide/svelte": "catalog:",
@@ -21,6 +22,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
     "minisearch": "^7.3.0",
+    "satteri": "^0.11.7",
     "svelte": "catalog:",
     "tailwindcss": "catalog:"
   },

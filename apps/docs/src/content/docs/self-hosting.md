@@ -36,9 +36,10 @@ plugin). Values in `.env.local` also apply unless this file overrides them.
 The dashboard's `PUBLIC_SERVER_URL` is derived from the deployed Worker, so do
 not set it by hand.
 
-Store both encryption keys somewhere safe. Losing `DESTINATION_ENCRYPTION_KEY`
-makes every saved Discord and Telegram credential unreadable; losing
-`MESSAGE_ENCRYPTION_KEY` makes every stored message unreadable.
+> [!WARNING]
+> Store both encryption keys somewhere safe. Losing `DESTINATION_ENCRYPTION_KEY`
+> makes every saved Discord and Telegram credential unreadable; losing
+> `MESSAGE_ENCRYPTION_KEY` makes every stored message unreadable.
 
 Changing `BETTER_AUTH_SECRET` signs everyone out. It also encrypts the key that signs
 connected apps' tokens, so delete the rows of the `jwks` table when you change it;
@@ -56,9 +57,12 @@ bunx alchemy login                # once, unless you set an API token
 bunx alchemy deploy --stage prod
 ```
 
-Always pass the same `--stage`. Without it, Alchemy deploys a separate copy
-named after your system user. The first deploy also offers to create Alchemy's
-state store, which records what it deployed; accept it.
+> [!WARNING]
+> Always pass the same `--stage`. Without it, Alchemy deploys a separate copy named after
+> your system user.
+
+The first deploy also offers to create Alchemy's state store, which records what it
+deployed; accept it.
 
 Set `WEB_DOMAIN` to the dashboard's hostname, such as `mail.example.com`. Its domain
 must be on Cloudflare DNS in the same account; the deploy adds the DNS record and

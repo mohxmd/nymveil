@@ -18,6 +18,7 @@
       "name": "docs",
       "version": "0.0.1",
       "dependencies": {
+        "@astrojs/markdown-satteri": "^0.5.1",
         "@astrojs/sitemap": "^3.7.8",
         "@astrojs/svelte": "^9.1.7",
         "@lucide/svelte": "catalog:",
@@ -25,6 +26,7 @@
         "@tailwindcss/vite": "^4.3.5",
         "astro": "^7.5.3",
         "minisearch": "^7.3.0",
+        "satteri": "^0.11.7",
         "svelte": "catalog:",
         "tailwindcss": "catalog:",
       },

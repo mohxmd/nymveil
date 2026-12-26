@@ -18,8 +18,10 @@ expiry. After that it's deleted.
 
 ## Torching
 
-Torch an address when it leaks or gets spam. It stops receiving mail at once, and it's
-permanent: nobody can use that address again, including you.
+Torch an address when it leaks or gets spam. It stops receiving mail at once.
+
+> [!WARNING]
+> Torching is permanent: nobody can use that address again, including you.
 
 |                     | Expired     | Torched |
 | ------------------- | ----------- | ------- |

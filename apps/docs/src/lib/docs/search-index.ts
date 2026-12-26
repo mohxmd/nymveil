@@ -14,6 +14,7 @@ function toPlainText(markdown: string): string {
   return markdown
     .replace(/^```.*$/gm, "")
     .replace(/^\|[\s|:-]+\|$/gm, "")
+    .replace(/^> ?(\[!\w+\])?/gm, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/[`*]/g, "")
     .replaceAll("|", " ")

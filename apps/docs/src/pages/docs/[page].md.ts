@@ -1,7 +1,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 
-import { toMarkdown } from "#docs/markdown.ts";
-import { docsPages, type DocsPage } from "#docs/pages.ts";
+import { toMarkdown } from "#lib/docs/markdown.ts";
+import { docsPages, type DocsPage } from "#lib/docs/pages.ts";
 
 export const getStaticPaths = (() =>
   docsPages.map((page) => ({

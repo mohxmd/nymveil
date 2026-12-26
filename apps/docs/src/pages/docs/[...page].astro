@@ -5,8 +5,8 @@ import { render } from "astro:content";
 import PageActions from "#components/docs/page-actions.astro";
 import PageLinks from "#components/docs/page-links.astro";
 import TableOfContents from "#components/docs/table-of-contents.astro";
-import { docsPages, getHtml, markdownPath } from "#docs/pages.ts";
 import DocsLayout from "#layouts/docs.astro";
+import { docsPages, markdownPath } from "#lib/docs/pages.ts";
 
 export const getStaticPaths = (() =>
   docsPages.map((page) => ({
@@ -16,7 +16,7 @@ export const getStaticPaths = (() =>
 
 const { page } = Astro.props;
 const { title, description } = page.data;
-const { headings } = await render(page);
+const { Content, headings } = await render(page);
 ---
 
 <DocsLayout page={page}>
@@ -28,7 +28,9 @@ const { headings } = await render(page);
         <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         <p class="mt-3 text-base text-muted-foreground sm:text-lg">{description}</p>
         <PageActions page={page} />
-        <div data-docs-content class="docs-prose mt-8" set:html={getHtml(page)} />
+        <div data-docs-content class="docs-prose mt-8">
+          <Content />
+        </div>
       </article>
       <PageLinks page={page} />
     </div>
@@ -37,7 +39,7 @@ const { headings } = await render(page);
 </DocsLayout>
 
 <script>
-  import { copyFromButton } from "#docs/copy.ts";
+  import { copyFromButton } from "#lib/docs/copy.ts";
 
   const template = document.querySelector<HTMLTemplateElement>("[data-copy-code]");
 

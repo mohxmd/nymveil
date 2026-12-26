@@ -1,9 +1,16 @@
 ---
-import { legalLinks } from "#legal.ts";
-import { footerSections } from "#links.ts";
+import { siDiscord, siX } from "simple-icons";
 
+import { releases } from "#lib/changelog.ts";
+import { legalLinks } from "#lib/legal.ts";
+import { discordName, footerSections, xUrl } from "#lib/links.ts";
+
+import BrandIcon from "./brand-icon.astro";
 import FooterBanner from "./footer-banner.astro";
 import Logo from "./logo.astro";
+
+const smallLinks =
+  releases.length > 0 ? [{ label: "Changelog", href: "/changelog" }, ...legalLinks] : legalLinks;
 ---
 
 <footer>
@@ -16,6 +23,23 @@ import Logo from "./logo.astro";
         <p class="max-w-xs text-sm text-muted-foreground sm:text-base">
           Email addresses for you and your AI agents.
         </p>
+        <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <li>
+            <a
+              href={xUrl}
+              aria-label="mohxmd on X"
+              class="flex items-center gap-2 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            >
+              <BrandIcon icon={siX} class="size-4" />
+              mohxmd
+            </a>
+          </li>
+          <li class="flex items-center gap-2">
+            <BrandIcon icon={siDiscord} class="size-4" />
+            <span class="sr-only">Discord:</span>
+            {discordName}
+          </li>
+        </ul>
       </div>
 
       {footerSections.map(({ title, links }) => (
@@ -39,7 +63,7 @@ import Logo from "./logo.astro";
 
     <div class="flex flex-wrap gap-x-6 gap-y-2 border-t pt-4 text-sm text-muted-foreground sm:text-base">
       <p class="mr-auto">© {new Date().getFullYear()} Nymveil</p>
-      {legalLinks.map(({ label, href }) => (
+      {smallLinks.map(({ label, href }) => (
         <a
           href={href}
           class="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
