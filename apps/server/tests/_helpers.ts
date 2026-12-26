@@ -64,6 +64,7 @@ export function createTestApp({ session = testSession, ...dependencies }: TestAp
     messages: {} as AppDependencies["messages"],
     notifications: {} as AppDependencies["notifications"],
     usage: {} as AppDependencies["usage"],
+    operator: {} as AppDependencies["operator"],
     auth: createAuthMock(session),
     corsOrigin: webOrigin,
     ...dependencies,

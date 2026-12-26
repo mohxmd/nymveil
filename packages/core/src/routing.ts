@@ -10,6 +10,7 @@ import type {
 export type InboundRoutingRejectionReason =
   | "invalid_recipient"
   | "identity_not_found"
+  | "account_blocked"
   | "domain_not_found"
   | "domain_not_usable"
   | "identity_expired"
@@ -63,6 +64,7 @@ export function getEligibleDestinations(
 }
 
 export interface EvaluateInboundRouteInput {
+  readonly ownerBlocked?: boolean;
   readonly identity: IdentityRecord | null;
   readonly domain: DomainRecord | null;
   readonly routes: readonly IdentityDestinationRecord[];
@@ -76,6 +78,7 @@ export interface EvaluateInboundRouteInput {
  * senders must never see them.
  */
 export function decideInboundRoute({
+  ownerBlocked = false,
   identity,
   domain,
   routes,
@@ -85,6 +88,10 @@ export function decideInboundRoute({
 }: EvaluateInboundRouteInput): InboundRoutingDecision {
   if (!identity) {
     return { accepted: false, reason: "identity_not_found" };
+  }
+
+  if (ownerBlocked) {
+    return { accepted: false, reason: "account_blocked" };
   }
 
   if (identity.status === "torched") {

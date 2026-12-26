@@ -136,6 +136,18 @@ describe("social sign-in", () => {
     expect(await db.select().from(account)).toMatchObject([{ providerId: "credential" }]);
   });
 
+  test("turns away a blocked account", async () => {
+    const { db, signInWith } = await createContext(both);
+    await signInWith("github");
+    await db.delete(session);
+    await db.update(user).set({ blockedAt: new Date() });
+
+    const result = await signInWith("github");
+    expect(result.location).toStartWith("/login?error=ACCOUNT_BLOCKED&");
+    expect(result.cookie).not.toContain("session_token");
+    expect(await db.select().from(session)).toEqual([]);
+  });
+
   test("joins providers that both verified the same email, but not an unverified one", async () => {
     const { db, signInWith } = await createContext(both);
     await signInWith("github");

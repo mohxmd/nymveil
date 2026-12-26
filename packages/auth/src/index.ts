@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { verifyJWT } from "better-auth/crypto";
 import { captcha } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 
 import type { Database } from "@nymveil/db";
 import * as schema from "@nymveil/db/schema/auth";
@@ -124,6 +125,24 @@ export function createAuth({
     onAPIError: { errorURL: `${webOrigin}/login` },
     account: { updateAccountOnSignIn: false },
     databaseHooks: {
+      session: {
+        create: {
+          // Every way of signing in ends here, after the password or provider was checked, so
+          // only the account's owner learns that it is blocked.
+          before: async ({ userId }) => {
+            const [row] = await db
+              .select({ blockedAt: schema.user.blockedAt })
+              .from(schema.user)
+              .where(eq(schema.user.id, userId));
+            if (row?.blockedAt) {
+              throw new APIError("FORBIDDEN", {
+                code: "ACCOUNT_BLOCKED",
+                message: "This account is blocked.",
+              });
+            }
+          },
+        },
+      },
       account: {
         create: {
           // Providers are only used to sign in, so their tokens are never kept.

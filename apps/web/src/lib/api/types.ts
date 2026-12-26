@@ -23,6 +23,8 @@ export type ApiKey = Body<ApiClient["api-keys"]["$get"]>["apiKeys"][number];
 
 export type ConnectedApp = Body<ApiClient["connected-apps"]["$get"]>["connectedApps"][number];
 
+export type Account = Body<ApiClient["operator"]["accounts"]["$get"]>["accounts"][number];
+
 export type Destination = Body<ApiClient["destinations"]["$get"]>["destinations"][number];
 export type IdentityDestinationOption = Body<
   ApiClient["identities"][":identityId"]["destinations"]["$get"]

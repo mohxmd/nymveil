@@ -9,10 +9,14 @@ const errorSchema = z.union([
   z.object({ error: z.object({ code: z.string() }) }).transform(({ error }) => error),
 ]);
 
+export const accountBlocked =
+  "This account is blocked. If you think that's a mistake, contact whoever runs this site.";
+
 const messages: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "Wrong email or password.",
   INVALID_TOKEN: "This link has expired or was already used.",
   INVALID_PASSWORD: "Wrong password.",
+  ACCOUNT_BLOCKED: accountBlocked,
   PASSWORD_REQUIRED: "Enter your password.",
   RECENT_SIGN_IN_REQUIRED:
     "To confirm it's you, sign out, sign in again, and delete your account within 10 minutes.",

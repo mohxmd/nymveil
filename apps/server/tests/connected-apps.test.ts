@@ -416,6 +416,17 @@ describe("a connected app", () => {
     expect((await callMcp(again.access_token)).status).toBe(200);
   });
 
+  test("stops working while the account is blocked", async () => {
+    const { db, callMcp, tokens } = await connectWithMail("all");
+    expect((await callMcp(tokens.access_token)).status).toBe(200);
+
+    await db.update(user).set({ blockedAt: new Date() });
+    expect((await callMcp(tokens.access_token)).status).toBe(401);
+
+    await db.update(user).set({ blockedAt: null });
+    expect((await callMcp(tokens.access_token)).status).toBe(200);
+  });
+
   test("can't be disconnected by someone else", async () => {
     const { request, listApps, signUp, cookie } = await connectWithMail("own");
     const [app] = await listApps(cookie);

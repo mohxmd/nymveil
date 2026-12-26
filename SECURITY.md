@@ -93,6 +93,10 @@ explicit discussion in the pull request.
   the identity or its account is deleted. Only a hash of the address is kept.
 - Shared domains are limited per account (active identities, daily inbound
   mail, retention). Listing a shared domain never reveals its owner.
+- Only the operator can list accounts and block them: the signed-in account whose verified email
+  is `OPERATOR_ACCOUNT_EMAIL`. For everyone else those endpoints don't exist, and no API key or app
+  reaches them. A blocked account's sessions end, its API keys and apps are refused on every
+  request, no way of signing in works, and new mail to it is dropped.
 - The operator can limit the mail each account receives a day. Mail over a daily
   limit bounces; mail to an address that doesn't exist is dropped silently, so
   senders cannot probe which addresses exist.

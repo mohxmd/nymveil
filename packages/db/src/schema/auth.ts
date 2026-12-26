@@ -10,6 +10,8 @@ export const user = sqliteTable(
     email: text().notNull(),
     emailVerified: integer({ mode: "boolean" }).default(false).notNull(),
     image: text(),
+    /** Set by the operator. Not known to Better Auth, which therefore never returns it. */
+    blockedAt: integer({ mode: "timestamp_ms" }),
 
     createdAt: integer({ mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)

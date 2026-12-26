@@ -30,6 +30,7 @@ describe("API key route policy", () => {
     ["POST", "/mcp", true, true],
     ["GET", "/api/messages/m-1/attachments/0", true, true],
     ["DELETE", "/api/messages/m-1/attachments/0", true, false],
+    ["GET", "/api/operator/accounts", false, false],
     ["GET", "/api/connected-apps", false, false],
     ["DELETE", "/api/connected-apps/app-1", false, false],
   ] as const)("%s %s (own scope: %p) → allowed %p", (method, path, own, expected) => {

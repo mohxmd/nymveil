@@ -25,6 +25,7 @@ import { parseSharedDomainPolicy } from "./modules/domain/shared";
 import { createIdentityService } from "./modules/identity/service";
 import { createMessageService } from "./modules/message/service";
 import { createNotificationService } from "./modules/notification/service";
+import { createOperatorService } from "./modules/operator/service";
 import { createUsageService } from "./modules/usage/service";
 
 // Values and bindings are validated before deploy by varlock and Alchemy (packages/infra).
@@ -100,6 +101,8 @@ const app = createApp({
   }),
   notifications: createNotificationService(db),
   usage: createUsageService(db, { maxInboundPerDay, sharedDomains }),
+  operator: createOperatorService(db),
+  operatorEmail: env.OPERATOR_ACCOUNT_EMAIL.trim().toLowerCase() || null,
 });
 
 const email = createCloudflareEmailHandler(inboundEmail);

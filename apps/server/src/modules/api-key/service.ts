@@ -106,7 +106,8 @@ export function createApiKeyService(db: Database, options: ApiKeyServiceOptions 
         .limit(1);
 
       const current = now();
-      if (!row || (row.apiKey.expiresAt && row.apiKey.expiresAt <= current)) return null;
+      if (!row || row.user.blockedAt) return null;
+      if (row.apiKey.expiresAt && row.apiKey.expiresAt <= current) return null;
 
       if (shouldUpdateLastUsed(row.apiKey.lastUsedAt, current)) {
         await db.update(apiKey).set({ lastUsedAt: current }).where(eq(apiKey.id, row.apiKey.id));

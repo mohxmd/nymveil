@@ -1,6 +1,6 @@
 # Plan: replying and sending
 
-Status: proposed, not built. This plan comes before the code because sending is where abuse
+Status: step 1 is built, sending is not. This plan comes before the code because sending is where abuse
 happens: one scammer can get everyone's mail blocked.
 
 ## What people will be able to do
@@ -66,8 +66,8 @@ The operator can change the daily numbers, as with the limits on receiving.
 
 **Stopping someone**
 
-- The operator can block an account. It can't sign in, send, or use its keys and agents. Its mail is
-  kept until it expires, in case the block was a mistake.
+- The operator can block an account. It can't sign in, send, or use its keys and agents. Mail it
+  already has is kept until it expires, in case the block was a mistake. New mail is dropped.
 - Sending pauses by itself when an account gets two spam complaints, or when more than 2% of at
   least 50 emails bounce. The user sees why and can write to the operator.
 - One setting turns off all sending at once.
@@ -99,7 +99,7 @@ automatically. The user decides.
 
 Each step is finished when its test passes.
 
-1. **Block an account.** A blocked user can't sign in, and their keys stop working.
+1. **Block an account** (built). A blocked user can't sign in, and their keys stop working.
 2. **Reply, for domains in Nymveil's own account.** A reply arrives in Gmail, in the same
    conversation, and passes Gmail's SPF, DKIM and DMARC checks. It appears under Sent.
 3. **Limits, bounces and complaints.** Going over a limit is refused. A bounce shows in Sent.

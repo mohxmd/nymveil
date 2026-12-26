@@ -33,6 +33,9 @@ import { createMessageRouter } from "./modules/message";
 import type { MessageService } from "./modules/message/service";
 import { createNotificationRouter } from "./modules/notification";
 import type { NotificationService } from "./modules/notification/service";
+import { createOperatorRouter } from "./modules/operator";
+import { isOperator } from "./modules/operator/access";
+import type { OperatorService } from "./modules/operator/service";
 import { createUsageRouter } from "./modules/usage";
 import type { UsageService } from "./modules/usage/service";
 
@@ -63,6 +66,9 @@ export interface AppDependencies {
   messages: MessageService;
   notifications: NotificationService;
   usage: UsageService;
+  operator: OperatorService;
+  /** In lower case. `null` means nobody can manage accounts. */
+  operatorEmail?: string | null;
 }
 
 export function createApp({
@@ -86,6 +92,8 @@ export function createApp({
   messages,
   notifications,
   usage,
+  operator,
+  operatorEmail = null,
 }: AppDependencies) {
   const app = createRouter();
   const resolveCaller = createCallerResolver(auth, apiKeys, connectedApps);
@@ -141,7 +149,24 @@ export function createApp({
 
   // Routes are chained so their types accumulate into AppType for the web RPC client.
   const routes = publicRoutes
-    .get("/api/me", (c) => c.json({ user: c.var.user }, 200))
+    .get("/api/me", (c) => {
+      const { id, name, email, emailVerified, image, createdAt, updatedAt } = c.var.user;
+      return c.json(
+        {
+          user: {
+            id,
+            name,
+            email,
+            emailVerified,
+            image,
+            createdAt,
+            updatedAt,
+            isOperator: isOperator(c.var.user, operatorEmail),
+          },
+        },
+        200,
+      );
+    })
     .route(
       "/api/identities",
       createIdentityRouter({ service: identities, identityCreationRateLimiter }),
@@ -152,7 +177,8 @@ export function createApp({
     .route("/api", createDestinationRouter({ service: destinations, destinationTestRateLimiter }))
     .route("/api", createMessageRouter({ service: messages, remoteImagesRateLimiter }))
     .route("/api", createNotificationRouter(notifications))
-    .route("/api", createUsageRouter(usage));
+    .route("/api", createUsageRouter(usage))
+    .route("/api/operator", createOperatorRouter(operator, operatorEmail));
 
   configOpenApi(app);
 

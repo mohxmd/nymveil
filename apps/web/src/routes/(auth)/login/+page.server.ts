@@ -2,7 +2,7 @@ import { redirect } from "@sveltejs/kit";
 import { fail, message, superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 
-import { startSocialSignIn, submitToAuth } from "#lib/server/auth/account.ts";
+import { accountBlocked, startSocialSignIn, submitToAuth } from "#lib/server/auth/account.ts";
 import { afterSignIn, connectQuery } from "#lib/server/auth/connect-request.ts";
 
 import { loginSchema, socialSchema } from "../schema";
@@ -10,6 +10,7 @@ import type { Actions, PageServerLoad } from "./$types";
 
 // Better Auth sends people here with `?error=` when signing in with a provider fails.
 const socialErrors: Record<string, string> = {
+  ACCOUNT_BLOCKED: accountBlocked,
   access_denied: "Sign-in was cancelled.",
   account_not_linked: "An account with this email already exists. Sign in the way you did before.",
   email_not_found: "That account has no email address, so it can't be used here.",

@@ -11,7 +11,14 @@ import {
   usageDay,
   type SharedDomainPolicy,
 } from "@nymveil/core";
-import { destination, domain, identity, identityDestination, type Database } from "@nymveil/db";
+import {
+  destination,
+  domain,
+  identity,
+  identityDestination,
+  user,
+  type Database,
+} from "@nymveil/db";
 
 import type { InboundRoutingPort } from "./types";
 
@@ -69,15 +76,21 @@ export function createInboundRouting(
       }
 
       const current = now();
-      const [[targetIdentity]] = await Promise.all([
-        db.select().from(identity).where(eq(identity.address, address)).limit(1),
+      const [[target]] = await Promise.all([
+        db
+          .select({ identity, blockedAt: user.blockedAt })
+          .from(identity)
+          .innerJoin(user, eq(user.id, identity.userId))
+          .where(eq(identity.address, address))
+          .limit(1),
         // Also for unknown addresses: any mail shows the owner that the domain is set up.
         recordMail(address.slice(address.lastIndexOf("@") + 1), current),
       ]);
 
-      if (!targetIdentity) {
+      if (!target) {
         return { accepted: false, reason: "identity_not_found" };
       }
+      const targetIdentity = target.identity;
 
       const [parentDomain, routes, userDestinations] = await Promise.all([
         db.select().from(domain).where(eq(domain.id, targetIdentity.domainId)).limit(1),
@@ -90,6 +103,7 @@ export function createInboundRouting(
 
       const targetDomain = parentDomain[0] ?? null;
       const decision = decideInboundRoute({
+        ownerBlocked: target.blockedAt !== null,
         identity: targetIdentity,
         domain: targetDomain,
         routes,

@@ -10,7 +10,7 @@ export const load: LayoutServerLoad = ({ cookies, locals }) => {
   if (!locals.user) redirect(303, "/login");
 
   return {
-    user: { name: locals.user.name, email: locals.user.email },
+    user: { name: locals.user.name, email: locals.user.email, isOperator: locals.user.isOperator },
     sidebarOpen: cookies.get(SIDEBAR_COOKIE_NAME) !== "false",
     closedGroups: cookies.get(CLOSED_GROUPS_COOKIE)?.split(".") ?? [],
   };

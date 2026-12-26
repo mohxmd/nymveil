@@ -136,6 +136,17 @@ describe("routing", () => {
       decideInboundRoute({ identity, domain: null, routes, destinations: [selected], now }),
     ).toEqual({ accepted: false, reason: "domain_not_found" });
 
+    expect(
+      decideInboundRoute({
+        ownerBlocked: true,
+        identity,
+        domain,
+        routes,
+        destinations: [selected],
+        now,
+      }),
+    ).toEqual({ accepted: false, reason: "account_blocked" });
+
     expect(decideInboundRoute({ identity, domain, routes: [], destinations: [], now })).toEqual({
       accepted: false,
       reason: "no_destinations",

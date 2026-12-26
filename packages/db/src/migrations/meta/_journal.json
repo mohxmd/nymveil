@@ -127,6 +127,13 @@
       "when": 1798276174858,
       "tag": "0017_domain_last_mail",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798285381682,
+      "tag": "0018_block_account",
+      "breakpoints": true
     }
   ]
 }

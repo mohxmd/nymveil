@@ -12,6 +12,7 @@ import SendIcon from "@lucide/svelte/icons/send";
 import SettingsIcon from "@lucide/svelte/icons/settings";
 import ShieldIcon from "@lucide/svelte/icons/shield";
 import UserIcon from "@lucide/svelte/icons/user";
+import UserCogIcon from "@lucide/svelte/icons/user-cog";
 import UsersIcon from "@lucide/svelte/icons/users";
 
 export interface NavigationItem {
@@ -26,6 +27,8 @@ export interface NavigationItem {
 export interface NavigationGroup {
   /** Shown as a heading that opens and closes the group. */
   label?: string;
+  /** Shown only to the operator. The API refuses everyone else. */
+  operatorOnly?: boolean;
   items: NavigationItem[];
 }
 
@@ -63,6 +66,11 @@ export const settingsNavigation: NavigationGroup[] = [
       { title: "Profile", href: "/settings/profile", icon: UserIcon },
       { title: "Security", href: "/settings/security", icon: ShieldIcon },
     ],
+  },
+  {
+    label: "Operator",
+    operatorOnly: true,
+    items: [{ title: "Accounts", href: "/settings/accounts", icon: UserCogIcon }],
   },
 ];
 

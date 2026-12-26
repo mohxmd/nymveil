@@ -104,7 +104,7 @@ export function createConnectedAppService(
         )
         .orderBy(desc(oauthConsent.createdAt))
         .limit(1);
-      if (!row || row.disabled) return null;
+      if (!row || row.disabled || row.user.blockedAt) return null;
 
       // Access tokens can't be revoked. One from before a disconnect must not come back to life
       // when the user connects the app again.

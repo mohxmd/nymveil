@@ -115,6 +115,19 @@ If other people use your Nymveil, set `MAX_INBOUND_PER_DAY`, for example to `200
 again. Mail over the limit bounces until midnight UTC, and the inbox tells the account's owner.
 The limit also applies to you.
 
+### Optional: block accounts
+
+If other people use your Nymveil, set `OPERATOR_ACCOUNT_EMAIL` to the email you sign in with and
+deploy again. **Settings → Accounts** then lists every account, and you can search it for the owner of
+an address.
+
+Blocking an account signs it out, stops its API keys and apps, and drops new mail to its
+addresses. The mail it already has is kept until it expires. You can unblock it at any time, but mail
+dropped in the meantime is gone. Someone who is blocked can still sign up again with another email.
+
+Your email must be verified, so nobody else can claim it. Set up verification as below, or sign in
+with GitHub or Discord.
+
 ### Optional: password reset and email verification
 
 Both send email, so they stay off until you set a sending address:

@@ -30,6 +30,9 @@ so that your inbox can list and search them. This is not end-to-end encryption: 
 key and opens a message when you or an agent you allowed asks for it. We don't read your mail, and
 we don't use it to train AI.
 
+We can see the list of accounts: name, email address, number of addresses, and when each was created.
+If an account is used for abuse, we can look up who owns an address and block the account.
+
 Bot protection and rate limits use your IP address while they check a request. We don't store it
 with your account. Our logs record which pages and API endpoints were used, not message content.
 They are kept for up to 7 days.

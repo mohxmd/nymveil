@@ -19,7 +19,8 @@
     "@better-auth/oauth-provider": "catalog:",
     "@nymveil/core": "workspace:*",
     "@nymveil/db": "workspace:*",
-    "better-auth": "catalog:"
+    "better-auth": "catalog:",
+    "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {
     "@nymveil/config": "workspace:*",

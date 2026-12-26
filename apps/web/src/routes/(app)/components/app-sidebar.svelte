@@ -21,9 +21,15 @@
   let {
     user,
     closedGroups,
-  }: { user: { name: string; email: string }; closedGroups: string[] } = $props();
+  }: { user: { name: string; email: string; isOperator: boolean }; closedGroups: string[] } = $props();
 
   const inSettings = $derived(page.url.pathname.startsWith(settings.href));
+
+  const groups = $derived(
+    (inSettings ? settingsNavigation : navigation).filter(
+      ({ operatorOnly }) => !operatorOnly || user.isOperator,
+    ),
+  );
 
   // Starts from the cookie, then follows the clicks.
   let closed = $derived(closedGroups);
@@ -74,7 +80,7 @@
   </Sidebar.Header>
 
   <Sidebar.Content>
-    {#each inSettings ? settingsNavigation : navigation as { label, items } (label)}
+    {#each groups as { label, items } (label)}
       {#if label}
         <NavGroup {label} {items} bind:open={() => !closed.includes(label), (open) => setOpen(label, open)} />
       {:else}
