@@ -102,7 +102,9 @@ http-adapter ────────┴──> processor ──> routing       
    `POST /api/inbound`, for a Worker in the account of a domain's owner: its
    forwarding key delivers mail for that one domain only.
 2. Routing loads the identity and lets `core` decide. Unknown, expired, and
-   torched identities are rejected **before** the message body is read.
+   torched identities are rejected **before** the message body is read. It also
+   notes when mail last arrived for a verified domain, which is what the
+   dashboard's "Receiving mail" is based on.
 3. The parser reads the message once, within size, header, and MIME nesting
    limits, and returns its headers, a short text preview, and the raw bytes.
 4. If the identity routes to the inbox, the raw email is encrypted with

@@ -22,7 +22,14 @@ export interface DomainServiceOptions {
   sharedDomains?: SharedDomainPolicy;
 }
 
-export type ListedDomain = DomainRecord & { shared: boolean };
+export type ListedDomain = DomainRecord & {
+  shared: boolean;
+  hasForwardingKey: boolean;
+  /** When mail for any address on the domain last arrived, to within a few minutes. */
+  lastMailAt: Date | null;
+};
+
+type DomainRow = typeof domain.$inferSelect;
 
 export interface DomainProvisioningResult {
   domain: ListedDomain;
@@ -37,12 +44,13 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
   const now = options.now ?? (() => new Date());
   const nextToken = options.generateToken ?? generateDomainToken;
   const sharedDomains = options.sharedDomains ?? noSharedDomains;
-  const withShared = (row: DomainRecord): ListedDomain => ({
+  const toListed = ({ forwardingKeyHash, ...row }: DomainRow): ListedDomain => ({
     ...row,
     shared: isSharedDomain(row, sharedDomains),
+    hasForwardingKey: forwardingKeyHash !== null,
   });
 
-  async function getOwnedDomain(userId: string, domainId: string): Promise<DomainRecord> {
+  async function getOwnedDomain(userId: string, domainId: string): Promise<DomainRow> {
     const [row] = await db
       .select()
       .from(domain)
@@ -59,9 +67,9 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
   }
 
   async function updateOwned(
-    record: DomainRecord,
+    record: DomainRow,
     values: Partial<typeof domain.$inferInsert>,
-  ): Promise<DomainRecord> {
+  ): Promise<DomainRow> {
     const [updated] = await db
       .update(domain)
       .set(values)
@@ -99,7 +107,7 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
         throw new NymveilError("conflict", "That domain is already registered.");
       }
 
-      return { domain: withShared(created), verificationToken };
+      return { domain: toListed(created), verificationToken };
     },
 
     /** The user's own domains plus every verified shared domain. */
@@ -118,7 +126,7 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
               ),
         )
         .orderBy(asc(domain.hostname), asc(domain.id));
-      return rows.map(withShared);
+      return rows.map(toListed);
     },
 
     async rotateToken(userId: string, domainId: string): Promise<DomainProvisioningResult> {
@@ -137,13 +145,13 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
         updatedAt: now(),
       });
 
-      return { domain: withShared(updated), verificationToken };
+      return { domain: toListed(updated), verificationToken };
     },
 
     async verify(userId: string, domainId: string): Promise<ListedDomain> {
       const record = await getOwnedDomain(userId, domainId);
 
-      if (record.status === "verified") return withShared(record);
+      if (record.status === "verified") return toListed(record);
       if (record.status === "revoked") {
         throw new NymveilError("invalid_state", "A revoked domain cannot be verified.");
       }
@@ -164,7 +172,7 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
       }
 
       const current = now();
-      return withShared(
+      return toListed(
         await updateOwned(record, {
           status: "verified",
           verificationTokenHash: null,

@@ -32,6 +32,9 @@
     },
   });
   const { form: fields, enhance, message, submitting } = form;
+
+  const domain = $derived(domains.find(({ id }) => id === $fields.domainId));
+  const silent = $derived(domain && domain.userId !== null && !domain.lastMailAt);
 </script>
 
 <Dialog.Root bind:open>
@@ -121,6 +124,15 @@
           </Form.Field>
         {/if}
       </div>
+
+      {#if silent}
+        <Alert.Root>
+          <Alert.Description>
+            {domain?.hostname} isn't receiving mail yet.
+            <a href="/settings/domains">Finish its setup</a> to get mail at this address.
+          </Alert.Description>
+        </Alert.Root>
+      {/if}
 
       <Dialog.Footer>
         <Form.Button loading={$submitting}>

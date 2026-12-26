@@ -3,13 +3,22 @@
 
   import { enhance } from "$app/forms";
   import type { Domain, VerificationRecord } from "#lib/api/types.ts";
+  import { relativeTime } from "#lib/relative-time.ts";
   import { Badge } from "@nymveil/ui/badge";
   import { Button } from "@nymveil/ui/button";
 
   import DnsRecord from "./dns-record.svelte";
+  import ForwardingKey from "./forwarding-key.svelte";
+  import MailSetup from "./mail-setup.svelte";
   import NewRecordDialog from "./new-record-dialog.svelte";
 
-  let { domain, record }: { domain: Domain; record?: VerificationRecord } = $props();
+  let {
+    domain,
+    origin,
+    record,
+  }: { domain: Domain; origin: string; record?: VerificationRecord } = $props();
+
+  const owned = $derived(domain.userId !== null);
 
   let verifying = $state(false);
 </script>
@@ -18,12 +27,18 @@
   <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
     <span class="min-w-0 text-sm font-medium break-all">{domain.hostname}</span>
     {#if domain.shared}<Badge variant="outline">Shared</Badge>{/if}
-    {#if domain.status === "verified"}
-      <Badge variant="success">Verified</Badge>
-    {:else if domain.status === "pending"}
-      <Badge variant="warning">Pending</Badge>
-    {:else}
+    {#if domain.status === "pending"}
+      <Badge variant="warning">Not verified</Badge>
+    {:else if domain.status === "revoked"}
       <Badge variant="destructive">Revoked</Badge>
+    {:else if domain.lastMailAt}
+      <Badge variant="success">Receiving mail</Badge>
+      <span class="text-xs text-muted-foreground">Last mail {relativeTime(domain.lastMailAt)}</span>
+      {#if domain.hasForwardingKey}
+        <div class="ml-auto"><ForwardingKey {domain} {origin} /></div>
+      {/if}
+    {:else if owned}
+      <Badge variant="warning">No mail yet</Badge>
     {/if}
 
     {#if domain.status === "pending"}
@@ -42,7 +57,7 @@
                 return;
               }
               await update();
-              if (result.type === "success") toast.success(`${domain.hostname} is verified.`);
+              if (result.type === "success") toast.success(`${domain.hostname} is verified. Now connect its mail.`);
             };
           })}
         >
@@ -56,4 +71,7 @@
   </div>
 
   {#if record}<DnsRecord {record} />{/if}
+  {#if owned && domain.status === "verified" && !domain.lastMailAt}
+    <MailSetup {domain} {origin} />
+  {/if}
 </li>

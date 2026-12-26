@@ -1,7 +1,9 @@
 import { z } from "@hono/zod-openapi";
 
 import { verificationRecordName } from "#lib/dns";
-import { domainStatuses, type DomainRecord } from "@nymveil/core";
+import { domainStatuses } from "@nymveil/core";
+
+import type { ListedDomain } from "./service";
 
 const timestamp = z.iso.datetime({ offset: true });
 
@@ -17,6 +19,13 @@ const domain = z
     }),
     status: z.enum(domainStatuses),
     verifiedAt: timestamp.nullable(),
+    hasForwardingKey: z.boolean().openapi({
+      description: "A Worker in another Cloudflare account can deliver its mail.",
+    }),
+    lastMailAt: timestamp.nullable().openapi({
+      description:
+        "When mail for any address on it last arrived. Always null on a domain someone else owns.",
+    }),
     createdAt: timestamp,
     updatedAt: timestamp,
   })
@@ -54,16 +63,18 @@ export type DomainModel = {
   [K in keyof typeof DomainModel]: z.infer<(typeof DomainModel)[K]>;
 };
 
-/** A shared domain the viewer does not own shows no owner or verification details. */
-export function serializeDomain(record: DomainRecord & { shared?: boolean }, viewerId: string) {
+/** A shared domain the viewer does not own shows no details about the owner or their setup. */
+export function serializeDomain(record: ListedDomain, viewerId: string) {
   const owned = record.userId === viewerId;
   return {
     id: record.id,
     userId: owned ? record.userId : null,
     hostname: record.hostname,
-    shared: record.shared ?? false,
+    shared: record.shared,
     status: record.status,
     verifiedAt: record.verifiedAt?.toISOString() ?? null,
+    hasForwardingKey: owned && record.hasForwardingKey,
+    lastMailAt: (owned && record.lastMailAt?.toISOString()) || null,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };

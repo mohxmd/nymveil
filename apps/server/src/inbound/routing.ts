@@ -1,5 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, lte, or } from "drizzle-orm";
 
+import { LAST_USED_RESOLUTION_MS } from "#lib/last-used";
 import { INBOUND_SHARED_METRIC, incrementUsage } from "#modules/usage/counter";
 import {
   decideInboundRoute,
@@ -27,6 +28,20 @@ export function createInboundRouting(
   db: Database,
   { now = () => new Date(), sharedDomains = noSharedDomains }: InboundRoutingOptions = {},
 ): InboundRoutingPort {
+  async function recordMail(hostname: string, current: Date): Promise<void> {
+    const outdated = new Date(current.getTime() - LAST_USED_RESOLUTION_MS);
+    await db
+      .update(domain)
+      .set({ lastMailAt: current })
+      .where(
+        and(
+          eq(domain.hostname, hostname),
+          eq(domain.status, "verified"),
+          or(isNull(domain.lastMailAt), lte(domain.lastMailAt, outdated)),
+        ),
+      );
+  }
+
   return {
     async route({ recipient }) {
       let address: string;
@@ -36,11 +51,12 @@ export function createInboundRouting(
         return { accepted: false, reason: "invalid_recipient" };
       }
 
-      const [targetIdentity] = await db
-        .select()
-        .from(identity)
-        .where(eq(identity.address, address))
-        .limit(1);
+      const current = now();
+      const [[targetIdentity]] = await Promise.all([
+        db.select().from(identity).where(eq(identity.address, address)).limit(1),
+        // Also for unknown addresses: any mail shows the owner that the domain is set up.
+        recordMail(address.slice(address.lastIndexOf("@") + 1), current),
+      ]);
 
       if (!targetIdentity) {
         return { accepted: false, reason: "identity_not_found" };
@@ -55,7 +71,6 @@ export function createInboundRouting(
         db.select().from(destination).where(eq(destination.userId, targetIdentity.userId)),
       ]);
 
-      const current = now();
       const targetDomain = parentDomain[0] ?? null;
       const decision = decideInboundRoute({
         identity: targetIdentity,

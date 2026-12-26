@@ -16,7 +16,9 @@
   <Card.Root>
     <Card.Header>
       <Card.Title>Your domains</Card.Title>
-      <Card.Description>Create addresses on any domain you own.</Card.Description>
+      <Card.Description>
+        Receive mail on a domain you own. It needs to use Cloudflare DNS.
+      </Card.Description>
     </Card.Header>
     <Card.Content>
       <AddDomainForm data={data.form} />
@@ -27,6 +29,7 @@
           {#each data.domains as domain (domain.id)}
             <DomainItem
               {domain}
+              origin={data.origin}
               record={form?.record?.domainId === domain.id ? form.record : undefined}
             />
           {/each}

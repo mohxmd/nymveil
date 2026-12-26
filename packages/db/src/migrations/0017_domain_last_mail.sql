@@ -1,0 +1,1 @@
+ALTER TABLE `domain` ADD `last_mail_at` integer;

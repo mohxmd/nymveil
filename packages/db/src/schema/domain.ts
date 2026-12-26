@@ -22,6 +22,7 @@ export const domain = sqliteTable(
     verifiedAt: integer({ mode: "timestamp_ms" }),
     // Lets a Worker in the owner's Cloudflare account deliver this domain's mail.
     forwardingKeyHash: text(),
+    lastMailAt: integer({ mode: "timestamp_ms" }),
     ...timestamps(),
   },
   (table) => [

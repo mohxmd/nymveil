@@ -181,8 +181,39 @@ describe("forwarding keys", () => {
     const { forwardingKey } = await created.json<{ forwardingKey: string }>();
     expect((await context.deliver(forwardingKey)).status).toBe(202);
 
-    const listed = await (await context.app.request("/api/domains")).text();
-    expect(listed).toContain("ali.test");
-    expect(listed.toLowerCase()).not.toContain("forwardingkey");
+    const response = await context.app.request("/api/domains");
+    const { domains } = await response.json<{ domains: Record<string, unknown>[] }>();
+    expect(domains.map((item) => [item.hostname, item.hasForwardingKey])).toEqual([
+      ["ali.test", true],
+      ["pending.test", false],
+    ]);
+    expect(JSON.stringify(domains)).not.toContain("Hash");
+  });
+});
+
+describe("last mail", () => {
+  const lastMail = async () =>
+    (await context.domains.list("user-1")).map((item) => [item.hostname, item.lastMailAt]);
+
+  test("is empty until mail arrives, even for an address that doesn't exist", async () => {
+    expect(await lastMail()).toEqual([
+      ["ali.test", null],
+      ["pending.test", null],
+    ]);
+
+    await context.deliver(key, { "x-email-to": "nobody@ali.test" });
+    expect(await lastMail()).toEqual([
+      ["ali.test", expect.any(Date)],
+      ["pending.test", null],
+    ]);
+  });
+
+  test("ignores refused mail", async () => {
+    await context.deliver("nvf_wrong");
+    await context.deliver(key, { "x-email-to": "hello@pending.test" });
+    expect(await lastMail()).toEqual([
+      ["ali.test", null],
+      ["pending.test", null],
+    ]);
   });
 });

@@ -120,6 +120,13 @@
       "when": 1798273717419,
       "tag": "0016_forwarding_key",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798276174858,
+      "tag": "0017_domain_last_mail",
+      "breakpoints": true
     }
   ]
 }

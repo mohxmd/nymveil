@@ -14,7 +14,7 @@ async function readDomainParam(request: Request) {
 
 export const load: PageServerLoad = async (event) => {
   const { domains } = await unwrap(createApiClient(event).domains.$get());
-  return { domains, form: await superValidate(zod4(domainSchema)) };
+  return { domains, origin: event.url.origin, form: await superValidate(zod4(domainSchema)) };
 };
 
 export const actions: Actions = {
@@ -53,6 +53,20 @@ export const actions: Actions = {
     try {
       await unwrap(createApiClient(event).domains[":domainId"].verify.$post({ param }));
       return { verified: true };
+    } catch (cause) {
+      if (!(cause instanceof ApiRequestError)) throw cause;
+      return fail(cause.status, { message: cause.message });
+    }
+  },
+
+  createKey: async (event) => {
+    const param = await readDomainParam(event.request);
+
+    try {
+      const { forwardingKey } = await unwrap(
+        createApiClient(event).domains[":domainId"]["forwarding-key"].$post({ param }),
+      );
+      return { forwardingKey };
     } catch (cause) {
       if (!(cause instanceof ApiRequestError)) throw cause;
       return fail(cause.status, { message: cause.message });
