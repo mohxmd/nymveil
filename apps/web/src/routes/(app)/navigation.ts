@@ -6,6 +6,7 @@ import GlobeIcon from "@lucide/svelte/icons/globe";
 import InboxIcon from "@lucide/svelte/icons/inbox";
 import KeyIcon from "@lucide/svelte/icons/key-round";
 import LifeBuoyIcon from "@lucide/svelte/icons/life-buoy";
+import MailCheckIcon from "@lucide/svelte/icons/mail-check";
 import PlugIcon from "@lucide/svelte/icons/plug";
 import SendIcon from "@lucide/svelte/icons/send";
 import SettingsIcon from "@lucide/svelte/icons/settings";
@@ -33,6 +34,7 @@ export const navigation: NavigationGroup[] = [
     items: [
       { title: "Inbox", href: "/inbox", icon: InboxIcon },
       { title: "Identities", href: "/identities", icon: AtSignIcon },
+      { title: "Sent", href: "/sent", icon: MailCheckIcon, soon: true },
     ],
   },
   {
