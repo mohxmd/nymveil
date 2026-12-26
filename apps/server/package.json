@@ -13,7 +13,6 @@
   },
   "scripts": {
     "build": "tsdown --config-loader native",
-    "compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "check-types": "tsc --noEmit",
     "test": "bun test ./src ./tests"
   },

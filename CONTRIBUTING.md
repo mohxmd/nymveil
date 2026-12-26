@@ -59,10 +59,11 @@ Cloudflare account.
 | ----------------------------- | --------------------------------------- |
 | `bun run dev`                 | Start the API Worker and dashboard      |
 | `bun run dev:web`             | Start only the SvelteKit dashboard      |
+| `bun run dev:docs`            | Start the website and docs              |
 | `bun run check`               | Format check, lint, and all type checks |
 | `bun run test`                | Run every workspace's tests             |
 | `bun run mail:test <address>` | Send sample mail to a local identity    |
-| `bun run build`               | Build the Worker and dashboard          |
+| `bun run build`               | Build the Worker, dashboard and website |
 | `bun run format`              | Format the repository                   |
 
 ## Database changes

@@ -64,7 +64,4 @@ export default defineConfig({
       sortSideEffects: false,
     },
   },
-  staged: {
-    "*.{js,ts,jsx,tsx,vue,svelte,json,jsonc,css,md}": "vp check --fix",
-  },
 });

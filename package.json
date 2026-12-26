@@ -42,9 +42,8 @@
     "format": "vp fmt",
     "test": "vp run -r test",
     "mail:test": "bun apps/server/scripts/send-test-mail.ts",
-    "staged": "vp staged",
-    "hooks:setup": "vp config",
     "dev:web": "vp run --filter web dev:bare",
+    "dev:docs": "bun run --cwd apps/docs dev",
     "db:generate": "bun run --cwd packages/db db:generate",
     "deploy": "vp run --filter @nymveil/infra deploy",
     "destroy": "vp run --filter @nymveil/infra destroy"
