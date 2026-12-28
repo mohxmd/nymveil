@@ -105,6 +105,21 @@
   --sidebar-ring: #b74677;
 }
 
+@media (prefers-contrast: more) {
+  :root {
+    --border: #5b5c65;
+    --input: #a9abb5;
+    --muted-foreground: #45464d;
+  }
+
+  .dark {
+    --border: #a3a4ab;
+    --input: #5f5f6b;
+    --muted-foreground: #d0d1d6;
+    --ring: #e9a3c1;
+  }
+}
+
 @theme inline {
   --font-sans: "Geist Variable", sans-serif;
   --font-mono: "Geist Mono Variable", monospace;
@@ -195,7 +210,17 @@
   [role="button"],
   a,
   select,
-  summary {
+  summary,
+  [role="checkbox"],
+  [role="menuitem"],
+  [role="option"],
+  [role="radio"],
+  [role="switch"],
+  [role="tab"] {
     cursor: pointer;
+  }
+  /* A class means that the code already has a look, such as a command in a box. */
+  :not(pre) > code:not([class]) {
+    @apply rounded-sm bg-secondary px-1 py-0.5 font-mono text-[0.9em] text-foreground;
   }
 }

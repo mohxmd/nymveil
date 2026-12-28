@@ -7,6 +7,7 @@
 			variant: {
 				default: "bg-transparent",
 				icon: "flex size-12 shrink-0 items-center justify-center rounded-lg bg-accent-foreground text-accent [&_svg:not([class*='size-'])]:size-6",
+				error: "size-12 rounded-lg bg-destructive/10 text-destructive [&_svg:not([class*='size-'])]:size-6",
 			},
 		},
 		defaultVariants: {

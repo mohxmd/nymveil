@@ -70,7 +70,7 @@
   }
 
   & :not(pre) > code {
-    @apply rounded-sm bg-secondary px-1 py-0.5 font-medium before:content-none after:content-none;
+    @apply font-medium before:content-none after:content-none;
   }
 
   & pre {

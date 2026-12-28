@@ -107,8 +107,14 @@ faint on a tint, so use the `Badge` variants, which darken it.
   waiting on someone, `destructive` for failed or ended, `outline` for plain facts.
 - **Status dots** go beside text that says the same thing, never alone. Use `pulse`
   only while something is happening.
-- **Segmented controls** switch between views of one list. Items are links, so each
-  view has its own URL.
+- **Change badges** are for a number compared with an earlier one. Set `lowerIsBetter`
+  when going down is good, such as for errors.
+- **Segmented controls** switch between views of one list with `Root` and `Item`, which are
+  links, so each view has its own URL. For a value, use `Picker` and `Option`.
+- **Checkboxes and switches** take a `label` and a `description`. Use those instead of
+  building the row yourself.
+- **Empty states** use the `icon` media when there is nothing yet, and `error` when
+  something didn't load.
 - **Cards** have a tinted header, one or more `Card.Content` parts with a line between
   them, and a hatched footer. A list goes in a single part with `p-0`, and a form puts its button in `Card.Footer`. Copy the
   [API keys page](<../../apps/web/src/routes/(app)/settings/api-keys/+page.svelte>).
@@ -116,6 +122,9 @@ faint on a tint, so use the `Badge` variants, which darken it.
 - **Type** is Geist. Use `font-mono` (Geist Mono) for addresses, codes, and keys.
 - **Icons** come from Lucide. An icon-only button needs an `aria-label`.
 - **Loading** is a `Spinner`. `DotLoader` is only for an AI that is thinking.
+- **Code** in a sentence is a plain `<code>`. Add classes only for another look.
+- **High contrast** makes borders and supporting text stronger by itself. A new control
+  without a border needs `contrast-more:inset-ring contrast-more:inset-ring-border`.
 - **Motion** is 100 to 200 ms. Respect `motion-reduce` on anything that moves or
   scales.
 
