@@ -37,6 +37,7 @@ async function setup(
   ]);
 
   const domains = createDomainService(db, {
+    routeMail: async () => null,
     messageBucket: { delete: async () => {} },
     resolveTxt: async () => [],
   });

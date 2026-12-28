@@ -40,6 +40,14 @@ export function createDomainRouter(service: DomainService) {
       const verified = await service.verify(c.var.user.id, c.req.valid("param").domainId);
       return c.json({ domain: serializeDomain(verified, c.var.user.id) }, 200);
     })
+    .openapi(routes.connectDomainRoute, async (c) => {
+      const existingRule = await service.connect(
+        c.var.user.id,
+        c.req.valid("param").domainId,
+        c.req.valid("json"),
+      );
+      return c.json({ connected: existingRule === null, existingRule }, 200);
+    })
     .openapi(routes.deleteDomainRoute, async (c) => {
       await service.delete(c.var.user.id, c.req.valid("param").domainId);
       return c.json({ ok: true as const }, 200);

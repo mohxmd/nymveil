@@ -9,6 +9,10 @@ declare global {
 
 declare module "cloudflare:workers" {
   namespace Cloudflare {
-    export interface Env extends ServerEnv {}
+    export interface Env extends ServerEnv {
+      // Alchemy adds these to every Worker it deploys, but not in development.
+      ALCHEMY_CLOUDFLARE_ACCOUNT_ID?: string;
+      ALCHEMY_WORKER_NAME?: string;
+    }
   }
 }

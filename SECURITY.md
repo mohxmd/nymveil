@@ -114,6 +114,10 @@ explicit discussion in the pull request.
 - The operator can limit the mail each account receives a day and keeps in total. Mail over a
   limit bounces; mail to an address that doesn't exist is dropped silently, so
   senders cannot probe which addresses exist.
+- A Cloudflare token for connecting a domain is used during that one request and never stored, logged
+  or repeated in an error. It goes only to Cloudflare's API. The domain counts as verified only when
+  it is active in the account that runs Nymveil and the token could change its mail. API keys and
+  connected apps can't use this. An existing catch-all rule is replaced only after the user agrees.
 - A forwarding key delivers mail for one verified domain and can do nothing else.
   Only a hash is stored, only a signed-in owner can create one, and the response
   is the same whether or not the recipient exists. A replaced key stops working at

@@ -26,6 +26,7 @@ describe("API key route policy", () => {
     ["DELETE", "/api/domains/domain-1", true, false],
     ["POST", "/api/domains/domain-1/forwarding-key", false, false],
     ["DELETE", "/api/domains/domain-1/forwarding-key", false, false],
+    ["POST", "/api/domains/domain-1/cloudflare", false, false],
     ["GET", "/api/notification-attempts", true, false],
     ["POST", "/mcp", true, true],
     ["GET", "/api/messages/m-1/attachments/0", true, true],

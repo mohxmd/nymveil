@@ -24,6 +24,7 @@ import { createApiKeyService } from "./modules/api-key/service";
 import { createConnectedAppService } from "./modules/connected-app/service";
 import { createDestinationCredentialStore } from "./modules/destination/credentials";
 import { createDestinationService } from "./modules/destination/service";
+import { createMailRouting } from "./modules/domain/cloudflare";
 import { createDomainService } from "./modules/domain/service";
 import { parseHostnames, parseSharedDomainPolicy } from "./modules/domain/shared";
 import { createIdentityService } from "./modules/identity/service";
@@ -109,6 +110,10 @@ const app = createApp({
   identities: createIdentityService(db, { sharedDomains }),
   domains: createDomainService(db, {
     resolveTxt: createCloudflareTxtResolver(),
+    routeMail: createMailRouting({
+      accountId: env.ALCHEMY_CLOUDFLARE_ACCOUNT_ID,
+      workerName: env.ALCHEMY_WORKER_NAME,
+    }),
     messageBucket: env.MESSAGES,
     sharedDomains,
   }),

@@ -1,0 +1,1 @@
+ALTER TABLE `domain` ADD `connected_at` integer;

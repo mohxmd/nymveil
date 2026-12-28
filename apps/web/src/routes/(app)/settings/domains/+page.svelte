@@ -30,6 +30,7 @@
             <DomainItem
               {domain}
               origin={data.origin}
+              isOperator={data.user.isOperator}
               record={form?.record?.domainId === domain.id ? form.record : undefined}
             />
           {/each}

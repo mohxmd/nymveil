@@ -7,6 +7,7 @@
   import { Badge } from "@nymveil/ui/badge";
   import { Button } from "@nymveil/ui/button";
 
+  import ConnectDialog from "./connect-dialog.svelte";
   import DnsRecord from "./dns-record.svelte";
   import ForwardingKey from "./forwarding-key.svelte";
   import MailSetup from "./mail-setup.svelte";
@@ -16,10 +17,21 @@
   let {
     domain,
     origin,
+    isOperator,
     record,
-  }: { domain: Domain; origin: string; record?: VerificationRecord } = $props();
+  }: {
+    domain: Domain;
+    origin: string;
+    isOperator: boolean;
+    record?: VerificationRecord;
+  } = $props();
 
   const owned = $derived(domain.userId !== null);
+
+  // For now this works only for domains in the Cloudflare account that runs Nymveil.
+  const canConnect = $derived(
+    isOperator && owned && domain.status !== "revoked" && !domain.connectedAt && !domain.lastMailAt,
+  );
 
   let verifying = $state(false);
 </script>
@@ -73,6 +85,7 @@
     {/if}
   </div>
 
+  {#if canConnect}<ConnectDialog {domain} />{/if}
   {#if record}<DnsRecord {record} />{/if}
   {#if owned && domain.status === "verified" && !domain.lastMailAt}
     <MailSetup {domain} {origin} />

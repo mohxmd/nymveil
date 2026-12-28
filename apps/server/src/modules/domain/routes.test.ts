@@ -21,6 +21,9 @@ function createMockDomainService(
     verify: async () => {
       throw new Error("verify was not configured for this test");
     },
+    connect: async () => {
+      throw new Error("connect was not configured for this test");
+    },
     delete: async () => {
       throw new Error("delete was not configured for this test");
     },
@@ -57,6 +60,7 @@ describe("domain routes", () => {
         verificationTokenHash: null,
         shared: false,
         hasForwardingKey: false,
+        connectedAt: null,
         lastMailAt: null,
         verifiedAt: now,
         createdAt: now,
@@ -70,6 +74,7 @@ describe("domain routes", () => {
         verificationTokenHash: null,
         shared: false,
         hasForwardingKey: false,
+        connectedAt: null,
         lastMailAt: null,
         verifiedAt: now,
         createdAt: now,
@@ -93,6 +98,7 @@ describe("domain routes", () => {
           verifiedAt: now.toISOString(),
           shared: false,
           hasForwardingKey: false,
+          connectedAt: null,
           lastMailAt: null,
           createdAt: now.toISOString(),
           updatedAt: now.toISOString(),
@@ -110,6 +116,7 @@ describe("domain routes", () => {
       verificationTokenHash: "private-hash",
       shared: false,
       hasForwardingKey: false,
+      connectedAt: null,
       lastMailAt: null,
       verifiedAt: null,
       createdAt: now,
@@ -142,6 +149,7 @@ describe("domain routes", () => {
         verifiedAt: null,
         shared: false,
         hasForwardingKey: false,
+        connectedAt: null,
         lastMailAt: null,
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
@@ -163,6 +171,7 @@ describe("domain routes", () => {
       verificationTokenHash: "private-hash",
       shared: false,
       hasForwardingKey: false,
+      connectedAt: null,
       lastMailAt: null,
       verifiedAt: null,
       createdAt: now,
@@ -197,6 +206,7 @@ describe("domain routes", () => {
       verificationTokenHash: null,
       shared: false,
       hasForwardingKey: false,
+      connectedAt: null,
       lastMailAt: null,
       verifiedAt: now,
       createdAt: now,

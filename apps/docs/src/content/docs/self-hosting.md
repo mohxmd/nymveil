@@ -201,14 +201,29 @@ become the operator.
 
 ## 4. Route email to Nymveil
 
-1. In the dashboard, open **Settings → Domains**, add your domain, and publish
-   the TXT record it shows (`_nymveil-challenge.<domain>`). Verify it.
+> [!WARNING]
+> Use a domain that doesn't receive mail yet. All its mail will go to Nymveil, except to addresses
+> that have an Email Routing rule of their own.
+
+In the dashboard, open **Settings → Domains**, add your domain, and press **Connect with
+Cloudflare**. Nymveil verifies the domain, turns on Email Routing, and points the catch-all rule at
+itself.
+
+It asks for a Cloudflare API token with two permissions, **Zone Settings: Edit** and **Email Routing
+Rules: Edit**. Give the token access to that one domain only. Nymveil uses it once and doesn't store
+it, so delete it afterwards. **Zone Settings** also covers settings that have nothing to do with email.
+
+Then create an identity, add a destination, and send it a test message.
+
+### By hand
+
+1. In the dashboard, publish the TXT record shown for your domain
+   (`_nymveil-challenge.<domain>`), and press **Verify**.
 2. In Cloudflare, enable Email Routing for the domain and accept the DNS
    records it adds.
 3. Create a routing rule (or catch-all) that sends mail to the `server` Worker.
-4. Create an identity, add a destination, and send it a test message.
 
-This works for domains in the Cloudflare account that runs Nymveil. For a domain in another account,
+Both ways work for domains in the Cloudflare account that runs Nymveil. For a domain in another account,
 such as a friend's, its owner [connects it with the forwarder](/docs/domains#connect-its-mail).
 
 ## 5. Optional: offer a shared domain

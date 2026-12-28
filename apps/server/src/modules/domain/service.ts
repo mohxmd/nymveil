@@ -18,10 +18,12 @@ import {
 } from "@nymveil/core";
 import { domain, identity, type Database } from "@nymveil/db";
 
+import type { ExistingRule, MailRouting } from "./cloudflare";
 import { generateDomainToken, hashDomainToken, verifyDomainToken } from "./tokens";
 
 export interface DomainServiceOptions {
   resolveTxt: TxtResolver;
+  routeMail: MailRouting;
   messageBucket: MessageObjectBucket;
   now?: () => Date;
   generateToken?: () => string;
@@ -31,6 +33,7 @@ export interface DomainServiceOptions {
 export type ListedDomain = DomainRecord & {
   shared: boolean;
   hasForwardingKey: boolean;
+  connectedAt: Date | null;
   /** When mail for any address on the domain last arrived, to within a few minutes. */
   lastMailAt: Date | null;
 };
@@ -186,6 +189,34 @@ export function createDomainService(db: Database, options: DomainServiceOptions)
           updatedAt: current,
         }),
       );
+    },
+
+    /**
+     * Verifies the domain and routes its mail here with the owner's Cloudflare token. Changes
+     * nothing and returns the rule that would be replaced, unless `replaceRule` allows it.
+     */
+    async connect(
+      userId: string,
+      domainId: string,
+      request: { token: string; replaceRule: boolean },
+    ): Promise<ExistingRule | null> {
+      const record = await getOwnedDomain(userId, domainId);
+      if (record.status === "revoked") {
+        throw new NymveilError("invalid_state", "A revoked domain cannot be connected.");
+      }
+
+      const existing = await options.routeMail({ ...request, hostname: record.hostname });
+      if (existing) return existing;
+
+      const current = now();
+      await updateOwned(record, {
+        status: "verified",
+        verificationTokenHash: null,
+        verifiedAt: record.verifiedAt ?? current,
+        connectedAt: current,
+        updatedAt: current,
+      });
+      return null;
     },
 
     /** Deletes the domain with its addresses, torched ones included, and all their mail. */

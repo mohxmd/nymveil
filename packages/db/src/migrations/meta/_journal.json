@@ -162,6 +162,13 @@
       "when": 1798429751103,
       "tag": "0022_operator",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1798430399919,
+      "tag": "0023_domain_connected",
+      "breakpoints": true
     }
   ]
 }

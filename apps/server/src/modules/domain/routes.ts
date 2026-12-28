@@ -54,6 +54,19 @@ export const verifyDomainRoute = createRoute({
   },
 });
 
+export const connectDomainRoute = createRoute({
+  method: "post",
+  path: "/{domainId}/cloudflare",
+  tags: ["Domains"],
+  summary: "Verify a domain and receive its mail, with a Cloudflare token",
+  description: "For a domain in the Cloudflare account that runs Nymveil.",
+  request: { params: DomainModel.idParam, body: jsonBody(DomainModel.connectBody) },
+  responses: {
+    200: jsonContent(DomainModel.connectResponse, "Connected, or the rule that is in the way"),
+    ...errorResponses(400, 401, 403, 404, 409, 503),
+  },
+});
+
 export const deleteDomainRoute = createRoute({
   method: "delete",
   path: "/{domainId}",

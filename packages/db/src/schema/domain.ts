@@ -22,6 +22,8 @@ export const domain = sqliteTable(
     verifiedAt: integer({ mode: "timestamp_ms" }),
     // Lets a Worker in the owner's Cloudflare account deliver this domain's mail.
     forwardingKeyHash: text(),
+    // When Nymveil set up the domain's Email Routing itself.
+    connectedAt: integer({ mode: "timestamp_ms" }),
     lastMailAt: integer({ mode: "timestamp_ms" }),
     ...timestamps(),
   },

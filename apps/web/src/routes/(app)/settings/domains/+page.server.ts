@@ -5,7 +5,7 @@ import { zod4 } from "sveltekit-superforms/adapters";
 import { ApiRequestError, createApiClient, pathParams, unwrap } from "#lib/server/api/client.ts";
 
 import type { Actions, PageServerLoad } from "./$types";
-import { domainSchema } from "./schema";
+import { connectSchema, domainSchema } from "./schema";
 
 async function readDomainParam(request: Request) {
   const domainId = (await request.formData()).get("domainId");
@@ -41,6 +41,23 @@ export const actions: Actions = {
         createApiClient(event).domains[":domainId"]["verification-token"].$post({ param }),
       );
       return { record: { domainId: domain.id, ...verification } };
+    } catch (cause) {
+      if (!(cause instanceof ApiRequestError)) throw cause;
+      return fail(cause.status, { message: cause.message });
+    }
+  },
+
+  connect: async (event) => {
+    const data = Object.fromEntries(await event.request.formData());
+    const { domainId, ...json } = connectSchema.parse(data);
+
+    try {
+      return await unwrap(
+        createApiClient(event).domains[":domainId"].cloudflare.$post({
+          param: pathParams({ domainId }),
+          json,
+        }),
+      );
     } catch (cause) {
       if (!(cause instanceof ApiRequestError)) throw cause;
       return fail(cause.status, { message: cause.message });

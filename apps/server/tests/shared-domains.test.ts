@@ -40,6 +40,7 @@ async function createContext(maxInboundPerDay: number | null = null) {
       generateLocalPart: () => `local${index++}`,
     }),
     domains: createDomainService(db, {
+      routeMail: async () => null,
       ...options,
       messageBucket: { delete: async () => {} },
       resolveTxt: async () => [],

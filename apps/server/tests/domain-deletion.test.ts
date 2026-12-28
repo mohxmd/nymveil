@@ -26,6 +26,7 @@ async function createContext() {
   const deletedKeys: string[] = [];
   let bucketFails = false;
   const domains = createDomainService(db, {
+    routeMail: async () => null,
     resolveTxt: async () => [],
     messageBucket: {
       delete: async (keys) => {
