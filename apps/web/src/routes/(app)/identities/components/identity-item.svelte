@@ -2,9 +2,9 @@
   import SettingsIcon from "@lucide/svelte/icons/settings-2";
 
   import type { Identity } from "#lib/api/types.ts";
-  import CopyButton from "#lib/components/copy-button.svelte";
   import { Badge } from "@nymveil/ui/badge";
   import { Button } from "@nymveil/ui/button";
+  import { CopyButton } from "@nymveil/ui/copy-button";
   import { relativeTime } from "#lib/relative-time.ts";
 
   import TorchDialog from "./torch-dialog.svelte";

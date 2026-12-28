@@ -26,14 +26,15 @@ const classRules: ClassRule[] = [
     message: fixedColor,
   },
   { pattern: utility("transition-all"), message: "Name the properties that change." },
-  { pattern: utility("ring-3"), message: "Use ring-2." },
+  { pattern: utility("ring-(?:3|\\[3px\\])"), message: "Use ring-2." },
   { pattern: utility("ring-ring/50"), message: "Use ring-ring/60." },
   { pattern: utility("ring-foreground/10"), message: "Use border border-border/60." },
+  { pattern: utility("shadow-md"), message: "Menus have a border instead of a shadow." },
   { pattern: utility("rounded-4xl"), message: "Use rounded-full." },
   { pattern: utility("bg-input/30"), message: "Use bg-secondary." },
   { pattern: utility("text-secondary-foreground"), message: "Use text-foreground." },
   {
-    pattern: utility("(?:hover|focus):bg-(?:muted|accent)"),
+    pattern: utility("(?:hover|focus|data-highlighted):bg-(?:muted|accent)"),
     message: "Use bg-interactive-hover.",
   },
 ];

@@ -4,10 +4,10 @@
   import { enhance, type SubmitFunction } from "$app/forms";
   import { refreshAll } from "$app/navigation";
   import type { Domain } from "#lib/api/types.ts";
-  import CopyButton from "#lib/components/copy-button.svelte";
   import SecretDialog from "#lib/components/secret-dialog.svelte";
   import * as AlertDialog from "@nymveil/ui/alert-dialog";
   import { Button, buttonVariants } from "@nymveil/ui/button";
+  import { CopyButton } from "@nymveil/ui/copy-button";
 
   let { domain, origin }: { domain: Domain; origin: string } = $props();
 

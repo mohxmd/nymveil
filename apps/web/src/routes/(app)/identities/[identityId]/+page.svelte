@@ -1,12 +1,12 @@
 <script lang="ts">
   import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
 
-  import CopyButton from "#lib/components/copy-button.svelte";
   import ProviderIcon from "#lib/components/provider-icon.svelte";
   import SubmitSwitch from "#lib/components/submit-switch.svelte";
   import * as Alert from "@nymveil/ui/alert";
   import { Button } from "@nymveil/ui/button";
   import * as Card from "@nymveil/ui/card";
+  import { CopyButton } from "@nymveil/ui/copy-button";
 
   import type { PageProps } from "./$types";
 

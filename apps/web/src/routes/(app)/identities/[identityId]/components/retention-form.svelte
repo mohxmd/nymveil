@@ -7,7 +7,7 @@
   import * as Alert from "@nymveil/ui/alert";
   import * as Card from "@nymveil/ui/card";
   import * as Form from "@nymveil/ui/form";
-  import * as NativeSelect from "@nymveil/ui/native-select";
+  import * as Select from "@nymveil/ui/select";
 
   import { retentionSchema, retentions } from "../../schema";
 
@@ -54,11 +54,12 @@
         <Form.Control>
           {#snippet children({ props })}
             <Form.Label>Delete messages after</Form.Label>
-            <NativeSelect.Root {...props} class="w-full" bind:value={$fields.hours}>
-              {#each options as { hours, label } (hours)}
-                <NativeSelect.Option value={hours}>{label}</NativeSelect.Option>
-              {/each}
-            </NativeSelect.Root>
+            <Select.Simple
+              {...props}
+              class="w-full"
+              items={options.map(({ hours, label }) => ({ value: String(hours), label }))}
+              bind:value={() => String($fields.hours), (hours) => ($fields.hours = Number(hours))}
+            />
           {/snippet}
         </Form.Control>
         <Form.FieldErrors />

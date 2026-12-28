@@ -28,20 +28,20 @@ mail, identities, or the API, stays in the app.
 ## Adding a component
 
 1. From `packages/ui`, run `bun x shadcn-svelte add <name>`. If it asks to
-   overwrite a component that is already here, say no: that removes its styling.
+   overwrite a component that is already here, say no: that removes its styling. It also
+   replaces `catalog:` versions in `package.json`: put those back and run `bun install`.
 2. Replace the stock styles using the table below.
 3. Check it in light and dark, with the keyboard, and at phone width.
-
 4. Add an example in `apps/docs/src/components/showcase/examples` and list it in
    `apps/docs/src/lib/showcase.ts`. It then appears on the website at `/ui`, with its
    code. `bun run test` fails if a component has neither an example nor a reason.
 
-Add what most projects need, such as tabs or a progress bar, even if Nymveil doesn't
+Add what most projects need, such as an accordion or a progress bar, even if Nymveil doesn't
 use it yet.
 
 `bun run check` fails on fixed colors, on the stock styles below that are always wrong,
 and on apps that build their own controls. For a real exception, give the reason on the
-line above: `<!-- ui-ignore: the kit has no tabs yet -->`. Where a component can't run,
+line above: `<!-- ui-ignore: the payment provider needs its own button -->`. Where a component can't run,
 as in an Astro page, style a plain `<button>` with `buttonVariants()`.
 
 | Stock shadcn                                   | Use instead                                       |
@@ -53,7 +53,7 @@ as in an Astro page, style a plain `<button>` with `buttonVariants()`.
 | `focus-visible:ring-3 ring-ring/50`            | `focus-visible:ring-2 focus-visible:ring-ring/60` |
 | `aria-invalid:ring-3 ring-destructive/20`      | `aria-invalid:ring-2 ring-destructive/60`         |
 | `transition-all`                               | `transition-colors`, or name the properties       |
-| `hover:bg-muted`, `focus:bg-accent`            | `bg-interactive-hover` for the same state         |
+| `hover:bg-muted`, `data-highlighted:bg-accent` | `bg-interactive-hover` for the same state         |
 | `text-secondary-foreground`                    | `text-foreground`                                 |
 | `bg-black/10` with a backdrop blur             | `bg-overlay`, no blur                             |
 | `shadow-md` on a menu                          | no shadow, only the border                        |
@@ -67,7 +67,9 @@ as in an Astro page, style a plain `<button>` with `buttonVariants()`.
 | Label                      | `text-xs font-medium`                                    |
 | Field hint and error       | `text-[11px]`                                            |
 | Dialog                     | `max-w-md`, `px-5` sides, `text-xs` title and text       |
-| Menu row                   | `min-h-8 px-2.5 text-[13px]`                             |
+| Menu or select row         | `min-h-8 px-2.5 text-[13px]`                             |
+| Tab, segmented item        | `h-6 px-3 text-xs`, in a list with `p-1`                 |
+| Popover                    | `w-72 p-4`, `text-xs` description                        |
 | Badge, tooltip             | `text-xs`; a `sm` badge is `text-[10px]`                 |
 
 A button beside an input is `size="sm"` with `class="h-9 md:h-8"`, so the two line up
@@ -106,6 +108,9 @@ faint on a tint, so use the `Badge` variants, which darken it.
   Set `loading` while a form submits.
 - **Inputs, selects, and text areas** stay at `text-base` on phones: iOS zooms in on
   anything smaller.
+- **Selects:** `Select.Simple` for a plain list; build it from the parts for icons or groups.
+  Values are strings. Use `NativeSelect` for very long lists, such as countries, or where
+  a page must work without JavaScript. Both show `chevrons-up-down`.
 - **Badges** show status: `success` for verified or delivered, `warning` for
   waiting on someone, `destructive` for failed or ended, `outline` for plain facts.
 - **Status dots** go beside text that says the same thing, never alone. Use `pulse`
@@ -114,6 +119,9 @@ faint on a tint, so use the `Badge` variants, which darken it.
   when going down is good, such as for errors.
 - **Segmented controls** switch between views of one list with `Root` and `Item`, which are
   links, so each view has its own URL. For a value, use `Picker` and `Option`.
+- **Tabs** switch between panels on one page. If each view should have its own URL, use a
+  segmented control. The `line` variant is for the top of a large area.
+- **Copy buttons** confirm with a toast, so the app needs a `Toaster` in its layout.
 - **Checkboxes and switches** take a `label` and a `description`. Use those instead of
   building the row yourself.
 - **Empty states** use the `icon` media when there is nothing yet, and `error` when

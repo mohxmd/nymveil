@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { VerificationRecord } from "#lib/api/types.ts";
-  import CopyButton from "#lib/components/copy-button.svelte";
+  import { CopyButton } from "@nymveil/ui/copy-button";
 
   let { record }: { record: VerificationRecord } = $props();
 

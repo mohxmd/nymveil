@@ -1,9 +1,9 @@
 <script lang="ts">
   import KeyIcon from "@lucide/svelte/icons/key-round";
 
-  import CopyButton from "#lib/components/copy-button.svelte";
   import SecretDialog from "#lib/components/secret-dialog.svelte";
   import * as Card from "@nymveil/ui/card";
+  import { CopyButton } from "@nymveil/ui/copy-button";
   import * as Empty from "@nymveil/ui/empty";
 
   import type { PageProps } from "./$types";

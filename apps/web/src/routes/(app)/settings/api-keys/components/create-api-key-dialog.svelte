@@ -9,7 +9,7 @@
   import * as Dialog from "@nymveil/ui/dialog";
   import * as Form from "@nymveil/ui/form";
   import { Input } from "@nymveil/ui/input";
-  import * as NativeSelect from "@nymveil/ui/native-select";
+  import * as Select from "@nymveil/ui/select";
 
   import { apiKeySchema, lifetimes, scopes } from "../schema";
 
@@ -72,11 +72,7 @@
         <Form.Control>
           {#snippet children({ props })}
             <Form.Label>Access</Form.Label>
-            <NativeSelect.Root {...props} class="w-full" bind:value={$fields.scope}>
-              {#each scopes as { value, label } (value)}
-                <NativeSelect.Option {value}>{label}</NativeSelect.Option>
-              {/each}
-            </NativeSelect.Root>
+            <Select.Simple {...props} class="w-full" items={scopes} bind:value={$fields.scope} />
           {/snippet}
         </Form.Control>
         <Form.Description>
@@ -88,11 +84,7 @@
         <Form.Control>
           {#snippet children({ props })}
             <Form.Label>Expires</Form.Label>
-            <NativeSelect.Root {...props} class="w-full" bind:value={$fields.lifetime}>
-              {#each lifetimes as { value, label } (value)}
-                <NativeSelect.Option {value}>{label}</NativeSelect.Option>
-              {/each}
-            </NativeSelect.Root>
+            <Select.Simple {...props} class="w-full" items={lifetimes} bind:value={$fields.lifetime} />
           {/snippet}
         </Form.Control>
       </Form.Field>

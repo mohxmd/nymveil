@@ -1,8 +1,8 @@
 <script lang="ts">
   import PlugIcon from "@lucide/svelte/icons/plug";
 
-  import CopyButton from "#lib/components/copy-button.svelte";
   import * as Card from "@nymveil/ui/card";
+  import { CopyButton } from "@nymveil/ui/copy-button";
   import * as Empty from "@nymveil/ui/empty";
 
   import type { PageProps } from "./$types";

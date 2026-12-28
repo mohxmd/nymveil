@@ -34,6 +34,8 @@ describe("colors", () => {
 test("rejects stock shadcn styles", () => {
   const stock = "aria-invalid:ring-3 transition-all focus-visible:ring-ring/50 hover:bg-muted";
   expect(inKit(`class="${stock}"`)).toHaveLength(4);
+  const menu = "ring-[3px] shadow-md data-highlighted:bg-accent";
+  expect(inKit(`class="${menu}"`)).toHaveLength(3);
   expect(inKit('class="ring-2 ring-ring/60 transition-colors bg-muted"')).toEqual([]);
 });
 

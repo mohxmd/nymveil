@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
 
-  import CopyButton from "#lib/components/copy-button.svelte";
   import { Button } from "@nymveil/ui/button";
+  import { CopyButton } from "@nymveil/ui/copy-button";
   import * as Dialog from "@nymveil/ui/dialog";
 
   let {

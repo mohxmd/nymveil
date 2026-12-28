@@ -1,8 +1,8 @@
 <script lang="ts">
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
 
-  import CopyButton from "#lib/components/copy-button.svelte";
   import { Button } from "@nymveil/ui/button";
+  import { CopyButton } from "@nymveil/ui/copy-button";
 
   let { code, link }: { code: string | null; link: string | undefined } = $props();
 

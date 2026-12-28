@@ -10,7 +10,7 @@
   import * as Dialog from "@nymveil/ui/dialog";
   import * as Form from "@nymveil/ui/form";
   import { Input } from "@nymveil/ui/input";
-  import * as NativeSelect from "@nymveil/ui/native-select";
+  import * as Select from "@nymveil/ui/select";
 
   import { createDestinationSchema, providers } from "../schema";
   import IncludeCodeField from "./include-code-field.svelte";
@@ -63,16 +63,13 @@
           <Form.Control>
             {#snippet children({ props })}
               <Form.Label>Type</Form.Label>
-              <NativeSelect.Root
+              <Select.Simple
                 {...props}
                 class="w-full"
+                items={providers}
                 bind:value={$fields.provider}
-                onchange={() => errors.clear()}
-              >
-                {#each providers as { value, label } (value)}
-                  <NativeSelect.Option {value}>{label}</NativeSelect.Option>
-                {/each}
-              </NativeSelect.Root>
+                onValueChange={() => errors.clear()}
+              />
             {/snippet}
           </Form.Control>
         </Form.Field>
