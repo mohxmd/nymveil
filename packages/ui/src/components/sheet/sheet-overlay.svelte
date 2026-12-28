@@ -12,6 +12,6 @@
 <SheetPrimitive.Overlay
 	bind:ref
 	data-slot="sheet-overlay"
-	class={cn("bg-black/40 fixed inset-0 z-50", className)}
+	class={cn("bg-overlay fixed inset-0 z-50", className)}
 	{...restProps}
 />

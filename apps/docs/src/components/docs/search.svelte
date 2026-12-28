@@ -21,6 +21,7 @@
 
 <svelte:window {onkeydown} />
 
+<!-- ui-ignore: looks like a search box, not a button -->
 <button
   type="button"
   onclick={show}

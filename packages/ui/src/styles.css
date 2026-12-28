@@ -29,6 +29,7 @@
   --warning: #ca8a04;
   --interactive-hover: #e4e5ea;
   --interactive-active: #d5d6de;
+  --overlay: rgb(0 0 0 / 40%);
   --border: #d1d3dc;
   --input: #e4e5ea;
   --ring: #453c7c;
@@ -105,6 +106,7 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-overlay: var(--overlay);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);

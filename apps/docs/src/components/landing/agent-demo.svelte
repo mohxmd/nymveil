@@ -52,6 +52,7 @@
     aria-label="Demo steps"
   >
     {#each steps as title, index (title)}
+      <!-- ui-ignore: the kit has no tabs yet -->
       <button
         type="button"
         aria-current={step === index ? "step" : undefined}

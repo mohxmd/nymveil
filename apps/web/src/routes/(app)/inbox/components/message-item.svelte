@@ -21,7 +21,7 @@
   <a
     href={inboxHref(page.url, message.id)}
     aria-current={page.params.messageId === message.id ? "page" : undefined}
-    class="relative flex gap-3 py-3 pr-4 pl-5 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset aria-[current=page]:bg-muted"
+    class="relative flex gap-3 py-3 pr-4 pl-5 outline-none hover:bg-interactive-hover/50 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset aria-[current=page]:bg-muted"
   >
     {#if unread}
       <StatusDot color="primary" class="absolute top-6 left-2" />

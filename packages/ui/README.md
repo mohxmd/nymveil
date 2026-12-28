@@ -34,6 +34,11 @@ mail, identities, or the API, stays in the app.
 
 Delete components nothing uses. Adding one back takes a single command.
 
+`bun run check` fails on fixed colors, on the stock styles below that are always wrong,
+and on apps that build their own controls. For a real exception, give the reason on the
+line above: `<!-- ui-ignore: the kit has no tabs yet -->`. Where a component can't run,
+as in an Astro page, style a plain `<button>` with `buttonVariants()`.
+
 | Stock shadcn                                   | Use instead                                       |
 | ---------------------------------------------- | ------------------------------------------------- |
 | `rounded-lg` on a control                      | `rounded-md`                                      |
@@ -41,9 +46,11 @@ Delete components nothing uses. Adding one back takes a single command.
 | `ring-1 ring-foreground/10` on a surface       | `border border-border/60`                         |
 | `border-input bg-transparent dark:bg-input/30` | `border-transparent bg-secondary`                 |
 | `focus-visible:ring-3 ring-ring/50`            | `focus-visible:ring-2 focus-visible:ring-ring/60` |
+| `aria-invalid:ring-3`                          | `aria-invalid:ring-2`                             |
+| `transition-all`                               | `transition-colors`, or name the properties       |
 | `hover:bg-muted`, `focus:bg-accent`            | `bg-interactive-hover` for the same state         |
 | `text-secondary-foreground`                    | `text-foreground`                                 |
-| `bg-black/10` with a backdrop blur             | `bg-black/40`, no blur                            |
+| `bg-black/10` with a backdrop blur             | `bg-overlay`, no blur                             |
 
 ## Sizes
 
@@ -73,6 +80,7 @@ Use token classes, never fixed colors.
 | `interactive-hover`, `interactive-active` | Hover and press on anything clickable        |
 | `success`, `warning`, `destructive`       | Status and danger, never decoration          |
 | `ring`                                    | Keyboard focus                               |
+| `overlay`                                 | The shade behind dialogs                     |
 
 To add a token, define it in `:root` and `.dark`, and map it in `@theme inline`.
 

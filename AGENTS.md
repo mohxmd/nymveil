@@ -7,7 +7,7 @@ them in the same change.
 ## Commands
 
 ```bash
-bun run check   # format check, lint, type checks: must pass
+bun run check   # format check, lint, UI rules, type checks: must pass
 bun run test    # all tests: must pass
 bun run format  # fix formatting
 ```

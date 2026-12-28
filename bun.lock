@@ -225,6 +225,7 @@
       "devDependencies": {
         "@nymveil/config": "workspace:*",
         "@sveltejs/kit": "catalog:",
+        "@types/bun": "^1.4.0",
         "mode-watcher": "catalog:",
         "svelte": "catalog:",
         "svelte-check": "catalog:",

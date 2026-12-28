@@ -4,7 +4,7 @@
   "compilerOptions": {
     "noEmit": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["svelte"],
+    "types": ["svelte", "bun"],
     // The shadcn-svelte CLI reads these. The code resolves through "imports" in package.json.
     "paths": {
       "#components": ["./src/components"],
@@ -16,5 +16,5 @@
       "#utils.js": ["./src/utils.ts"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "scripts"]
 }
