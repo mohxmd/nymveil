@@ -1,0 +1,94 @@
+/* Backgrounds and marks to put on any element. The README says when to use each. */
+
+@theme {
+  --animate-glitch: glitch 0.6s ease-in-out;
+  --animate-dot-loader: dot-loader 1.4s ease-in-out infinite both;
+
+  @keyframes glitch {
+    15%,
+    45% {
+      opacity: 0;
+    }
+    30%,
+    60% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dot-loader {
+    0%,
+    100% {
+      opacity: 0.15;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+}
+
+/* Diagonal lines. Add a color with any token: `hatched hatched-warning`. */
+@utility hatched {
+  --strength: 10%;
+  background-image: repeating-linear-gradient(
+    -50deg,
+    color-mix(in srgb, var(--hatched-color, var(--foreground)) var(--strength), transparent) 0 1px,
+    transparent 1px 5px
+  );
+
+  @variant dark {
+    --strength: 8%;
+  }
+}
+
+@utility hatched-* {
+  --hatched-color: --value(--color-*);
+}
+
+/* Keeps a colored area from recoloring the lines of a card or dialog inside it. */
+@property --hatched-color {
+  syntax: "*";
+  inherits: false;
+}
+
+@utility dotted {
+  --strength: 9%;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) var(--strength), transparent) 1px,
+    transparent 1px
+  );
+  background-size: 8px 8px;
+
+  @variant dark {
+    --strength: 4%;
+  }
+}
+
+/* Set `--grid-size` for larger or smaller squares. */
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: var(--grid-size, 30px) var(--grid-size, 30px);
+}
+
+@utility corner-marks {
+  position: relative;
+
+  &::after {
+    --size: 0.5rem;
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 2px solid var(--foreground);
+    mask: conic-gradient(at var(--size) var(--size), transparent 75%, black 0) 0 0 /
+      calc(100% - var(--size)) calc(100% - var(--size));
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover::after {
+      animation: var(--animate-glitch);
+    }
+  }
+}

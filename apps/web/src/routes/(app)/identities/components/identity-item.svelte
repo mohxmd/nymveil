@@ -12,7 +12,7 @@
   let { identity }: { identity: Identity } = $props();
 </script>
 
-<li class="flex items-center gap-3 px-4 py-3">
+<li class="flex items-center gap-3 px-5 py-3">
   <div class="grid min-w-0 flex-1 gap-1">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span class="min-w-0 text-sm font-medium break-words">{identity.label}</span>

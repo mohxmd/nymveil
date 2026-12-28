@@ -15,7 +15,7 @@
 	data-slot="card-title"
 	role="heading"
 	aria-level="2"
-	class={cn("text-sm font-semibold", className)}
+	class={cn("text-sm font-semibold text-foreground", className)}
 	{...restProps}
 >
 	{@render children?.()}

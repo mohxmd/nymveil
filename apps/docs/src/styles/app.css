@@ -2,51 +2,8 @@
 @import "@nymveil/ui/styles.css";
 @plugin "@tailwindcss/typography";
 
-@theme {
-  --animate-glitch: glitch 0.6s ease-in-out;
-
-  @keyframes glitch {
-    15%,
-    45% {
-      opacity: 0;
-    }
-    30%,
-    60% {
-      opacity: 1;
-    }
-  }
-}
-
 @utility page-width {
   @apply mx-auto w-full max-w-400 px-4 sm:px-14 lg:px-20;
-}
-
-@utility corner-marks {
-  position: relative;
-
-  &::after {
-    --size: 0.5rem;
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border: 2px solid var(--foreground);
-    mask: conic-gradient(at var(--size) var(--size), transparent 75%, black 0) 0 0 /
-      calc(100% - var(--size)) calc(100% - var(--size));
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    &:hover::after {
-      animation: var(--animate-glitch);
-    }
-  }
-}
-
-@utility grid-lines {
-  background-image:
-    linear-gradient(to right, var(--border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  background-size: var(--grid-size, 30px) var(--grid-size, 30px);
 }
 
 @utility hero-glow {

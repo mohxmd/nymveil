@@ -8,7 +8,7 @@
   let sending = $state(false);
 </script>
 
-<Card.Content class="flex items-center gap-3 px-4 py-3">
+<Card.Content class="flex items-center gap-3 py-3">
   <div class="grid min-w-0 flex-1 gap-0.5">
     <span class="text-sm font-medium">Confirm your email</span>
     <span class="text-xs text-muted-foreground">Open the link you get to show the address is yours.</span>

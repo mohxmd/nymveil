@@ -87,4 +87,4 @@ opening a pull request, and report security issues privately as described in
 ## License
 
 Nymveil is licensed under the [GNU AGPL v3](./LICENSE). The
-`@nymveil/notifications` package is MIT licensed.
+`@nymveil/notifications` and `@nymveil/ui` packages are MIT licensed.

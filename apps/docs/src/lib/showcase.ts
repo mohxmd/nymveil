@@ -1,5 +1,5 @@
 export interface ShowcaseItem {
-  /** File name in `components/showcase/examples`. For a component, also its folder in the kit. */
+  /** File name in `components/showcase/examples`, and what the kit calls it. */
   name: string;
   description: string;
 }
@@ -18,9 +18,21 @@ export const showcaseSections: ShowcaseSection[] = [
         description:
           "Every component uses these names, so a project changes its look in one place.",
       },
+    ],
+  },
+  {
+    title: "Effects",
+    items: [
       {
         name: "hatched",
         description: "Diagonal lines for footers and short notices, in any theme color.",
+      },
+      { name: "dotted", description: "Dots behind a chart, an icon, or a big number." },
+      { name: "grid-lines", description: "Squares behind the top of a page. Fade the edges out." },
+      { name: "corner-marks", description: "Marks the corners of one special box. Hover over it." },
+      {
+        name: "dot-loader",
+        description: "Shows that an AI is thinking. For anything else, use a spinner.",
       },
     ],
   },
@@ -56,7 +68,7 @@ export const showcaseSections: ShowcaseSection[] = [
   {
     title: "Content",
     items: [
-      { name: "card", description: "A grey frame around one or more panels." },
+      { name: "card", description: "A box with a header, content, and a footer for its button." },
       { name: "alert", description: "A message that stays on the page." },
       { name: "badge", description: "The status of one thing." },
       { name: "status-dot", description: "A colored dot beside text that says the same." },

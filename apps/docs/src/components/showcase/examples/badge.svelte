@@ -9,4 +9,5 @@
   <Badge variant="success">Verified</Badge>
   <Badge variant="warning">Waiting</Badge>
   <Badge variant="destructive">Failed</Badge>
+  <Badge variant="muted" size="sm">Small</Badge>
 </div>

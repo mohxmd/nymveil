@@ -11,7 +11,7 @@
   let { device }: { device: PageData["devices"][number] } = $props();
 </script>
 
-<li class="flex items-center gap-3 px-4 py-3">
+<li class="flex items-center gap-3 px-5 py-3">
   <div class="grid min-w-0 flex-1 gap-0.5">
     <span class="text-sm font-medium">{device.name}</span>
     <span class="text-xs text-muted-foreground">Signed in {relativeTime(device.signedInAt)}</span>

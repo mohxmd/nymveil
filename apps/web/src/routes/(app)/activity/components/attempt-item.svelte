@@ -10,7 +10,7 @@
   let { attempt }: { attempt: PageData["attempts"][number] } = $props();
 </script>
 
-<li class="flex items-start gap-3 px-4 py-3">
+<li class="flex items-start gap-3 px-5 py-3">
   <ProviderIcon provider={attempt.provider} />
   <div class="grid min-w-0 flex-1 gap-0.5">
     <span class="text-sm font-medium break-words">{attempt.destinationLabel}</span>

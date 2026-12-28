@@ -11,7 +11,7 @@
 <li>
   <a
     href={`/sent/${message.id}`}
-    class="grid grid-cols-1 gap-0.5 px-4 py-3 text-sm outline-none hover:bg-interactive-hover/50 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset"
+    class="grid grid-cols-1 gap-0.5 px-5 py-3 text-sm outline-none hover:bg-interactive-hover/50 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset"
   >
     <div class="flex items-center gap-3">
       <span class="min-w-0 flex-1 truncate font-medium">{message.to.join(", ")}</span>

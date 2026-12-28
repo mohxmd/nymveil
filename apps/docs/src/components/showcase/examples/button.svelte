@@ -16,6 +16,7 @@
     <Button variant="outline">Outline</Button>
     <Button variant="ghost">Ghost</Button>
     <Button variant="destructive">Delete</Button>
+    <Button variant="outline" tone="destructive">Remove</Button>
     <Button variant="link">Link</Button>
     <Button disabled>Disabled</Button>
   </div>

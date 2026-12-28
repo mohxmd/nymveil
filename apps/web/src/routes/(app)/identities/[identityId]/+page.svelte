@@ -54,16 +54,18 @@
         </Card.Action>
       </Card.Header>
       {#if !receiving}
-        <Alert.Root variant="destructive">
-          <Alert.Description>
-            Every destination is off, so mail to this address is discarded.
-          </Alert.Description>
-        </Alert.Root>
+        <Card.Content>
+          <Alert.Root variant="destructive">
+            <Alert.Description>
+              Every destination is off, so mail to this address is discarded.
+            </Alert.Description>
+          </Alert.Root>
+        </Card.Content>
       {/if}
       <Card.Content class="p-0">
         <ul class="divide-y divide-border/60">
           {#each data.destinations as destination (destination.id)}
-            <li class="flex items-center gap-3 px-4 py-3">
+            <li class="flex items-center gap-3 px-5 py-3">
               <ProviderIcon provider={destination.provider} />
               <div class="grid min-w-0 flex-1 gap-0.5">
                 <span class="text-sm font-medium break-words">{destination.label}</span>

@@ -36,7 +36,7 @@
   let verifying = $state(false);
 </script>
 
-<li class="grid gap-4 px-4 py-3">
+<li class="grid gap-4 px-5 py-3">
   <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
     <span class="min-w-0 text-sm font-medium break-all">{domain.hostname}</span>
     {#if domain.shared}<Badge variant="outline">Shared</Badge>{/if}

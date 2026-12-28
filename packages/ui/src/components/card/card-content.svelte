@@ -13,7 +13,7 @@
 <div
 	bind:this={ref}
 	data-slot="card-content"
-	class={cn("rounded-lg border border-border/60 bg-card p-4", className)}
+	class={cn("px-5 py-4 [[data-slot=card-content]+&]:border-t [[data-slot=card-content]+&]:border-border/60", className)}
 	{...restProps}
 >
 	{@render children?.()}

@@ -24,24 +24,26 @@
   });
 </script>
 
-<li class="flex items-center gap-3 px-4 py-3">
+<li class="flex flex-wrap items-center gap-3 px-5 py-3">
   <ProviderIcon provider={destination.provider} />
-  <div class="grid min-w-0 flex-1 gap-0.5">
+  <div class="grid min-w-0 flex-1 basis-36 gap-0.5">
     <span class="text-sm font-medium break-words">{destination.label}</span>
     <span class="text-xs text-muted-foreground">{description}</span>
   </div>
-  {#if !isInbox}
-    <SendTestButton {destination} />
-    <div class="flex">
-      {#if destination.provider === "webhook"}
-        <NewSecretDialog {destination} {onsecret} />
-      {/if}
-      <EditDestinationDialog {destination} />
-      <DeleteDestinationDialog {destination} />
-    </div>
-  {/if}
-  <SubmitSwitch action="?/toggle" checked={destination.enabled} label={destination.label}>
-    <input type="hidden" name="id" value={destination.id} />
-    <input type="hidden" name="enabled" value={!destination.enabled} />
-  </SubmitSwitch>
+  <div class="ml-auto flex shrink-0 items-center gap-3">
+    {#if !isInbox}
+      <SendTestButton {destination} />
+      <div class="flex">
+        {#if destination.provider === "webhook"}
+          <NewSecretDialog {destination} {onsecret} />
+        {/if}
+        <EditDestinationDialog {destination} />
+        <DeleteDestinationDialog {destination} />
+      </div>
+    {/if}
+    <SubmitSwitch action="?/toggle" checked={destination.enabled} label={destination.label}>
+      <input type="hidden" name="id" value={destination.id} />
+      <input type="hidden" name="enabled" value={!destination.enabled} />
+    </SubmitSwitch>
+  </div>
 </li>

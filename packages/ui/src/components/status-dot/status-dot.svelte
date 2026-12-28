@@ -2,7 +2,7 @@
 	import { tv, type VariantProps } from "tailwind-variants";
 
 	export const statusDotVariants = tv({
-		base: "relative inline-flex size-1.5 shrink-0 rounded-full",
+		base: "relative inline-flex shrink-0 rounded-full",
 		variants: {
 			color: {
 				success: "bg-success",
@@ -10,6 +10,13 @@
 				destructive: "bg-destructive",
 				primary: "bg-primary",
 				muted: "bg-muted-foreground",
+				info: "bg-info",
+			},
+			size: {
+				xs: "size-1",
+				sm: "size-1.5",
+				md: "size-2",
+				lg: "size-2.5",
 			},
 			pulse: {
 				true: "after:absolute after:inset-0 after:animate-ping after:rounded-full after:bg-inherit after:opacity-75 motion-reduce:after:animate-none",
@@ -17,6 +24,7 @@
 		},
 		defaultVariants: {
 			color: "success",
+			size: "sm",
 		},
 	});
 </script>
@@ -28,6 +36,7 @@
 
 	let {
 		color,
+		size,
 		pulse,
 		class: className,
 		...restProps
@@ -39,6 +48,6 @@
 <span
 	aria-hidden="true"
 	data-slot="status-dot"
-	class={cn(statusDotVariants({ color, pulse }), className)}
+	class={cn(statusDotVariants({ color, size, pulse }), className)}
 	{...restProps}
 ></span>
