@@ -12,6 +12,8 @@ export const user = sqliteTable(
     email: text().notNull(),
     emailVerified: integer({ mode: "boolean" }).default(false).notNull(),
     image: text(),
+    /** Runs this Nymveil. At most one account does; the index below makes sure. */
+    isOperator: integer({ mode: "boolean" }).default(false).notNull(),
     /** Set by the operator. Not known to Better Auth, which therefore never returns it. */
     blockedAt: integer({ mode: "timestamp_ms" }),
     /** Set when the account's mail bounces or is reported as spam. Unknown to Better Auth too. */
@@ -25,7 +27,12 @@ export const user = sqliteTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [uniqueIndex("uidx_user_email").on(table.email)],
+  (table) => [
+    uniqueIndex("uidx_user_email").on(table.email),
+    uniqueIndex("uidx_user_operator")
+      .on(table.isOperator)
+      .where(sql`${table.isOperator} = 1`),
+  ],
 );
 
 export const session = sqliteTable(

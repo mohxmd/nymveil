@@ -31,5 +31,7 @@ export const OperatorModel = {
       .openapi({ param: { name: "userId", in: "path" } }),
   }),
   accountListResponse: z.object({ accounts: z.array(account) }),
+  setupStatusResponse: z.object({ needsOperator: z.boolean() }),
+  becomeOperatorBody: z.object({ setupCode: z.string().trim().min(1).max(200) }),
   okResponse: z.object({ ok: z.literal(true) }),
 } as const;

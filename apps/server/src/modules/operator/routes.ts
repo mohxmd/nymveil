@@ -52,3 +52,31 @@ export const resumeSendingRoute = createRoute({
     ...errorResponses(400, 401, 403, 404),
   },
 });
+
+export const setupStatusRoute = createRoute({
+  method: "get",
+  path: "/",
+  tags: ["Operator"],
+  summary: "Whether this Nymveil still needs an operator",
+  responses: {
+    200: jsonContent(OperatorModel.setupStatusResponse, "Whether it does"),
+    ...errorResponses(401, 403),
+  },
+});
+
+export const becomeOperatorRoute = createRoute({
+  method: "post",
+  path: "/",
+  tags: ["Operator"],
+  summary: "Become the operator with the setup code",
+  request: {
+    body: {
+      content: { "application/json": { schema: OperatorModel.becomeOperatorBody } },
+      required: true,
+    },
+  },
+  responses: {
+    200: jsonContent(OperatorModel.okResponse, "You are the operator"),
+    ...errorResponses(400, 401, 403, 409),
+  },
+});

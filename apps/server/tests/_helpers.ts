@@ -36,6 +36,7 @@ export const testSession: AuthSession = {
     name: "Test User",
     email: "test@example.com",
     emailVerified: true,
+    isOperator: false,
     createdAt,
     updatedAt: createdAt,
   },
@@ -66,6 +67,9 @@ export function createTestApp({ session = testSession, ...dependencies }: TestAp
     notifications: {} as AppDependencies["notifications"],
     usage: {} as AppDependencies["usage"],
     operator: {} as AppDependencies["operator"],
+    operatorSetup: {
+      signUpMode: async () => "open",
+    } as unknown as AppDependencies["operatorSetup"],
     auth: createAuthMock(session),
     corsOrigin: webOrigin,
     ...dependencies,

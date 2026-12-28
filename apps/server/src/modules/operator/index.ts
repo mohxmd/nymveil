@@ -3,10 +3,24 @@ import { createRouter } from "#lib/router";
 import { requireOperator } from "./access";
 import * as routes from "./routes";
 import type { OperatorService } from "./service";
+import type { OperatorSetup } from "./setup";
 
-export function createOperatorRouter(service: OperatorService, operatorEmail: string | null) {
+/** For an account that exists already. The first account gives the code when it signs up. */
+export function createSetupRouter(setup: OperatorSetup) {
+  return createRouter()
+    .openapi(routes.setupStatusRoute, async (c) =>
+      c.json({ needsOperator: await setup.needsOperator() }, 200),
+    )
+    .openapi(routes.becomeOperatorRoute, async (c) => {
+      await setup.becomeOperator(c.var.user.id, c.req.valid("json").setupCode);
+      c.get("log")?.set({ operator: { action: "become-operator", userId: c.var.user.id } });
+      return c.json({ ok: true as const }, 200);
+    });
+}
+
+export function createOperatorRouter(service: OperatorService) {
   const router = createRouter();
-  router.use(requireOperator(operatorEmail));
+  router.use(requireOperator);
 
   return router
     .openapi(routes.listAccountsRoute, async (c) => {

@@ -29,6 +29,11 @@ export interface AccountEmails {
   sendVerification(email: AccountEmail): Promise<void>;
 }
 
+/** Carries the setup code of the first account, next to the sign-up form's fields. */
+const SETUP_CODE_HEADER = "x-setup-code";
+
+export type SignUpDecision = "user" | "operator" | "closed" | "wrong_code";
+
 /** The web page that shows how verification went, with `?error=` when it failed. */
 const VERIFIED_PATH = "/email-verified";
 
@@ -44,6 +49,8 @@ export interface AuthConfig {
   /** Providers to offer, with the credentials of their OAuth apps. */
   social?: Partial<Record<SocialProvider, { clientId: string; clientSecret: string }>>;
   mcp: McpConfig;
+  /** Decides who may create an account, and as what. Without it, everyone may. */
+  decideSignUp?: (setupCode: string | null) => Promise<SignUpDecision>;
   /** Secret key of a Cloudflare Turnstile widget. Without it, bots can sign up. */
   turnstileSecretKey?: string;
   /** Without it, password reset and email verification are off. */
@@ -63,6 +70,7 @@ export function createAuth({
   webOrigin,
   social,
   mcp,
+  decideSignUp = async () => "user",
   turnstileSecretKey,
   emails,
   runInBackground,
@@ -70,6 +78,20 @@ export function createAuth({
 }: AuthConfig) {
   if (!secret) {
     throw new Error("Auth secret is required.");
+  }
+
+  async function authorizeSignUp(headers?: Headers | null): Promise<{ isOperator: boolean }> {
+    const decision = await decideSignUp(headers?.get(SETUP_CODE_HEADER) ?? null);
+    if (decision === "closed") {
+      throw new APIError("FORBIDDEN", { code: "SIGN_UP_CLOSED", message: "Sign-up is closed." });
+    }
+    if (decision === "wrong_code") {
+      throw new APIError("FORBIDDEN", {
+        code: "WRONG_SETUP_CODE",
+        message: "The setup code is wrong.",
+      });
+    }
+    return { isOperator: decision === "operator" };
   }
 
   return betterAuth({
@@ -125,6 +147,14 @@ export function createAuth({
     onAPIError: { errorURL: `${webOrigin}/login` },
     account: { updateAccountOnSignIn: false },
     databaseHooks: {
+      user: {
+        create: {
+          // Signing in with a provider for the first time creates an account too.
+          before: async (user, ctx) => ({
+            data: { ...user, ...(await authorizeSignUp(ctx?.headers)) },
+          }),
+        },
+      },
       session: {
         create: {
           // Every way of signing in ends here, after the password or provider was checked, so
@@ -153,6 +183,9 @@ export function createAuth({
       },
     },
     user: {
+      additionalFields: {
+        isOperator: { type: "boolean", required: false, defaultValue: false, input: false },
+      },
       deleteUser: {
         enabled: true,
         beforeDelete: async ({ id }) => beforeDeleteUser?.(id),
@@ -169,6 +202,13 @@ export function createAuth({
           // Allowing an app runs this again within its own request. That is the answer.
           if (!ctx.request?.url || !new URL(ctx.request.url).pathname.endsWith(ctx.path)) return;
           return { context: { query: { ...ctx.query, prompt: "consent" } } };
+        }
+
+        // Checked again when the account is created, but by then Better Auth would have told
+        // whether the address already has one.
+        if (ctx.path === "/sign-up/email") {
+          await authorizeSignUp(ctx.headers);
+          return;
         }
 
         // Someone can sign up with an address that isn't theirs. If a click by its owner were

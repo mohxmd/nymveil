@@ -48,6 +48,12 @@ Never commit `.env` files or put real values in a `.env.schema`.
 the Worker starts. The data stays on your machine; nothing is created in your
 Cloudflare account.
 
+### Accounts
+
+Sign-up is open in development. To become the operator, enter `development-setup` under
+**Settings → Profile**. To see what a new self-hosted copy shows, set `OPEN_SIGNUP=false` in
+`apps/server/.env.local` and start with an empty database.
+
 ### Email
 
 `bun run dev` never delivers mail. Password reset and verification emails are saved as

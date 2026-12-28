@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { currentPassword, name, newPassword } from "#lib/account-fields.ts";
+import { currentPassword, name, newPassword, setupCode } from "#lib/account-fields.ts";
 
 const email = z.email("Enter a valid email.");
 
@@ -14,4 +14,10 @@ export const socialSchema = z.object({ provider: z.enum(["github", "discord"]) }
 
 export const captchaField = "captcha";
 
-export const registerSchema = z.object({ name, email, password: newPassword });
+export const registerSchema = z.object({
+  name,
+  email,
+  password: newPassword,
+  /** Only the first account needs it. */
+  setupCode: setupCode.default(""),
+});

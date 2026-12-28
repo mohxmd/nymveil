@@ -25,6 +25,7 @@ plugin). Values in `.env.local` also apply unless this file overrides them.
 | Variable                     | Description                                           |
 | ---------------------------- | ----------------------------------------------------- |
 | `BETTER_AUTH_SECRET`         | Auth signing secret, at least 32 characters           |
+| `SETUP_CODE`                 | Proves you are the one who deployed; see step 3       |
 | `WEB_DOMAIN`                 | Optional hostname for the dashboard; see step 2       |
 | `CORS_ORIGIN`                | Only without `WEB_DOMAIN`; see step 2                 |
 | `DESTINATION_ENCRYPTION_KEY` | Base64 32-byte key that encrypts provider credentials |
@@ -99,8 +100,8 @@ again. The button appears once both are set.
 
 ### Optional: stop bots from signing up
 
-Anyone who can open the dashboard can create an account. To keep bots out, use Cloudflare
-Turnstile, which most people never notice:
+This matters only when you let other people sign up. To keep bots out, use Cloudflare Turnstile,
+which most people never notice:
 
 1. In Cloudflare, open **Turnstile**, add a widget in **Managed** mode, and enter the
    dashboard's hostname.
@@ -121,16 +122,13 @@ large emails a day can reach about 60 GB.
 
 ### Optional: block accounts
 
-If other people use your Nymveil, set `OPERATOR_ACCOUNT_EMAIL` to the email you sign in with and
-deploy again. **Settings → Accounts** then lists every account, and you can search it for the owner of
-an address.
+If other people use your Nymveil, open **Settings → Accounts**. It lists every account, and you can
+search it for the owner of an address. Only the operator sees this page.
 
 Blocking an account signs it out, stops its API keys and apps, and drops new mail to its
 addresses. The mail it already has is kept until it expires. You can unblock it at any time, but mail
-dropped in the meantime is gone. Someone who is blocked can still sign up again with another email.
-
-Your email must be verified, so nobody else can claim it. Set up verification as below, or sign in
-with GitHub or Discord.
+dropped in the meantime is gone. While sign-up is open, someone who is blocked can sign up again with
+another email.
 
 ### Optional: reply from your addresses
 
@@ -138,8 +136,7 @@ Only you, the operator, can reply for now. Your agents and API keys can't.
 
 1. In Cloudflare, open **Email Service → Email Sending**, onboard the domain your addresses are on,
    and wait until it is active. The domain must be in the account that runs Nymveil.
-2. Set `SENDING_DOMAINS` to the domain (comma-separate several) and `OPERATOR_ACCOUNT_EMAIL` as
-   [above](#optional-block-accounts), and deploy again.
+2. Set `SENDING_DOMAINS` to the domain (comma-separate several) and deploy again.
 
 A **Reply** button appears under messages to addresses on those domains. The reply comes from the
 address, never from your own email, and a copy is kept under **Sent** as long as that address keeps
@@ -185,7 +182,24 @@ Both send email, so they stay off until you set a sending address:
 To send through another provider, add it to
 [`@nymveil/email`](https://github.com/mohxmd/nymveil/blob/main/packages/email/README.md) and use it in `apps/server/src/index.ts`.
 
-## 3. Route email to Nymveil
+## 3. Create your account
+
+Open the dashboard and create your account with the `SETUP_CODE` you set. It becomes the
+**operator**: it can reply from your addresses and manage other accounts. Sign-up then closes, so
+nobody else can use your Nymveil.
+
+If you already had an account before Nymveil asked for a code, enter the code once under
+**Settings → Profile**.
+
+### Optional: let other people sign up
+
+Set `OPEN_SIGNUP` to `true` and deploy again. Anyone who can open the dashboard can then create an
+account, so also read about stopping bots, limiting mail and blocking accounts above.
+
+With open sign-up, the first account is an ordinary one. Enter the code under **Settings → Profile** to
+become the operator.
+
+## 4. Route email to Nymveil
 
 1. In the dashboard, open **Settings → Domains**, add your domain, and publish
    the TXT record it shows (`_nymveil-challenge.<domain>`). Verify it.
@@ -197,13 +211,13 @@ To send through another provider, add it to
 This works for domains in the Cloudflare account that runs Nymveil. For a domain in another account,
 such as a friend's, its owner [connects it with the forwarder](/docs/domains#connect-its-mail).
 
-## 4. Optional: offer a shared domain
+## 5. Optional: offer a shared domain
 
 A shared domain lets every account on your instance create identities without
 setting up DNS. Use a domain of its own, not your main one: shared mail domains
 end up on disposable-email blocklists sooner or later.
 
-1. Add and verify the domain in your own account, as in step 3, and route its
+1. Add and verify the domain in your own account, as in step 4, and route its
    mail to the Worker.
 2. Set `SHARED_MAIL_DOMAINS` to its hostname (comma-separate several) and
    redeploy.

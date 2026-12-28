@@ -28,13 +28,23 @@
     },
   });
   const { form: fields, enhance, message, submitting } = form;
+
+  const settingUp = $derived(data.signUp === "setup");
+  const title = $derived(settingUp ? "Set up your Nymveil" : "Create your account");
 </script>
 
 <svelte:head>
-  <title>Create an account · Nymveil</title>
+  <title>{title} · Nymveil</title>
 </svelte:head>
 
-<h1 class="text-center text-xl font-semibold tracking-tight">Create your account</h1>
+<div class="grid gap-1.5 text-center">
+  <h1 class="text-xl font-semibold tracking-tight">{title}</h1>
+  {#if settingUp}
+    <p class="text-sm text-balance text-muted-foreground">
+      The first account runs this Nymveil. After that, sign-up closes.
+    </p>
+  {/if}
+</div>
 
 <form method="POST" class="grid gap-4" {@attach fromAction(enhance)}>
   {#if $message}
@@ -87,6 +97,24 @@
     <Form.FieldErrors />
   </Form.Field>
 
+  {#if settingUp}
+    <Form.Field {form} name="setupCode">
+      <Form.Control>
+        {#snippet children({ props })}
+          <Form.Label>Setup code</Form.Label>
+          <Input
+            {...props}
+            autocomplete="off"
+            required
+            placeholder="SETUP_CODE from your settings"
+            bind:value={$fields.setupCode}
+          />
+        {/snippet}
+      </Form.Control>
+      <Form.FieldErrors />
+    </Form.Field>
+  {/if}
+
   {#if data.captchaSiteKey}
     <Turnstile
       bind:this={turnstile}
@@ -105,18 +133,20 @@
   </Form.Button>
 </form>
 
-<SocialSignIn providers={data.providers} connectQuery={data.connectQuery} />
+{#if !settingUp}
+  <SocialSignIn providers={data.providers} connectQuery={data.connectQuery} />
 
-{#if data.siteUrl}
-  <TermsNotice siteUrl={data.siteUrl} />
+  {#if data.siteUrl}
+    <TermsNotice siteUrl={data.siteUrl} />
+  {/if}
+
+  <p class="text-center text-sm text-muted-foreground">
+    Already have an account?
+    <a
+      href="/login{data.connectQuery && `?${data.connectQuery}`}"
+      class="font-medium text-foreground hover:underline"
+    >
+      Sign in
+    </a>
+  </p>
 {/if}
-
-<p class="text-center text-sm text-muted-foreground">
-  Already have an account?
-  <a
-    href="/login{data.connectQuery && `?${data.connectQuery}`}"
-    class="font-medium text-foreground hover:underline"
-  >
-    Sign in
-  </a>
-</p>

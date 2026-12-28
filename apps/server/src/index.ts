@@ -30,8 +30,8 @@ import { createIdentityService } from "./modules/identity/service";
 import { createReplyService } from "./modules/message/reply";
 import { createMessageService } from "./modules/message/service";
 import { createNotificationService } from "./modules/notification/service";
-import { isOperator } from "./modules/operator/access";
 import { createOperatorService } from "./modules/operator/service";
+import { createOperatorSetup } from "./modules/operator/setup";
 import { createUsageService } from "./modules/usage/service";
 import { createDeliveryReports } from "./outbound/delivery-reports";
 import { createDeliveryQueueHandler } from "./outbound/queue-handler";
@@ -46,6 +46,10 @@ const emails = env.EMAIL_FROM
 const social = parseSocialProviders(env);
 // With only one of the keys, nobody could sign up.
 const captchaEnabled = Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY);
+const operatorSetup = createOperatorSetup(db, {
+  openSignUp: env.OPEN_SIGNUP === "true",
+  setupCode: env.SETUP_CODE,
+});
 const mcpResource = mcpAddress(env.CORS_ORIGIN);
 const auth = createAuth({
   db,
@@ -56,6 +60,7 @@ const auth = createAuth({
     resource: mcpResource,
     fetchClientMetadata: (url, init) => safeFetch(String(url), init),
   },
+  decideSignUp: operatorSetup.decideSignUp,
   turnstileSecretKey: captchaEnabled ? env.TURNSTILE_SECRET_KEY : undefined,
   emails: emails && createAccountEmails(db, emails),
   runInBackground: waitUntil,
@@ -63,7 +68,6 @@ const auth = createAuth({
 });
 const destinationCredentials = createDestinationCredentialStore(db, env.DESTINATION_ENCRYPTION_KEY);
 const sharedDomains = parseSharedDomainPolicy(env);
-const operatorEmail = env.OPERATOR_ACCOUNT_EMAIL.trim().toLowerCase() || null;
 const maxInboundPerDay = parseLimit("MAX_INBOUND_PER_DAY", env.MAX_INBOUND_PER_DAY);
 const maxStorageMb = parseLimit("MAX_STORAGE_MB", env.MAX_STORAGE_MB);
 const maxStorageBytes = maxStorageMb && maxStorageMb * 1024 * 1024;
@@ -120,7 +124,7 @@ const app = createApp({
     sendEmail: createCloudflarePersonalSender(env.EMAIL),
     sendingDomains: parseHostnames(env.SENDING_DOMAINS),
     accountCanSend: (user) =>
-      isOperator(user, operatorEmail) || (env.EVERYONE_CAN_SEND === "true" && user.emailVerified),
+      user.isOperator || (env.EVERYONE_CAN_SEND === "true" && user.emailVerified),
     limits: {
       maxPerDay: parseLimit("MAX_OUTBOUND_PER_DAY", env.MAX_OUTBOUND_PER_DAY),
       maxSharedPerDay: parseLimit("SHARED_MAX_OUTBOUND_PER_DAY", env.SHARED_MAX_OUTBOUND_PER_DAY),
@@ -130,7 +134,7 @@ const app = createApp({
   notifications: createNotificationService(db),
   usage: createUsageService(db, { maxInboundPerDay, maxStorageBytes, sharedDomains }),
   operator: createOperatorService(db),
-  operatorEmail,
+  operatorSetup,
 });
 
 const email = createCloudflareEmailHandler(inboundEmail);

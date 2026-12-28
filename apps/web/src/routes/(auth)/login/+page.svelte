@@ -85,16 +85,18 @@
 <SocialSignIn providers={data.providers} connectQuery={data.connectQuery} />
 
 <!-- The first sign-in with a provider creates an account. -->
-{#if data.siteUrl && data.providers.length > 0}
+{#if data.siteUrl && data.providers.length > 0 && data.signUp === "open"}
   <TermsNotice siteUrl={data.siteUrl} />
 {/if}
 
-<p class="text-center text-sm text-muted-foreground">
-  New to Nymveil?
-  <a
-    href="/register{data.connectQuery && `?${data.connectQuery}`}"
-    class="font-medium text-foreground hover:underline"
-  >
-    Create an account
-  </a>
-</p>
+{#if data.signUp === "open"}
+  <p class="text-center text-sm text-muted-foreground">
+    New to Nymveil?
+    <a
+      href="/register{data.connectQuery && `?${data.connectQuery}`}"
+      class="font-medium text-foreground hover:underline"
+    >
+      Create an account
+    </a>
+  </p>
+{/if}

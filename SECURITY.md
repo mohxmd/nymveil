@@ -93,8 +93,12 @@ explicit discussion in the pull request.
   the identity or its account is deleted. Only a hash of the address is kept.
 - Shared domains are limited per account (active identities, daily inbound
   mail, retention). Listing a shared domain never reveals its owner.
-- Only the operator can list accounts and block them: the signed-in account whose verified email
-  is `OPERATOR_ACCOUNT_EMAIL`. For everyone else those endpoints don't exist, and no API key or app
+- Unless `OPEN_SIGNUP` is on, only the first account can be created, and only with `SETUP_CODE`, so
+  a stranger who opens a new Nymveil first can't take it over. Later sign-ups get one answer, whether
+  or not the address has an account. This covers GitHub and Discord too.
+- At most one account is the operator, which the database enforces. It is the first account, or one
+  that enters `SETUP_CODE` while there is no operator. No other request can set it.
+- Only the operator can list accounts and block them. For everyone else those endpoints don't exist, and no API key or app
   reaches them. A blocked account's sessions end, its API keys and apps are refused on every
   request, no way of signing in works, and new mail to it is dropped.
 - Only the operator can send mail, unless `EVERYONE_CAN_SEND` lets everyone with a verified email,

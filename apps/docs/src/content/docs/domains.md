@@ -53,7 +53,7 @@ Each domain needs its own key and its own forwarder. Give the second forwarder a
 deploy it.
 
 If you host Nymveil in the same Cloudflare account as the domain, skip the forwarder and follow
-[step 3 of the self-hosting guide](/docs/self-hosting#3-route-email-to-nymveil).
+[step 4 of the self-hosting guide](/docs/self-hosting#4-route-email-to-nymveil).
 
 ## If your key leaks
 

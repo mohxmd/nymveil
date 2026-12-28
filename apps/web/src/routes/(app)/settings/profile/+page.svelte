@@ -4,6 +4,7 @@
 
   import type { PageProps } from "./$types";
 
+  import OperatorForm from "./components/operator-form.svelte";
   import ProfileForm from "./components/profile-form.svelte";
   import VerifyEmail from "./components/verify-email.svelte";
 
@@ -20,6 +21,10 @@
     {/if}
     <ProfileForm data={data.profileForm} email={data.user.email} />
   </Card.Root>
+
+  {#if data.needsOperator}
+    <OperatorForm data={data.operatorForm} />
+  {/if}
 
   <Card.Root>
     <Card.Header>

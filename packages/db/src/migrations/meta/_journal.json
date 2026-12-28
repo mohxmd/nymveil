@@ -155,6 +155,13 @@
       "when": 1798287490881,
       "tag": "0021_storage_index",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1798429751103,
+      "tag": "0022_operator",
+      "breakpoints": true
     }
   ]
 }

@@ -10,8 +10,6 @@ import { createTestDb } from "@nymveil/db/testing";
 
 import { createTestApp, createTestAuth, webOrigin } from "./_helpers";
 
-const operatorEmail = "operator@example.com";
-
 async function createContext() {
   const db = await createTestDb();
   const apiKeys = createApiKeyService(db);
@@ -19,7 +17,6 @@ async function createContext() {
     auth: createTestAuth({ db }),
     apiKeys,
     operator: createOperatorService(db),
-    operatorEmail,
   });
 
   const send = async (method: string, path: string, headers = {}, body?: unknown) =>
@@ -32,7 +29,7 @@ async function createContext() {
   const signIn = (email: string) =>
     send("POST", "/api/auth/sign-in/email", {}, { email, password: "correct-horse-1" });
 
-  async function signUp(email: string, emailVerified = true) {
+  async function signUp(email: string, isOperator = false) {
     const response = await send(
       "POST",
       "/api/auth/sign-up/email",
@@ -40,7 +37,7 @@ async function createContext() {
       { name: "Someone", email, password: "correct-horse-1" },
     );
     const { user: created } = (await response.json()) as { user: { id: string } };
-    await db.update(user).set({ emailVerified }).where(eq(user.id, created.id));
+    await db.update(user).set({ isOperator }).where(eq(user.id, created.id));
     const cookie = response.headers
       .getSetCookie()
       .map((value) => value.split(";")[0])
@@ -62,7 +59,7 @@ async function createContext() {
 describe("blocking an account", () => {
   test("ends its sessions, sign-in and API keys until it is unblocked", async () => {
     const { db, apiKeys, send, signIn, signUp } = await createContext();
-    const operator = await signUp(operatorEmail);
+    const operator = await signUp("operator@example.com", true);
     const ali = await signUp("ali@example.com");
     const { key } = await apiKeys.create(ali.id, {
       name: "Agent",
@@ -105,7 +102,7 @@ describe("blocking an account", () => {
 
   test("drops new mail for its addresses, and finds the account by address or domain", async () => {
     const { db, send, signUp, search } = await createContext();
-    const operator = await signUp(operatorEmail);
+    const operator = await signUp("operator@example.com", true);
     const ali = await signUp("ali@example.com");
     await db.insert(domain).values({
       id: "domain-1",
@@ -136,7 +133,7 @@ describe("blocking an account", () => {
 
   test("is only for the operator, who can't block themselves", async () => {
     const { send, signUp } = await createContext();
-    const operator = await signUp(operatorEmail);
+    const operator = await signUp("operator@example.com", true);
     const ali = await signUp("ali@example.com");
 
     expect((await send("GET", "/api/operator/accounts", ali)).status).toBe(404);
@@ -147,11 +144,5 @@ describe("blocking an account", () => {
     const self = await send("POST", `/api/operator/accounts/${operator.id}/block`, operator);
     expect(self.status).toBe(409);
     expect((await send("POST", "/api/operator/accounts/nobody/block", operator)).status).toBe(404);
-  });
-
-  test("doesn't trust an operator address that nobody verified", async () => {
-    const { send, signUp } = await createContext();
-    const impostor = await signUp(operatorEmail, false);
-    expect((await send("GET", "/api/operator/accounts", impostor)).status).toBe(404);
   });
 });

@@ -66,6 +66,8 @@ self-hosted release and the hosted service on Cloudflare.
 
 - ✅ Typed API with an OpenAPI spec
 - ✅ Cloudflare D1 database, so self-hosting needs only a Cloudflare account
+- ✅ The first account runs the copy, and sign-up closes after it unless opened
+- ⬜ Connect a domain from the dashboard, without setting up Cloudflare by hand
 - ⬜ One-click deploy to Cloudflare
 - ✅ Optional storage limit per account
 

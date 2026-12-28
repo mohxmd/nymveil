@@ -34,9 +34,9 @@ import type { ReplyService } from "./modules/message/reply";
 import type { MessageService } from "./modules/message/service";
 import { createNotificationRouter } from "./modules/notification";
 import type { NotificationService } from "./modules/notification/service";
-import { createOperatorRouter } from "./modules/operator";
-import { isOperator } from "./modules/operator/access";
+import { createOperatorRouter, createSetupRouter } from "./modules/operator";
 import type { OperatorService } from "./modules/operator/service";
+import type { OperatorSetup } from "./modules/operator/setup";
 import { createUsageRouter } from "./modules/usage";
 import type { UsageService } from "./modules/usage/service";
 
@@ -69,8 +69,7 @@ export interface AppDependencies {
   notifications: NotificationService;
   usage: UsageService;
   operator: OperatorService;
-  /** In lower case. `null` means nobody can manage accounts. */
-  operatorEmail?: string | null;
+  operatorSetup: OperatorSetup;
 }
 
 export function createApp({
@@ -96,7 +95,7 @@ export function createApp({
   notifications,
   usage,
   operator,
-  operatorEmail = null,
+  operatorSetup,
 }: AppDependencies) {
   const app = createRouter();
   const resolveCaller = createCallerResolver(auth, apiKeys, connectedApps);
@@ -143,8 +142,17 @@ export function createApp({
   });
   app.all(`${AUTH_BASE_PATH}/*`, (c) => auth.handler(c.req.raw));
   app.get(OAUTH_DISCOVERY_PATHS, (c) => auth.handler(c.req.raw));
-  const publicRoutes = app.get("/api/sign-in-options", (c) =>
-    c.json({ providers: signInProviders, emailEnabled, captchaSiteKey, siteUrl }, 200),
+  const publicRoutes = app.get("/api/sign-in-options", async (c) =>
+    c.json(
+      {
+        providers: signInProviders,
+        emailEnabled,
+        captchaSiteKey,
+        siteUrl,
+        signUp: await operatorSetup.signUpMode(),
+      },
+      200,
+    ),
   );
   app.use("/api/*", requireCaller(resolveCaller));
   app.use(MCP_PATH, requireCaller(resolveCaller));
@@ -164,7 +172,7 @@ export function createApp({
             image,
             createdAt,
             updatedAt,
-            isOperator: isOperator(c.var.user, operatorEmail),
+            isOperator: Boolean(c.var.user.isOperator),
           },
         },
         200,
@@ -181,7 +189,8 @@ export function createApp({
     .route("/api", createMessageRouter({ service: messages, replies, remoteImagesRateLimiter }))
     .route("/api", createNotificationRouter(notifications))
     .route("/api", createUsageRouter(usage))
-    .route("/api/operator", createOperatorRouter(operator, operatorEmail));
+    .route("/api/operator", createOperatorRouter(operator))
+    .route("/api/setup", createSetupRouter(operatorSetup));
 
   configOpenApi(app);
 

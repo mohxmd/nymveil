@@ -52,11 +52,15 @@ const cookiesOf = (response: Response) =>
     .map((value) => value.split(";")[0])
     .join("; ");
 
-async function createContext(social: AuthConfig["social"]) {
+async function createContext(
+  social: AuthConfig["social"],
+  decideSignUp?: AuthConfig["decideSignUp"],
+) {
   const db = await createTestDb();
   const auth = createTestAuth({
     db,
     social,
+    decideSignUp,
   });
 
   const post = (path: string, body: unknown, cookie = "") =>
@@ -146,6 +150,21 @@ describe("social sign-in", () => {
     expect(result.location).toStartWith("/login?error=ACCOUNT_BLOCKED&");
     expect(result.cookie).not.toContain("session_token");
     expect(await db.select().from(session)).toEqual([]);
+  });
+
+  test("can't create an account while sign-up is closed, but still signs in", async () => {
+    let closed = true;
+    const { db, signInWith } = await createContext(both, async () => (closed ? "closed" : "user"));
+
+    const refused = await signInWith("github");
+    expect(refused.location).toStartWith("/login?error=SIGN_UP_CLOSED");
+    expect(refused.cookie).not.toContain("session_token");
+    expect(await db.select().from(user)).toEqual([]);
+
+    closed = false;
+    await signInWith("github");
+    closed = true;
+    expect((await signInWith("github")).location).toBe("/inbox");
   });
 
   test("joins providers that both verified the same email, but not an unverified one", async () => {

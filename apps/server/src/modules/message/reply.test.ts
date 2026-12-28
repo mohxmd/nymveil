@@ -20,6 +20,7 @@ const ali = {
   name: "Ali",
   email: "ali@example.com",
   emailVerified: true,
+  isOperator: false,
   createdAt: now,
   updatedAt: now,
 };

@@ -50,7 +50,7 @@ Domain in another account (ali.com):      Nymveil ──> Ali's forwarder ──
 
 - An address can reply only to someone who wrote to it first.
 - New emails, when we add them, work only from your own domain, never from a shared one.
-- The account's email address must be verified.
+- The account's email address must be verified. The operator, who has the setup code, is the exception.
 - Expired and torched addresses can't send.
 - The sender is always the address itself. Nobody can type another "From".
 

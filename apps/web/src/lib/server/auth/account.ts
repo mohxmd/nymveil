@@ -12,6 +12,8 @@ const errorSchema = z.union([
 export const accountBlocked =
   "This account is blocked. If you think that's a mistake, contact whoever runs this site.";
 
+export const signUpClosed = "This Nymveil doesn't accept new accounts.";
+
 const messages: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "Wrong email or password.",
   INVALID_TOKEN: "This link has expired or was already used.",
@@ -20,6 +22,8 @@ const messages: Record<string, string> = {
   PASSWORD_REQUIRED: "Enter your password.",
   RECENT_SIGN_IN_REQUIRED:
     "To confirm it's you, sign out, sign in again, and delete your account within 10 minutes.",
+  SIGN_UP_CLOSED: signUpClosed,
+  WRONG_SETUP_CODE: "Wrong setup code.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "An account with this email already exists.",
   DOMAIN_IN_USE: "Other people have addresses on a domain you own, so it can't be deleted yet.",
   EMAIL_LIMIT_REACHED: "That's enough emails for today. Try again tomorrow.",

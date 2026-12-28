@@ -52,7 +52,8 @@ export const server = Cloudflare.Worker("server", {
     SHARED_MAX_OUTBOUND_PER_DAY: Config.string("SHARED_MAX_OUTBOUND_PER_DAY").pipe(
       Config.withDefault("10"),
     ),
-    OPERATOR_ACCOUNT_EMAIL: Config.string("OPERATOR_ACCOUNT_EMAIL").pipe(Config.withDefault("")),
+    SETUP_CODE: Config.redacted("SETUP_CODE"),
+    OPEN_SIGNUP: Config.string("OPEN_SIGNUP").pipe(Config.withDefault("false")),
     CORS_ORIGIN: Config.string("CORS_ORIGIN"),
     PUBLIC_SITE_URL: Config.string("PUBLIC_SITE_URL").pipe(Config.withDefault("")),
     BETTER_AUTH_SECRET: Config.redacted("BETTER_AUTH_SECRET"),

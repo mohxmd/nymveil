@@ -8,21 +8,24 @@ import { afterSignIn, connectQuery } from "#lib/server/auth/connect-request.ts";
 import { captchaField, registerSchema } from "../schema";
 import type { Actions, PageServerLoad } from "./$types";
 
-export const load: PageServerLoad = async ({ url }) => ({
-  connectQuery: connectQuery(url),
-  form: await superValidate(zod4(registerSchema)),
-});
+export const load: PageServerLoad = async ({ parent, url }) => {
+  const query = connectQuery(url);
+  const { signUp } = await parent();
+  if (signUp === "closed") redirect(303, `/login${query && `?${query}`}`);
+  return { connectQuery: query, form: await superValidate(zod4(registerSchema)) };
+};
 
 export const actions: Actions = {
   default: async (event) => {
     const data = await event.request.formData();
     const form = await superValidate(data, zod4(registerSchema));
-    const credentials = { ...form.data };
+    const { setupCode, ...credentials } = form.data;
     form.data.password = "";
     if (!form.valid) return fail(400, { form });
 
     const error = await submitToAuth(event, "sign-up/email", credentials, {
       "x-captcha-response": String(data.get(captchaField) ?? ""),
+      "x-setup-code": setupCode,
     });
     if (error) return message(form, error, { status: 400 });
 
