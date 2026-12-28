@@ -1,0 +1,36 @@
+---
+import { buttonVariants } from "@nymveil/ui/button";
+
+import CopyIcon from "./copy-icon.astro";
+---
+
+<template data-copy-code>
+  <button
+    type="button"
+    aria-label="Copy code"
+    class={buttonVariants({
+      variant: "ghost",
+      size: "icon-sm",
+      class: "absolute top-1.5 right-1.5 bg-card",
+    })}
+  >
+    <CopyIcon />
+  </button>
+</template>
+
+<script>
+  import { copyFromButton } from "#lib/copy.ts";
+
+  const template = document.querySelector<HTMLTemplateElement>("[data-copy-code]");
+
+  for (const pre of document.querySelectorAll<HTMLElement>(".docs-prose pre")) {
+    const button = template?.content.firstElementChild?.cloneNode(true);
+    if (!(button instanceof HTMLButtonElement)) continue;
+
+    const frame = document.createElement("div");
+    frame.className = "group/code relative";
+    pre.replaceWith(frame);
+    frame.append(pre, button);
+    button.addEventListener("click", () => copyFromButton(button, pre.innerText));
+  }
+</script>

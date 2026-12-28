@@ -137,13 +137,23 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Diagonal lines for the footers of dialogs and cards. */
+/* Diagonal lines. Add a color with any token: `hatched hatched-warning`. */
 @utility hatched {
   background-image: repeating-linear-gradient(
     -50deg,
-    color-mix(in srgb, var(--foreground) 10%, transparent) 0 1px,
+    color-mix(in srgb, var(--hatched-color, var(--foreground)) 10%, transparent) 0 1px,
     transparent 1px 5px
   );
+}
+
+@utility hatched-* {
+  --hatched-color: --value(--color-*);
+}
+
+/* Keeps a colored area from recoloring the lines of a card or dialog inside it. */
+@property --hatched-color {
+  syntax: "*";
+  inherits: false;
 }
 
 @layer base {

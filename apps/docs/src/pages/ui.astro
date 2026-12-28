@@ -1,0 +1,117 @@
+---
+import MoonIcon from "@lucide/svelte/icons/moon";
+import SunIcon from "@lucide/svelte/icons/sun";
+import { Code } from "astro:components";
+
+import CopyCode from "#components/copy-code.astro";
+import TableOfContents from "#components/docs/table-of-contents.astro";
+import Example from "#components/showcase/example.svelte";
+import SiteLayout from "#layouts/site.astro";
+import { codeThemes } from "#lib/code-themes.ts";
+import { repositoryUrl } from "#lib/links.ts";
+import { notShown, showcaseSections, showcaseTitle } from "#lib/showcase.ts";
+import { buttonVariants } from "@nymveil/ui/button";
+
+const sources = import.meta.glob<string>("../components/showcase/examples/*.svelte", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
+function sourceOf(name: string) {
+  const source = sources[`../components/showcase/examples/${name}.svelte`];
+  if (!source) throw new Error(`There is no example called ${name}.`);
+  return source.trim();
+}
+
+const sectionId = (title: string) => `section-${title.toLowerCase()}`;
+
+const headings = showcaseSections.flatMap(({ title, items }) => [
+  { depth: 2, slug: sectionId(title), text: title },
+  ...items.map(({ name }) => ({ depth: 3, slug: name, text: showcaseTitle(name) })),
+]);
+---
+
+<SiteLayout
+  title="UI components · Nymveil"
+  description="The Svelte components Nymveil is built with, in light and dark, with code to copy."
+>
+  <div class="page-width flex gap-10 py-10 lg:py-14">
+    <div class="mx-auto w-full max-w-3xl min-w-0">
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">UI components</h1>
+      <p class="mt-3 text-base text-muted-foreground sm:text-lg">
+        The Svelte components Nymveil is built with. They start from shadcn-svelte and share one
+        style, in light and dark.
+      </p>
+      <div class="mt-5 flex flex-wrap items-center gap-1 border-b pb-5">
+        <button
+          type="button"
+          data-theme-switch
+          class={buttonVariants({ variant: "secondary", size: "sm" })}
+        >
+          <SunIcon class="not-dark:hidden" aria-hidden="true" />
+          <MoonIcon class="dark:hidden" aria-hidden="true" />
+          Switch theme
+        </button>
+        <a
+          href={`${repositoryUrl}/tree/main/packages/ui`}
+          class={buttonVariants({ variant: "ghost", size: "sm" })}
+        >
+          Source and rules
+        </a>
+      </div>
+
+      {showcaseSections.map(({ title, items }) => (
+        <section aria-labelledby={sectionId(title)} class="mt-12">
+          <h2 id={sectionId(title)} class="scroll-mt-20 text-2xl font-semibold tracking-tight">
+            {title}
+          </h2>
+          {items.map(({ name, description }) => (
+            <article aria-labelledby={name} class="mt-8">
+              <h3 id={name} class="scroll-mt-20 font-semibold">
+                {showcaseTitle(name)}
+              </h3>
+              <p class="mt-1 text-sm text-muted-foreground">{description}</p>
+              <div class="mt-3 overflow-hidden rounded-lg border">
+                <div class="flex min-h-28 items-center justify-center p-4 sm:p-8">
+                  <Example client:visible name={name} />
+                </div>
+                <details class="border-t">
+                  <summary class="cursor-pointer px-4 py-2.5 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset">
+                    Code
+                  </summary>
+                  <div class="docs-prose [&_pre]:my-0 [&_pre]:rounded-none [&_pre]:border-x-0 [&_pre]:border-b-0">
+                    <Code code={sourceOf(name)} lang="svelte" {...codeThemes} />
+                  </div>
+                </details>
+              </div>
+            </article>
+          ))}
+        </section>
+      ))}
+
+      <section aria-labelledby="not-shown" class="mt-12">
+        <h2 id="not-shown" class="text-2xl font-semibold tracking-tight">
+          Not shown here
+        </h2>
+        <dl class="mt-4 grid gap-3 text-sm">
+          {notShown.map(({ name, description }) => (
+            <div>
+              <dt class="font-medium">{showcaseTitle(name)}</dt>
+              <dd class="text-muted-foreground">{description}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
+    <TableOfContents headings={headings} />
+  </div>
+  <CopyCode />
+</SiteLayout>
+
+<script>
+  document.querySelector("[data-theme-switch]")?.addEventListener("click", () => {
+    const root = document.documentElement;
+    root.style.colorScheme = root.classList.toggle("dark") ? "dark" : "light";
+  });
+</script>

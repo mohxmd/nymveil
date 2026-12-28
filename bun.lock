@@ -26,8 +26,10 @@
         "@tailwindcss/vite": "^4.3.5",
         "astro": "^7.5.3",
         "minisearch": "^7.3.0",
+        "mode-watcher": "catalog:",
         "satteri": "^0.11.7",
         "svelte": "catalog:",
+        "svelte-sonner": "catalog:",
         "tailwindcss": "catalog:",
       },
       "devDependencies": {

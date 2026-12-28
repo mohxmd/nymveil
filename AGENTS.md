@@ -28,7 +28,8 @@ apps/server/src/
   lib/          Helpers with no domain knowledge (crypto, streams, errors)
   middleware/   Auth and rate limiting
 apps/web/       SvelteKit dashboard; read docs/web.md before adding a screen
-apps/docs/      Astro website: landing page and user docs (src/content/docs)
+apps/docs/      Astro website: landing page, user docs (src/content/docs), and
+                the UI showcase (/ui)
 apps/forwarder/ Worker people deploy to their own Cloudflare account. Copied there
                 on its own, so it can't import from the workspace
 packages/

@@ -45,6 +45,8 @@ const { headings } = Astro.props;
     },
   );
 
+  let marked: HTMLAnchorElement | undefined;
+
   function markCurrent() {
     const atEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
     const current =
@@ -55,6 +57,13 @@ const { headings } = Astro.props;
     for (const item of items) {
       if (item === current) item.link.setAttribute("aria-current", "location");
       else item.link.removeAttribute("aria-current");
+    }
+
+    // A long list scrolls by itself, so keep the current link in view.
+    if (current && current.link !== marked) {
+      marked = current.link;
+      const nav = marked.closest("nav");
+      if (nav) nav.scrollTop = marked.offsetTop - nav.clientHeight / 2;
     }
   }
 

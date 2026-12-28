@@ -6,6 +6,7 @@ import svelte from "@astrojs/svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, envField } from "astro/config";
 
+import { codeThemes } from "./src/lib/code-themes.ts";
 import { callouts, headingLinks, placeholders } from "./src/lib/markdown-plugins.ts";
 import { dashboardPlaceholder, operator } from "./src/lib/placeholders.ts";
 
@@ -25,10 +26,7 @@ export default defineConfig({
       ],
       hastPlugins: [satteriHeadingIdsPlugin(), headingLinks],
     }),
-    shikiConfig: {
-      themes: { light: "github-light-high-contrast", dark: "github-dark-default" },
-      defaultColor: false,
-    },
+    shikiConfig: codeThemes,
   },
   security: {
     csp: {

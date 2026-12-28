@@ -32,7 +32,12 @@ mail, identities, or the API, stays in the app.
 2. Replace the stock styles using the table below.
 3. Check it in light and dark, with the keyboard, and at phone width.
 
-Delete components nothing uses. Adding one back takes a single command.
+4. Add an example in `apps/docs/src/components/showcase/examples` and list it in
+   `apps/docs/src/lib/showcase.ts`. It then appears on the website at `/ui`, with its
+   code. `bun run test` fails if a component has neither an example nor a reason.
+
+Add what most projects need, such as tabs or a progress bar, even if Nymveil doesn't
+use it yet.
 
 `bun run check` fails on fixed colors, on the stock styles below that are always wrong,
 and on apps that build their own controls. For a real exception, give the reason on the
@@ -103,8 +108,10 @@ faint on a tint, so use the `Badge` variants, which darken it.
 - **Cards** are a grey frame around one or more `Card.Content` panels. A list goes in a
   single panel with `p-0`, and a form puts its button in `Card.Footer`. Copy the
   [API keys page](<../../apps/web/src/routes/(app)/settings/api-keys/+page.svelte>).
-- **Confirmations** use `AlertDialog`, other dialogs `Dialog`. The `hatched` lines are
-  only for dialog and card footers.
+- **Lines:** `hatched` marks the footer of a card or dialog. With a color, as in
+  `hatched hatched-warning`, it can also mark a short notice. Never put it behind a
+  paragraph: it makes text harder to read.
+- **Confirmations** use `AlertDialog`, other dialogs `Dialog`.
 - **Type** is Geist. Use `font-mono` (Geist Mono) for addresses, codes, and keys.
 - **Icons** come from Lucide. An icon-only button needs an `aria-label`.
 - **Motion** is 100 to 200 ms. Respect `motion-reduce` on anything that moves or

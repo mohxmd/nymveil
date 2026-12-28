@@ -1,9 +1,8 @@
 ---
+import CopyIcon from "#components/copy-icon.astro";
 import { markdownPath, type DocsPage } from "#lib/docs/pages.ts";
 import { repositoryUrl } from "#lib/links.ts";
 import { buttonVariants } from "@nymveil/ui/button";
-
-import CopyIcon from "./copy-icon.astro";
 
 interface Props {
   page: DocsPage;
@@ -30,22 +29,8 @@ const linkClass = buttonVariants({ variant: "ghost", size: "sm" });
   </a>
 </div>
 
-<template data-copy-code>
-  <button
-    type="button"
-    aria-label="Copy code"
-    class={buttonVariants({
-      variant: "ghost",
-      size: "icon-sm",
-      class: "absolute top-1.5 right-1.5 bg-card",
-    })}
-  >
-    <CopyIcon />
-  </button>
-</template>
-
 <script>
-  import { copyFromButton } from "#lib/docs/copy.ts";
+  import { copyFromButton } from "#lib/copy.ts";
 
   const button = document.querySelector<HTMLElement>("[data-copy-page]");
   const path = button?.dataset.copyPage;

@@ -47,6 +47,7 @@ export const footerSections: { title: string; links: SiteLink[] }[] = [
     title: "Open source",
     links: [
       { label: "GitHub", href: repositoryUrl },
+      { label: "UI components", href: "/ui" },
       { label: "Report an issue", href: `${repositoryUrl}/issues` },
       { label: "Security", href: `${repositoryUrl}/blob/main/SECURITY.md` },
       { label: "License", href: `${repositoryUrl}/blob/main/LICENSE` },
