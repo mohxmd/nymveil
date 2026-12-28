@@ -92,6 +92,9 @@ Use token classes, never fixed colors.
 
 To add a token, define it in `:root` and `.dark`, and map it in `@theme inline`.
 
+Use `chart-1` to `chart-5` in that order: neighbors stay easy to tell apart for people who
+are color-blind.
+
 Text needs a contrast of at least 4.5:1. Plain `success` and `warning` text is too
 faint on a tint, so use the `Badge` variants, which darken it.
 

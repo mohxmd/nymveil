@@ -16,7 +16,7 @@
     ),
     radial-gradient(
       ellipse 35% 45% at 60% 50%,
-      color-mix(in srgb, var(--chart-1) 20%, transparent),
+      color-mix(in srgb, var(--chart-3) 20%, transparent),
       transparent 70%
     );
 

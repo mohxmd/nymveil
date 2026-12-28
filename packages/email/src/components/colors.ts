@@ -1,9 +1,9 @@
 export const colors = {
-  background: "#f4f4f5",
+  background: "#f4f7f7",
   card: "#ffffff",
-  border: "#e4e4e7",
-  foreground: "#18181b",
-  mutedForeground: "#71717a",
-  primary: "#27272a",
-  primaryForeground: "#ffffff",
+  border: "#d2d9db",
+  foreground: "#1e282c",
+  mutedForeground: "#5c676a",
+  primary: "#05373d",
+  primaryForeground: "#f2f8f8",
 };
